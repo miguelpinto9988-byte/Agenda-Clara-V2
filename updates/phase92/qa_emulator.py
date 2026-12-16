@@ -25,8 +25,17 @@ def item(nodes, exact):
 
 adb("install","-g","AgendaClara/app/build/outputs/apk/debug/app-debug.apk")
 adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
-time.sleep(2)
-nodes = ui()
+deadline = time.monotonic() + 32
+nodes = []
+while time.monotonic() < deadline:
+    nodes = ui()
+    if any(item(nodes, "Inicio, " + state) is not None for state in ("pestaña actual", "abrir pestaña")):
+        break
+    time.sleep(1)
+else:
+    (OUT / "diagnostico-inicio.png").write_bytes(adb("exec-out","screencap","-p"))
+    (OUT / "diagnostico-android.log").write_bytes(adb("logcat","-d","-s","AndroidRuntime","ActivityTaskManager"))
+    raise AssertionError("No apareció el Panel en Android; se guardó la captura")
 for idx, label in enumerate(("Inicio","Tareas","Estudio","Calendario","Más")):
     selected = f"{label}, pestaña actual"
     if item(nodes, selected) is None:
