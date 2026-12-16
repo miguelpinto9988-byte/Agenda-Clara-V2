@@ -90,70 +90,108 @@ def tap_labels(*labels, partial=False):
         raise RuntimeError("No se encontró: " + " / ".join(labels))
     tap_node(n)
 
-def capture(name, *required):
-    if not find_node(ui(), required, True):
-        raise RuntimeError("La ventana no está abierta: " + name)
-    pic = adb("exec-out","screencap","-p")
+# Visual inventory only. Empty emulator data; do not save tasks, link accounts, or grant permissions.
+import json
+audit = []
+dims = list(map(int,re.findall(r"\d+",adb("shell","wm","size").decode())))
+W,H=dims[-2:]
+def labels(nodes):
+    return [n.get(k,"") for n in nodes for k in ("text","content-desc") if n.get(k)]
+def swipe():
+    adb("shell","input","swipe",str(int(W*.46)),str(int(H*.70)),str(int(W*.46)),str(int(H*.38)),"440")
+    time.sleep(.45)
+def take(name):
+    pic=adb("exec-out","screencap","-p")
     assert pic.startswith(b"\x89PNG\r\n\x1a\n")
-    (OUT / (name + ".png")).write_bytes(pic)
-    print("CAPTURA Android:", name)
-
-def fresh_tasks():
+    (OUT/(name+".png")).write_bytes(pic)
+    print("CAPTURA",name,flush=True)
+def top(tab):
     adb("shell","am","force-stop",PKG)
     adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
-    time.sleep(1.5)
-    ns = ui()
-    target = find_node(ns, ("Tareas, abrir pestaña",))
-    if target is not None:
-        tap_node(target)
-    tap_labels("Crear una tarea o nota", "＋ Nueva", "+ Nueva")
-
-def screenshot_flow(label, task):
-    try:
-        task()
-    except (RuntimeError, AssertionError, subprocess.SubprocessError) as e:
-        print(f"CAPTURA pendiente: {label}: {e}")
-
-def task_windows():
-    fresh_tasks()
-    capture("10-Menu-crear","Tarea rápida","Nueva nota")
-    tap_labels("Nueva tarea")
-    capture("11-Nueva-tarea","Fecha y hora de entrega","Nombre de la tarea")
-    tap_labels("Elegir fecha")
-    capture("12-Selector-fecha","Elegir fecha","Fecha seleccionada")
-    adb("shell","input","keyevent","KEYCODE_BACK")
-    tap_labels("Elegir hora límite","Hora límite",partial=True)
-    capture("13-Selector-hora","Elegir hora","Hora seleccionada","Hora límite")
-
-def note_windows():
-    fresh_tasks()
-    tap_labels("Nueva nota")
-    capture("14-Nueva-nota","Crear nota","Nota adhesiva")
-    for _ in range(2):
-        n = find_node(ui(), ("Elegir fecha de la nota adhesiva",))
+    tap_labels(tab+", abrir pestaña",tab+", pestaña actual")
+def click(term, scans=0):
+    for i in range(scans+1):
+        ns=ui()
+        n=find_node(ns,(term,),True)
         if n is not None:
+            if n.get("clickable")!="true":
+                lineage=next((p for p in reversed(ns[:ns.index(n)]) if n in list(p.iter("node")) and p.get("clickable")=="true"),None)
+                n=lineage if lineage is not None else n
             tap_node(n)
-            capture("15-Fecha-nota","Elegir fecha","Fecha seleccionada")
             return
-        dims = list(map(int,re.findall(r"\d+",adb("shell","wm","size").decode())))
-        w,h = dims[-2:]
-        adb("shell","input","swipe",str(w//2),str(int(h*.68)),str(w//2),str(int(h*.39)),"320")
-    raise RuntimeError("No se encontró la fecha de la nota")
+        if i<scans: swipe()
+    raise RuntimeError("No se encontró "+term)
+def verify(mark):
+    ns=ui()
+    if not find_node(ns,(mark,),True):
+        raise RuntimeError("No se abrió "+mark+"; controles: "+" / ".join(labels(ns))[:420])
+    return ns
+def capture_pages(prefix, mark, count):
+    ns=verify(mark)
+    take(prefix+"-01")
+    sig=labels(ns)
+    total=1
+    for i in range(2,count+1):
+        swipe()
+        ns=ui()
+        after=labels(ns)
+        if after==sig: break
+        sig=after
+        take(prefix+f"-{i:02d}")
+        total+=1
+    return total
+def task():
+    top("Tareas")
+    click("Crear una tarea o nota")
+    click("Nueva tarea")
+    verify("Nueva tarea")
+def note():
+    top("Más")
+    click("Crear nota adhesiva",2)
+    verify("Crear nota")
+def horario():
+    top("Estudio")
+    click("Abrir mi horario de clases")
+def advanced():
+    task()
+    click("Más opciones · notas",5)
+def more(term):
+    top("Más")
+    click(term,5)
+def route(prefix, start, actions, mark, maxpages=3):
+    try:
+        start()
+        for term, n in actions:
+            click(term,n)
+        cnt=capture_pages(prefix,mark,maxpages)
+        audit.append(dict(recorrido=prefix,capturas=cnt))
+    except (RuntimeError,AssertionError,subprocess.SubprocessError) as e:
+        audit.append(dict(recorrido=prefix,pendiente=str(e)))
+        print("PENDIENTE",prefix,e,flush=True)
+    finally:
+        (OUT/"indice-cobertura.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2))
 
-def schedule_windows():
-    adb("shell","am","force-stop",PKG)
-    adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
-    time.sleep(1.5)
-    tap_labels("Estudio, abrir pestaña")
-    tap_labels("Horario de clases","Mi horario",partial=True)
-    ns = ui()
-    target = find_node(ns,("Crear horario","Nuevo horario","Agregar horario"),True)
-    if target is not None:
-        tap_node(target)
-        capture("16-Crear-horario","Cómo crearás tu horario","Crear con foto","Manual")
-    else:
-        capture("16-Horario-de-clases","Horario de clases","Horario académico","Mis horarios")
-
-screenshot_flow("menú, tarea y selectores", task_windows)
-screenshot_flow("nota y su fecha", note_windows)
-screenshot_flow("horario", schedule_windows)
+for tab,slug in (("Inicio","Inicio"),("Tareas","Tareas"),("Estudio","Estudio"),("Calendario","Calendario"),("Más","Mas")):
+    route("20-"+slug,lambda tab=tab:top(tab),[],tab+", pestaña actual",6)
+route("30-Menu-crear",lambda:top("Tareas"),[("Crear una tarea o nota",0)],"Nueva nota",1)
+route("31-Nueva-tarea",task,[],"Nueva tarea",5)
+route("32-Tarea-fecha",task,[("Elegir fecha",2)],"Seleccionar fecha",2)
+route("33-Tarea-hora",task,[("Elegir hora límite",2)],"Seleccionar hora",2)
+route("34-Tarea-categorias",task,[("Seleccionar categoría:",4)],"Elegir categoría",4)
+route("35-Tarea-nueva-categoria",task,[("Crear nueva categoría",4)],"categoría",4)
+route("36-Tarea-avisos",task,[("· cambiar",5)],"¿Cuándo te aviso?",4)
+route("37-Tarea-aviso-unidades",task,[("· cambiar",5),("Personalizar",0),("Días",0)],"Semanas",1)
+route("38-Tarea-mas-opciones",advanced,[],"Nueva tarea",4)
+route("39-Tarea-repeticion",advanced,[("No se repite",4)],"Repetición del aviso",4)
+route("40-Nota",note,[],"Crear nota",5)
+route("41-Nota-fecha",note,[("Elegir fecha de la nota adhesiva",3)],"Seleccionar fecha",2)
+route("42-Nota-categorias",note,[("General  ›",4)],"Elegir categoría",4)
+route("43-Categorias",lambda:more("Gestionar categorías"),[],"Gestión de categorías",5)
+route("50-Horario-metodo",horario,[],"Cómo crearás tu horario",2)
+route("51-Horario-foto",horario,[("Subir imagen del horario",0)],"Selecciona o toma una foto",5)
+route("52-Horario-manual",horario,[("Agregar cursos manualmente",0)],"Cursos del nuevo horario",5)
+route("60-Propuestas",lambda:more("Propuestas y notificaciones"),[],"Propuestas por revisar",5)
+route("61-Propuestas-texto",lambda:more("Propuestas y notificaciones"),[("Pegar texto",3)],"texto",3)
+route("62-Calendarios-conectados",lambda:more("Calendarios conectados"),[],"calendario",6)
+route("63-WhatsApp",lambda:more("WhatsApp y grupos"),[],"WhatsApp",6)
+route("64-Ajustes-privacidad",lambda:more("Ajustes y privacidad"),[],"ajustes",8)
