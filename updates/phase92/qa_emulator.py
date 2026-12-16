@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Verify the actual selected tab and capture each destination on Android."""
+from pathlib import Path
+import re
+import subprocess
+import time
+from xml.etree import ElementTree as ET
+
+PKG = "pe.agendaclara.app"
+OUT = Path("screenshots/iconografia")
+OUT.mkdir(parents=True,exist_ok=True)
+def adb(*args):
+    return subprocess.check_output(["adb", *args], timeout=35)
+def ui():
+    for _ in range(4):
+        try:
+            adb("shell","uiautomator","dump","/sdcard/agenda-phase92.xml")
+            return list(ET.fromstring(adb("exec-out","cat","/sdcard/agenda-phase92.xml")).iter("node"))
+        except (subprocess.SubprocessError, ET.ParseError):
+            time.sleep(1)
+    raise RuntimeError("Android UI hierarchy was unavailable")
+def item(nodes, exact):
+    return next((n for n in nodes if n.get("content-desc") == exact), None)
+
+adb("install","-g","AgendaClara/app/build/outputs/apk/debug/app-debug.apk")
+adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
+time.sleep(2)
+nodes = ui()
+for idx, label in enumerate(("Inicio","Tareas","Estudio","Calendario","Más")):
+    selected = f"{label}, pestaña actual"
+    if item(nodes, selected) is None:
+        target = item(nodes, f"{label}, abrir pestaña")
+        assert target is not None, label
+        x1,y1,x2,y2 = map(int,re.findall(r"\d+",target.get("bounds","")))
+        adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
+        time.sleep(.9)
+        nodes = ui()
+    assert item(nodes, selected) is not None and adb("shell","pidof",PKG).strip(), label
+    screenshot = adb("exec-out","screencap","-p")
+    assert screenshot.startswith(b"\x89PNG\r\n\x1a\n")
+    (OUT / f"{idx:02d}-{label}.png").write_bytes(screenshot)
+    print(f"PASS Android: {label}")
+assert any("WhatsApp y grupos" in (n.get("content-desc","")+" "+n.get("text","")) for n in nodes), "Missing WhatsApp row in Más"
+adb("shell","input","keyevent","KEYCODE_HOME")
+adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
+assert adb("shell","pidof",PKG).strip()
+print("PASS Android: returns from background")
