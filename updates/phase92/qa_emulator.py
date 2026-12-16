@@ -123,7 +123,7 @@ def click(term, scans=0):
     raise RuntimeError("No se encontró "+term)
 def verify(mark):
     ns=ui()
-    if not find_node(ns,(mark,),True):
+    if find_node(ns,(mark,),True) is None:
         raise RuntimeError("No se abrió "+mark+"; controles: "+" / ".join(labels(ns))[:420])
     return ns
 def capture_pages(prefix, mark, count):
@@ -185,13 +185,19 @@ route("38-Tarea-mas-opciones",advanced,[],"Nueva tarea",4)
 route("39-Tarea-repeticion",advanced,[("No se repite",4)],"Repetición del aviso",4)
 route("40-Nota",note,[],"Crear nota",5)
 route("41-Nota-fecha",note,[("Elegir fecha de la nota adhesiva",3)],"Seleccionar fecha",2)
-route("42-Nota-categorias",note,[("General  ›",4)],"Elegir categoría",4)
+route("42-Nota-categorias",note,[("Notas  ›",4)],"Elegir categoría",4)
 route("43-Categorias",lambda:more("Gestionar categorías"),[],"Gestión de categorías",5)
 route("50-Horario-metodo",horario,[],"Cómo crearás tu horario",2)
 route("51-Horario-foto",horario,[("Subir imagen del horario",0)],"Selecciona o toma una foto",5)
 route("52-Horario-manual",horario,[("Agregar cursos manualmente",0)],"Cursos del nuevo horario",5)
 route("60-Propuestas",lambda:more("Propuestas y notificaciones"),[],"Propuestas por revisar",5)
-route("61-Propuestas-texto",lambda:more("Propuestas y notificaciones"),[("Pegar texto",3)],"texto",3)
-route("62-Calendarios-conectados",lambda:more("Calendarios conectados"),[],"calendario",6)
-route("63-WhatsApp",lambda:more("WhatsApp y grupos"),[],"WhatsApp",6)
-route("64-Ajustes-privacidad",lambda:more("Ajustes y privacidad"),[],"ajustes",8)
+route("61-Propuestas-texto",lambda:more("Propuestas y notificaciones"),[("Pegar texto",3)],"Buscar actividades",3)
+route("62-Calendarios-conectados",lambda:more("Calendarios conectados"),[],"Google Calendar · Por cuentas",6)
+route("63-WhatsApp",lambda:more("WhatsApp y grupos"),[],"Conecta tus comunidades",6)
+route("64-Ajustes-privacidad",lambda:more("Ajustes y privacidad"),[],"Accesibilidad y lectura",8)
+
+route("44-Nueva-categoria-iconos",lambda:more("Gestionar categorías"),[("Crear categoría",2)],"Crear categoría",6)
+route("53-Horario-aprendizaje",horario,[("Agregar cursos manualmente",0),("Aprendizaje local · Ver reglas",3)],"Aprendizaje adaptativo local",5)
+route("65-Ajustes-tamano-texto",lambda:more("Ajustes y privacidad"),[("Tamaño de texto",2)],"100 %",1)
+route("66-Ajustes-papelera",lambda:more("Ajustes y privacidad"),[("Papelera de tareas",6)],"Papelera ·",3)
+route("67-Ajustes-licencias",lambda:more("Ajustes y privacidad"),[("Licencias y código fuente",8)],"Licencias y fuentes",6)
