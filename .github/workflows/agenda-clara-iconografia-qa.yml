@@ -25,6 +25,7 @@ jobs:
           cp -a AgendaClara "$RUNNER_TEMP/agenda-base"
           python3 updates/phase92/apply_iconography_3d.py
           python3 updates/phase92/qa_iconography.py "$RUNNER_TEMP/agenda-base" AgendaClara
+      - uses: android-actions/setup-android@v3
       - name: Compilar solo para el emulador
         run: |
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
