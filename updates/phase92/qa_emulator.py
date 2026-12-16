@@ -14,6 +14,7 @@ def adb(*args):
 def ui():
     for _ in range(4):
         try:
+            adb("shell","rm","-f","/sdcard/agenda-phase92.xml")
             adb("shell","uiautomator","dump","/sdcard/agenda-phase92.xml")
             return list(ET.fromstring(adb("exec-out","cat","/sdcard/agenda-phase92.xml")).iter("node"))
         except (subprocess.SubprocessError, ET.ParseError):
@@ -40,7 +41,18 @@ for idx, label in enumerate(("Inicio","Tareas","Estudio","Calendario","Más")):
     assert screenshot.startswith(b"\x89PNG\r\n\x1a\n")
     (OUT / f"{idx:02d}-{label}.png").write_bytes(screenshot)
     print(f"PASS Android: {label}")
-assert any("WhatsApp y grupos" in (n.get("content-desc","")+" "+n.get("text","")) for n in nodes), "Missing WhatsApp row in Más"
+def more_has_whatsapp(nodes):
+    return any("WhatsApp y grupos" in (n.get("content-desc","")+" "+n.get("text","")) for n in nodes)
+if not more_has_whatsapp(nodes):
+    size = list(map(int, re.findall(r"\d+", adb("shell","wm","size").decode())))
+    w,h = size[-2:]
+    for _ in range(3):
+        adb("shell","input","swipe",str(w//2),str(int(h*.64)),str(w//2),str(int(h*.36)),"360")
+        nodes = ui()
+        if more_has_whatsapp(nodes):
+            break
+assert more_has_whatsapp(nodes), "Missing WhatsApp row in Más"
+(OUT / "05-Mas-WhatsApp.png").write_bytes(adb("exec-out","screencap","-p"))
 adb("shell","input","keyevent","KEYCODE_HOME")
 adb("shell","am","start","-W","-n",f"{PKG}/.MainActivity")
 assert adb("shell","pidof",PKG).strip()
