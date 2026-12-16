@@ -3,12 +3,17 @@
 from pathlib import Path
 import argparse
 import re
+from hashlib import sha256
+from zipfile import ZipFile
 import struct
 
 PHASE = Path(__file__).resolve().parent
 JAVA = "app/src/main/java/pe/agendaclara/app"
 RES = "app/src/main/res"
-NAMES = "bell calendar folder gear grad home inbox mic more note study tasks".split()
+NAMES = "folder grad inbox mic more note".split()
+ORIGINALS = "ic_midia_inicio ic_midia_fecha ic_midia_ajustes ic_midia_recordatorios".split()
+BASE_ART = PHASE.parent / "phase51/artwork/mi_dia_icons.zip"
+BASE_DIGEST = "ced53cff801dea8914f2485828f20fff786fa5e6a0a7dfd473ad7a720b4751fe"
 
 ICON_CLASS = '''package pe.agendaclara.app;
 
@@ -20,10 +25,10 @@ final class AgendaReliefIcons {
     static void show(ImageView view, String role) {
         final int art;
         switch (role) {
-            case "Inicio": art=R.drawable.ac_relief_home; break;
-            case "Tareas": case "check": art=R.drawable.ac_relief_tasks; break;
-            case "Estudio": art=R.drawable.ac_relief_study; break;
-            case "Calendario": case "calendar": art=R.drawable.ac_relief_calendar; break;
+            case "Inicio": art=R.drawable.ic_midia_inicio; break;
+            case "Tareas": case "check": art=R.drawable.ic_midia_tareas; break;
+            case "Estudio": art=R.drawable.ic_midia_estudio; break;
+            case "Calendario": case "calendar": art=R.drawable.ic_midia_fecha; break;
             case "Más": art=R.drawable.ac_relief_more; break;
             case "graduation": art=R.drawable.ac_relief_grad; break;
             case "notes": art=R.drawable.ac_relief_note; break;
@@ -31,8 +36,8 @@ final class AgendaReliefIcons {
             case "inbox": art=R.drawable.ac_relief_inbox; break;
             case "link": art=R.drawable.ic_ref_whatsapp; break;
             case "mic": art=R.drawable.ac_relief_mic; break;
-            case "bell": art=R.drawable.ac_relief_bell; break;
-            case "gear": art=R.drawable.ac_relief_gear; break;
+            case "bell": art=R.drawable.ic_midia_recordatorios; break;
+            case "gear": art=R.drawable.ic_midia_ajustes; break;
             default: throw new IllegalArgumentException("Unknown Agenda Clara icon: " + role);
         }
         view.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -52,6 +57,8 @@ REPLACEMENTS = {
 """, ""),
         ("icon.setImageDrawable(new UiDesign.OutlineIcon(UiDesign.statusIcon(labels[n]),MUTED));",
          "AgendaReliefIcons.show(icon,labels[n]);"),
+        ("item.addView(icon,new LinearLayout.LayoutParams(dp(24),dp(24)));",
+         "item.addView(icon,new LinearLayout.LayoutParams(dp(28),dp(28)));"),
     ],
     "MiDiaMorePage.java": [
         ("icon.setImageDrawable(new UiDesign.OutlineIcon(symbol, BLUE));", "AgendaReliefIcons.show(icon, symbol);"),
@@ -96,6 +103,16 @@ def apply(root):
         if data[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or struct.unpack(">II", data[16:24]) != (512, 512):
             raise ValueError("Unexpected icon PNG: " + name)
         assets[res / "drawable-nodpi" / ("ac_relief_" + name + ".png")] = data
+    if sha256(BASE_ART.read_bytes()).hexdigest() != BASE_DIGEST:
+        raise ValueError("Approved icon archive changed")
+    with ZipFile(BASE_ART) as archive:
+        for name in ORIGINALS:
+            filename = name + ".png"
+            dst = res / "drawable-nodpi" / filename
+            original = archive.read(filename)
+            if dst.exists() and dst.read_bytes() != original:
+                raise ValueError("Original resource collision: " + filename)
+            assets[dst] = original
     if not (res / "drawable-nodpi/ic_ref_whatsapp.png").is_file():
         raise ValueError("The approved WhatsApp reference is missing")
     outputs = {
@@ -112,7 +129,7 @@ def apply(root):
         dst.write_text(contents)
     for dst, data in assets.items():
         dst.write_bytes(data)
-    print(f"Applied {len(assets)} relief icons, 512 × 512; original launcher and WhatsApp artwork unchanged")
+    print("Applied original Agenda Clara artwork to navigation and header; launcher and WhatsApp unchanged")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

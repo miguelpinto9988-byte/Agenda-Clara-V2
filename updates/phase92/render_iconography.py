@@ -99,6 +99,10 @@ def render(name, artwork, tmp):
     subprocess.run(["inkscape",str(src), "--export-width=512", f"--export-filename={OUT / (name+'.png')}"],
                    check=True, stdout=subprocess.DEVNULL)
 
+# Other roles use the original same-batch archive; Más is assembled from its
+# calendar keycaps, not replaced with a new outline or a synthetic redraw.
+COMPLEMENTARY = {"folder", "grad", "inbox", "mic", "note"}
 with TemporaryDirectory() as folder:
     for name, artwork in ICONS.items():
-        render(name, artwork, Path(folder))
+        if name in COMPLEMENTARY:
+            render(name, artwork, Path(folder))

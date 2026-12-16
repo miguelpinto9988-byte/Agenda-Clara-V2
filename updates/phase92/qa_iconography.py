@@ -6,7 +6,8 @@ import subprocess
 import sys
 from xml.etree import ElementTree as ET
 from PIL import Image
-from apply_iconography_3d import JAVA, RES, NAMES, REPLACEMENTS
+from zipfile import ZipFile
+from apply_iconography_3d import JAVA, RES, NAMES, ORIGINALS, BASE_ART, REPLACEMENTS
 
 before, after = map(Path, sys.argv[1:3])
 def inventory(root):
@@ -18,7 +19,12 @@ assert old.keys() <= current.keys(), "Deleted original files"
 expected = {f"{JAVA}/{name}" for name in REPLACEMENTS}
 expected.add(f"{JAVA}/AgendaReliefIcons.java")
 expected.update(f"{RES}/drawable-nodpi/ac_relief_{name}.png" for name in NAMES)
+expected.update(f"{RES}/drawable-nodpi/{name}.png" for name in ORIGINALS)
 assert changed == expected, changed ^ expected
+with ZipFile(BASE_ART) as source:
+    for name in ORIGINALS + ["ic_midia_tareas", "ic_midia_estudio", "ic_midia_eventos", "ic_midia_logros"]:
+        path = after / RES / "drawable-nodpi" / (name + ".png")
+        assert path.read_bytes() == source.read(path.name), name
 for n in NAMES:
     path = after / RES / "drawable-nodpi" / f"ac_relief_{n}.png"
     with Image.open(path) as image:
@@ -37,4 +43,4 @@ assert "row.setOnClickListener(v -> action.run());" in (after / JAVA / "MiDiaMor
 assert "art=R.drawable.ic_ref_whatsapp;" in (after / JAVA / "AgendaReliefIcons.java").read_text()
 subprocess.run([sys.executable, str(Path(__file__).with_name("apply_iconography_3d.py")), "--root", str(after)],check=True)
 assert current == inventory(after), "Applying twice changes output"
-print(f"PASS: {len(NAMES)} assets, {len(expected)} changed files, stable repeat, original launcher, WhatsApp and all non-visual files intact")
+print(f"PASS: {len(NAMES)} complementary assets and byte-identical original family; {len(expected)} changed files, stable repeat, original launcher, WhatsApp and all non-visual files intact")
