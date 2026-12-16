@@ -1,8 +1,8 @@
 # Agenda Clara: iconografía con relieve
 
-Borrador de trabajo sobre **3.15.10**. Añade trece dibujos con piezas y colores separados:
-cinco pestañas, símbolos de Más, cabecera y Estudio, y el icono de inicio compatible con
-máscaras de Android. El PNG de WhatsApp original se reutiliza tal cual. Se conservan los
+Borrador de trabajo sobre **3.15.10**. Añade doce dibujos con piezas y colores separados:
+cinco pestañas, símbolos de Más, cabecera y Estudio, en PNG RGBA de 512 × 512 px exportados directamente del vector.
+El ícono original de lanzamiento queda intacto y vectorial. El PNG de WhatsApp se reutiliza tal cual. Se conservan los
 dibujos de cursos y de widgets, los indicadores ya ilustrados y los controles de
 accesibilidad. No cambia la lógica de navegación, datos, alarmas ni integraciones.
 

@@ -8,7 +8,7 @@ import struct
 PHASE = Path(__file__).resolve().parent
 JAVA = "app/src/main/java/pe/agendaclara/app"
 RES = "app/src/main/res"
-NAMES = "bell calendar folder gear grad home inbox launcher mic more note study tasks".split()
+NAMES = "bell calendar folder gear grad home inbox mic more note study tasks".split()
 
 ICON_CLASS = '''package pe.agendaclara.app;
 
@@ -41,24 +41,6 @@ final class AgendaReliefIcons {
 }
 '''
 
-LEGACY = '''<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/ac_relief_launcher" android:gravity="fill"/>
-'''
-ADAPTIVE = '''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ac_launcher_background"/>
-    <foreground android:drawable="@drawable/ac_launcher_foreground"/>
-</adaptive-icon>
-'''
-BACKGROUND = '''<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient android:angle="315" android:startColor="#397EE5" android:endColor="#17265C"/>
-</shape>
-'''
-FOREGROUND = '''<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:insetLeft="10%" android:insetTop="10%" android:insetRight="10%" android:insetBottom="10%">
-    <bitmap android:src="@drawable/ac_relief_launcher" android:gravity="fill"/>
-</inset>
-'''
 REPLACEMENTS = {
     "MainActivity.java": [
         ("""            int tabColor=active?0xff1468d0:MUTED;
@@ -111,17 +93,13 @@ def apply(root):
     assets = {}
     for name in NAMES:
         data = (PHASE / "icons" / (name + ".png")).read_bytes()
-        if data[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or struct.unpack(">II", data[16:24]) != (192, 192):
+        if data[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or struct.unpack(">II", data[16:24]) != (512, 512):
             raise ValueError("Unexpected icon PNG: " + name)
         assets[res / "drawable-nodpi" / ("ac_relief_" + name + ".png")] = data
     if not (res / "drawable-nodpi/ic_ref_whatsapp.png").is_file():
         raise ValueError("The approved WhatsApp reference is missing")
     outputs = {
         java / "AgendaReliefIcons.java": ICON_CLASS,
-        res / "drawable/ic_app.xml": LEGACY,
-        res / "drawable/ac_launcher_background.xml": BACKGROUND,
-        res / "drawable/ac_launcher_foreground.xml": FOREGROUND,
-        res / "drawable-v26/ic_app.xml": ADAPTIVE,
     }
     for name, replacements in REPLACEMENTS.items():
         dst = java / name
@@ -134,7 +112,7 @@ def apply(root):
         dst.write_text(contents)
     for dst, data in assets.items():
         dst.write_bytes(data)
-    print(f"Applied {len(assets)} relief icons, including adaptive launcher; WhatsApp artwork unchanged")
+    print(f"Applied {len(assets)} relief icons, 512 × 512; original launcher and WhatsApp artwork unchanged")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
