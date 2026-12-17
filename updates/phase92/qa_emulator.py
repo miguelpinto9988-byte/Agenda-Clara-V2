@@ -179,10 +179,8 @@ def clase():
 def plan():
     top("Calendario")
     click("Plan de estudio")
-route("70-Plan-de-estudio",plan,[],"Plan de estudio",7)
-route("71-Agregar-clase",clase,[],"Agregar clase",7)
-route("72-Clase-otro-dia",clase,[("Agregar otro día",6)],"Agregar día al curso",4)
-route("73-Clase-desplegable-avisos",clase,[("10 minutos antes",7)],"5 minutos antes",1)
-route("74-Hora-con-teclado",task,[("Elegir hora límite",2),("Teclado",0)],"Seleccionar hora",2)
-route("75-Repeticion-personalizada",advanced,[("No se repite",4),("Personalizada",1)],"Repetición personalizada",4)
-route("76-Elegir-curso-en-tarea",task,[("Curso del horario",4)],"Todavía no tienes cursos",1)
+
+route("71-Formulario-clase",clase,[],"Corregir clase reconocida",7)
+route("77-Paleta-curso",clase,[("Explorar 360 colores",4)],"Colores del horario",4)
+route("78-Examen-manual",plan,[("Agregar examen o entrega manualmente",3)],"cursos",3)
+route("79-Unidades-repeticion",advanced,[("No se repite",4),("Personalizada",1),("Minutos",1)],"Semanas",1)
