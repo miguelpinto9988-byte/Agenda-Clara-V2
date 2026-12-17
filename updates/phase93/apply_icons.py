@@ -269,3 +269,13 @@ change('ScheduleActivity.java',[
         imageHint.addView(txt("Imagen del horario",20,BLUE,true));
         c.addView(imageHint);space(c,14);''')
 ])
+
+# Make the new relief legible without enlarging the 44 dp notification button.
+change('MiDiaHeaderView.java',[
+ ('FrameLayout.LayoutParams picture = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER);',
+  'int iconSize = "bell".equals(iconName) ? 28 : 24;\n        FrameLayout.LayoutParams picture = new FrameLayout.LayoutParams(dp(iconSize), dp(iconSize), Gravity.CENTER);')
+])
+change('ApprovedPng.java',[
+ ('int size=UiDesign.dp(b.getContext(),iconDp+4);',
+  'int opticalExtra=AgendaIconography.id(name)==R.drawable.agenda_art_bell?2:0;\n        int size=UiDesign.dp(b.getContext(),iconDp+4+opticalExtra);')
+])

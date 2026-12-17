@@ -53,16 +53,16 @@
   },
   "bell": {
     "master_pixels": [
-      256,
-      256
+      1254,
+      1254
     ],
-    "master_sha256": "1c419b247ec61715d161c525b1809587a00e8115a0dc17b3c8aa42879ab1373b",
-    "origin": "archivo individual transparente; no hoja recortada",
+    "master_sha256": "a7f86feacd4e6abacb03d3f9582324b25f2408f9c7eec25f6b3cd6c1adb714ad",
     "pixels": [
-      256,
-      256
+      512,
+      512
     ],
-    "sha256": "1c419b247ec61715d161c525b1809587a00e8115a0dc17b3c8aa42879ab1373b"
+    "sha256": "1d8ef9caeb43f6e9d16c86d4aa54e93f935a1078c989f0bdfaee2ccf2a9d679e",
+    "origin": "dibujo individual transparente; no hoja recortada"
   },
   "book": {
     "master_pixels": [
