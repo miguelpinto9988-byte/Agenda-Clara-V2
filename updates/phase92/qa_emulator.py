@@ -181,88 +181,58 @@ def plan():
     click("Plan de estudio")
 
 
-from xml.sax.saxutils import escape
-def set_preferences(name,data):
-    entries="".join("<string name=\""+escape(k)+"\">"+escape(v)+"</string>"
-                    for k,v in data.items())
-    content="<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map>"+\
-        entries+"</map>"
-    mkdir=subprocess.run(["adb","shell","run-as",PKG,
-                          "mkdir","-p","shared_prefs"],
-        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
-    if mkdir.returncode:
-        raise AssertionError("Creating test preferences: "+mkdir.stderr)
-    # adb shell concatenates argv. Quote the entire sh -c program explicitly
-    # or Android sh interprets 'mkdir' as a command missing its arguments.
-    program="'cat > shared_prefs/"+name+".xml'"
-    proc=subprocess.run(["adb","shell","run-as",PKG,"sh","-c",program],
-        input=content,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-        timeout=30)
-    if proc.returncode:raise AssertionError("Seeding academic profiles: "+proc.stderr)
 
-def seed_two_profiles():
-    profiles=[
-        {"id":"syllabus-qa-day","name":"Educación 2026","category":"Educación 2026",
-         "courses":["Tendencias educativas"],"legacy":False},
-        {"id":"syllabus-qa-night","name":"Noche 2026","category":"Noche 2026",
-         "courses":["Tendencias educativas"],"legacy":False},
-    ]
-    set_preferences("agenda_clara_academic_schedules_v1",
-                    {"profiles":json.dumps(profiles,ensure_ascii=False),
-                     "selected":"syllabus-qa-day"})
-    categories=[
-        {"name":"Educación 2026","color":-11206158,"icon":"other"},
-        {"name":"Noche 2026","color":-11206158,"icon":"other"},
-    ]
-    set_preferences("settings",{"user_categories_v2":json.dumps(categories,ensure_ascii=False)})
-
-
-adb("shell","am","force-stop",PKG)
-seed_two_profiles()
-def title_state(mark):
-    for _ in range(8):
-        n=ui()
-        if find_node(n,(mark,),True) is not None: return
-        time.sleep(1)
-    verify(mark)
-def manual():
-    plan()
-    click("Agregar examen o entrega manualmente",5)
-    title_state("Elegir curso y horario")
-    verify("Tendencias educativas · Noche 2026")
-def editor():
-    manual()
-    click("Tendencias educativas · Educación 2026")
-    title_state("Nombre del examen o producto final")
-route("82-Fecha-examen-manual",editor,[("Definir fecha exacta",3)],"December",1)
-
-def abrir_pdf():
-    subprocess.run(["python3","updates/phase78/generate_syllabus_pdf.py"],check=True)
-    adb("shell","mkdir","-p","/sdcard/Download")
-    adb("push","/tmp/silabo_tendencias_2026.pdf","/sdcard/Download/")
-    adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/silabo_tendencias_2026.pdf")
-    plan()
-    click("Subir sílabo",5)
-    title_state("Exámenes y productos finales")
-    click("Subir sílabo",2)
-    for _ in range(12):
-        n=ui()
-        if find_node(n,("silabo_tendencias",),True) is not None:
-            click("silabo_tendencias")
-            break
-        ctrl=find_node(n,("Downloads","Descargas","Show roots","Open navigation drawer","Browse","Examinar"),False)
-        if ctrl is not None: tap_node(ctrl)
-        time.sleep(1.2)
-    else: raise RuntimeError("No se encontró el PDF de prueba")
-    title_state("¿A qué curso corresponde este sílabo?")
-    verify("Tendencias educativas · Noche 2026")
-    take("84-Silabo-elegir-curso-01")
-    click("Tendencias educativas · Educación 2026")
-    title_state("Eventos detectados: 4")
-def silabo():
-    abrir_pdf()
-    capture_pages("85-Silabo-revisar", "Eventos detectados: 4", 8)
-    click("Confirmar e incorporar al curso",12)
-    title_state("Confirmar 4 evaluaciones")
-    # Deliberately do not click Guardar; capture the confirmation preview only.
-route("86-Silabo-confirmacion",silabo,[],"Confirmar 4 evaluaciones",2)
+def preferences():
+    more("Ajustes y privacidad")
+def seed_task():
+    task()
+    click("Nombre de la tarea")
+    adb("shell","input","text","Tarea%sde%sejemplo")
+    adb("shell","input","keyevent","KEYCODE_BACK")
+    click("Guardar")
+    time.sleep(1)
+def detail():
+    top("Tareas")
+    for _ in range(6):
+        n=find_node(ui(),("Tarea de ejemplo",))
+        if n is not None:
+            tap_node(n)
+            verify("Detalle de tarea")
+            return
+        swipe()
+    raise RuntimeError("Tarea ficticia no encontrada")
+def subtasks():
+    detail()
+    click("Gestionar subtareas",4)
+def registrar_subtarea():
+    subtasks()
+    click("Nueva subtarea")
+    click("Nombre de subtarea")
+    adb("shell","input","text","Primer%spaso")
+    adb("shell","input","keyevent","KEYCODE_BACK")
+    click("Añadir")
+def task_seeded():
+    try:seed_task()
+    except (RuntimeError,AssertionError,subprocess.SubprocessError) as e:print("SEMILLA",e)
+task_seeded()
+route("90-Tareas-con-ejemplo",lambda:top("Tareas"),[],"Mis tareas",5)
+route("91-Detalle-tarea",detail,[],"Detalle de tarea",5)
+try:registrar_subtarea()
+except (RuntimeError,AssertionError,subprocess.SubprocessError) as e:print("SEMILLA SUBTAREA",e)
+route("92-Subtareas",subtasks,[],"Subtareas ·",5)
+route("93-Nueva-subtarea",subtasks,[("Nueva subtarea",2)],"Nombre de subtarea",2)
+route("94-Editar-tarea",detail,[("Editar tarea",4)],"Editar tarea",5)
+route("95-Copia-cifrada",preferences,[("Exportar copia cifrada",8)],"Crear copia cifrada",3)
+route("96-Restaurar-copia-cifrada",preferences,[("Restaurar copia cifrada",8)],"Restaurar copia cifrada",3)
+route("97-Limpieza",preferences,[("Borrar mensajes y propuestas antiguos",8)],"Limpieza de datos",2)
+def voz():
+    adb("shell","am","force-stop",PKG)
+    adb("shell","pm","revoke",PKG,"android.permission.RECORD_AUDIO")
+    top("Tareas")
+    click("Crear una tarea o nota")
+    click("Tarea rápida")
+    try:click("Don't allow",1)
+    except RuntimeError:
+        try:click("No permitir",0)
+        except RuntimeError:pass
+route("98-Tarea-rapida-sin-permiso",voz,[],"Cuéntame tu tarea",3)
