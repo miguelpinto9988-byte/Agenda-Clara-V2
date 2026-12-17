@@ -158,7 +158,11 @@ def advanced():
 def more(term):
     top("Más")
     click(term,5)
+full_routes=[]
+capture_plan=True
 def route(prefix, start, actions, mark, maxpages=3):
+    if capture_plan:
+        full_routes.append((prefix,start,actions,mark,maxpages))
     try:
         start()
         for term, n in actions:
@@ -239,25 +243,46 @@ except (RuntimeError,AssertionError,subprocess.SubprocessError) as e:
 route("35-Detalle-tarea",details,[],"Detalle de tarea",4)
 route("36-Nueva-subtarea",subtask,[("Nueva subtarea",2)],"Nombre de subtarea",2)
 
-# A healthy build alone does not mean a screenshot route succeeded.
-primary=("22-","23-","24-","25-","26-","28-","30-","32-","34-")
-missing=[a["recorrido"] for a in audit if a["recorrido"].startswith(primary) and not a.get("capturas")]
-assert not missing, "Recorridos centrales sin verificar: " + ", ".join(missing)
-print("PASS: navegación y ventanas principales del paquete con iconos individuales")
+def keyboard_mode():
+    task()
+    click("Elegir hora límite", 3)
+    tap_labels("Teclado")
+    if find_node(ui(),("Min",)) is None:
+        raise RuntimeError("El modo Teclado no mostró la etiqueta Min")
 
-# Retest the controls most affected by optical sizing at a compact phone width.
+route("37-Hora-con-teclado",keyboard_mode,[],"Seleccionar hora",1)
+for tab in ("Inicio","Tareas","Estudio","Calendario","Más"):
+    route("38-Pestaña-"+tab,lambda name=tab:top(name),[],tab+", pestaña actual",1)
+capture_plan=False
+
+def replay_all(name):
+    global W,H
+    W,H=list(map(int,re.findall(r"\d+",adb("shell","wm","size").decode())))[-2:]
+    first=len(audit)
+    for prefix,start,actions,mark,maxpages in full_routes:
+        extra=[(term, max(scans,4)) for term,scans in actions]
+        route(name+"-"+prefix,start,extra,mark,min(2,maxpages))
+    return [x["recorrido"] for x in audit[first:] if not x.get("capturas")]
+
+# A healthy build alone does not mean a screenshot route succeeded.
+missing=[a["recorrido"] for a in audit if not a.get("capturas")]
 adb("shell","wm","size","720x1600")
 adb("shell","wm","density","360")
 try:
     time.sleep(2)
-    narrow_start=len(audit)
-    route("40-Compacto-tareas",lambda:top("Tareas"),[("Crear una tarea o nota",0)],"Nueva tarea",1)
-    route("41-Compacto-hora",task,[("Elegir hora límite",2)],"Seleccionar hora",2)
-    route("42-Compacto-categorias",lambda:more("Gestionar categorías"),[("Crear categoría",1)],"Elige un símbolo",4)
-    route("43-Compacto-galeria",horario,[("Subir imagen del horario",0)],"Imagen del horario",2)
-    route("44-Compacto-teclado",task,[("Elegir hora límite",2),("Teclado",0)],"Min",1)
-    missed=[r["recorrido"] for r in audit[narrow_start:] if not r.get("capturas")]
-    assert not missed, "El ancho compacto dejó rutas sin probar: " + ", ".join(missed)
+    missing+=replay_all("Compacto")
 finally:
     adb("shell","wm","size","reset")
     adb("shell","wm","density","reset")
+font=adb("shell","settings","get","system","font_scale").decode().strip()
+adb("shell","settings","put","system","font_scale","1.15")
+try:
+    time.sleep(2)
+    missing+=replay_all("Letra-grande")
+finally:
+    if font and font!="null":
+        adb("shell","settings","put","system","font_scale",font)
+    else:
+        adb("shell","settings","delete","system","font_scale")
+assert not missing, "Recorridos sin verificar: " + ", ".join(missing)
+print("PASS: tres recorridos completos del inventario: estándar, compacto y texto ampliado")
