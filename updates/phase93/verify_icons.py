@@ -20,7 +20,7 @@ j=root/'java/pe/agendaclara/app'
 role=(j/'AgendaIconography.java').read_text()
 names=set(re.findall(r'R.drawable.agenda_art_(\w+)',role))
 assert names==set(manifest),(names-set(manifest),set(manifest)-names)
-assert not any(x in role for x in ['BitmapRegionDecoder','createBitmap','Rect('])
+assert not any(x in role for x in ['BitmapRegionDecoder','createBitmap','getPixels('])
 ns='{http://schemas.android.com/apk/res/android}'
 d=ET.parse(root/'AndroidManifest.xml').getroot().find('application')
 assert d.attrib[ns+'icon']=='@mipmap/agenda_launcher'

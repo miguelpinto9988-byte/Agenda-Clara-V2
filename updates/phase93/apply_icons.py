@@ -279,3 +279,62 @@ change('ApprovedPng.java',[
  ('int size=UiDesign.dp(b.getContext(),iconDp+4);',
   'int opticalExtra=AgendaIconography.id(name)==R.drawable.agenda_art_bell?2:0;\n        int size=UiDesign.dp(b.getContext(),iconDp+4+opticalExtra);')
 ])
+
+# A large transparent margin made some independent artwork look half-sized
+# in Android compound buttons. Fit visible art inside the existing icon box.
+# Source PNGs and the button tap targets remain unchanged.
+optical=[]
+for key in manifest:
+    if key in {'launcher3d','bell','whatsapp','google'}:
+        continue
+    with Image.open(PNG/('agenda_art_'+key+'.png')) as im:
+        l,t,r,b=im.getchannel('A').point(lambda a:255 if a>63 else 0).getbbox()
+        w,h=im.size
+        if max(r-l,b-t)/max(w,h)<.75:
+            optical.append((key,w,h,l,t,r,b))
+assert all(any(x[0]==name for x in optical) for name in
+           ('search','gallery','keyboard','add','edit','cat_personal','cat_ocio','cat_proyectos'))
+metrics='\n'.join('            case R.drawable.agenda_art_%s: return new OpticalIcon(art, %d,%d,%d,%d,%d,%d);'%row for row in optical)
+component='''
+    /** Measured on individual PNGs; no bitmap slicing, filtering or extra decode. */
+    static android.graphics.drawable.Drawable fit(int id, android.graphics.drawable.Drawable art) {
+        switch (id) {
+'''+metrics+'''
+            default: return art;
+        }
+    }
+    private static final class OpticalIcon extends android.graphics.drawable.Drawable {
+        private final android.graphics.drawable.Drawable art;
+        private final int w,h,l,t,r,b;
+        OpticalIcon(android.graphics.drawable.Drawable art,int w,int h,int l,int t,int r,int b){
+            this.art=art;this.w=w;this.h=h;this.l=l;this.t=t;this.r=r;this.b=b;
+            art.setFilterBitmap(true);
+        }
+        @Override public int getIntrinsicWidth(){return art.getIntrinsicWidth();}
+        @Override public int getIntrinsicHeight(){return art.getIntrinsicHeight();}
+        @Override protected void onBoundsChange(android.graphics.Rect bounds){
+            float fullCanvasFit=Math.min((float)bounds.width()/w,(float)bounds.height()/h);
+            float scale=Math.min(fullCanvasFit*1.72f,
+                Math.min(bounds.width()*.80f/(r-l),bounds.height()*.80f/(b-t)));
+            if(scale<=0f){art.setBounds(0,0,0,0);return;}
+            float x=bounds.exactCenterX()-(l+r)*.5f*scale;
+            float y=bounds.exactCenterY()-(t+b)*.5f*scale;
+            art.setBounds(Math.round(x),Math.round(y),Math.round(x+w*scale),Math.round(y+h*scale));
+        }
+        @Override public void draw(android.graphics.Canvas c){
+            int checkpoint=c.save();c.clipRect(getBounds());art.draw(c);c.restoreToCount(checkpoint);
+        }
+        @Override public void setAlpha(int alpha){art.setAlpha(alpha);invalidateSelf();}
+        @Override public void setColorFilter(android.graphics.ColorFilter f){art.setColorFilter(f);invalidateSelf();}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+    }
+'''
+p=JAVA/'AgendaIconography.java'
+raw=p.read_text()
+assert raw.endswith('}\n')
+p.write_text(raw[:-2]+component+'}\n',encoding='utf-8')
+change('ApprovedPng.java',[
+ ('if(choice!=null)return choice.mutate();','if(choice!=null)return AgendaIconography.fit(artwork,choice.mutate());')
+])
+print('PASS: optical size compensation for',len(optical),'transparent icons without changing layouts')
+

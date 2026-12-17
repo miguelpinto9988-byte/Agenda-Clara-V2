@@ -244,3 +244,19 @@ primary=("22-","23-","24-","25-","26-","28-","30-","32-","34-")
 missing=[a["recorrido"] for a in audit if a["recorrido"].startswith(primary) and not a.get("capturas")]
 assert not missing, "Recorridos centrales sin verificar: " + ", ".join(missing)
 print("PASS: navegación y ventanas principales del paquete con iconos individuales")
+
+# Retest the controls most affected by optical sizing at a compact phone width.
+adb("shell","wm","size","720x1600")
+adb("shell","wm","density","360")
+try:
+    time.sleep(2)
+    narrow_start=len(audit)
+    route("40-Compacto-tareas",lambda:top("Tareas"),[("Crear una tarea o nota",0)],"Nueva tarea",1)
+    route("41-Compacto-hora",task,[("Elegir hora límite",2)],"Seleccionar hora",2)
+    route("42-Compacto-categorias",lambda:more("Gestionar categorías"),[("Crear categoría",1)],"Elige un símbolo",4)
+    route("43-Compacto-galeria",horario,[("Subir imagen del horario",0)],"Imagen del horario",2)
+    missed=[r["recorrido"] for r in audit[narrow_start:] if not r.get("capturas")]
+    assert not missed, "El ancho compacto dejó rutas sin probar: " + ", ".join(missed)
+finally:
+    adb("shell","wm","size","reset")
+    adb("shell","wm","density","reset")
