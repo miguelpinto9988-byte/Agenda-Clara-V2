@@ -190,6 +190,35 @@ def plan():
 def settings():
     more("Ajustes y privacidad")
 
+def calendar_month():
+    top("Calendario")
+    verify("Calendario")
+    if item(ui(),"Calendario, pestaña seleccionada") is None:
+        tap_labels("Calendario, abrir")
+    assert item(ui(),"Calendario, pestaña seleccionada") is not None
+
+if "--revisar-mi-mes" in __import__("sys").argv:
+    before=adb("shell","settings","get","system","font_scale").decode().strip()
+    adb("shell","wm","size","720x1600"); adb("shell","wm","density","360")
+    try:
+        time.sleep(2)
+        W,H=list(map(int,re.findall(r"\d+",adb("shell","wm","size").decode())))[-2:]
+        route("Compacto-34-Calendario",calendar_month,[],"Mi mes",3)
+    finally:
+        adb("shell","wm","size","reset"); adb("shell","wm","density","reset")
+    adb("shell","settings","put","system","font_scale","1.15")
+    try:
+        time.sleep(2)
+        W,H=list(map(int,re.findall(r"\d+",adb("shell","wm","size").decode())))[-2:]
+        route("Letra-grande-34-Calendario",calendar_month,[],"Mi mes",3)
+    finally:
+        if before and before!="null":
+            adb("shell","settings","put","system","font_scale",before)
+        else:
+            adb("shell","settings","delete","system","font_scale")
+    assert len(audit)==2 and all(x.get("capturas") for x in audit), audit
+    raise SystemExit(0)
+
 route("20-Inicio-abajo",lambda:top("Inicio"),[],"Inicio, pestaña actual",5)
 route("21-Mas-abajo",lambda:top("Más"),[],"Más opciones",5)
 route("22-Acciones-rapidas",lambda:top("Tareas"),[("Crear una tarea o nota",0)],"Nueva nota",1)
@@ -204,7 +233,7 @@ route("30-Ajustes-y-copias",settings,[],"Accesibilidad y lectura",7)
 route("31-Proteger-copia",settings,[("Exportar copia cifrada",7)],"Crear copia cifrada",2)
 route("32-Revisar-propuestas",lambda:more("Propuestas y notificaciones"),[],"Propuestas por revisar",3)
 route("33-Pegar-texto",lambda:more("Propuestas y notificaciones"),[("Pegar texto",2)],"Buscar actividades",1)
-route("34-Calendario",lambda:top("Calendario"),[],"Mi mes",5)
+route("34-Calendario",calendar_month,[],"Mi mes",5)
 
 def seed_task():
     task()
