@@ -254,8 +254,14 @@ def keyboard_mode():
     task()
     click("Elegir hora límite", 3)
     tap_labels("Teclado")
-    if find_node(ui(),("Min",)) is None:
-        raise RuntimeError("El modo Teclado no mostró la etiqueta Min")
+    nodes=ui()
+    title=find_node(nodes,("Seleccionar hora",))
+    assert title is not None
+    for label in ("Hora","Minutos"):
+        node=find_node(nodes,(label,))
+        assert node is not None, f"El modo Teclado no mostró {label}"
+        l,t,r,b=map(int,re.findall(r"\d+",node.get("bounds","")))
+        assert r-l >= len(label)*8, f"Etiqueta numérica recortada: {label}"
 
 route("37-Hora-con-teclado",keyboard_mode,[],"Seleccionar hora",1)
 def all_clock_hours():

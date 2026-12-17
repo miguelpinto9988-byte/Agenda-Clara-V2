@@ -439,3 +439,22 @@ change('MainActivity.java',[
         ModernGlyph.button(dateBtn,"date",ModernGlyph.BLUE,19);'''),
 ])
 print('PASS: responsive time dial, date controls, category symbols and calendar legend')
+# Screenshot-based follow-up: keep numeric labels above their own flexible wheels.
+change('ModernPickers.java',[
+ ('''        numeric.addView(label(a,"Hora",14,INK));
+        numeric.addView(hours,new LinearLayout.LayoutParams(dp(a,82),dp(a,120)));
+        numeric.addView(label(a,"Min",14,INK));
+        numeric.addView(minutes,new LinearLayout.LayoutParams(dp(a,82),dp(a,120)));''',
+  '''        numeric.setPaddingRelative(dp(a,4),0,dp(a,4),0);
+        for(int i=0;i<2;i++){
+            LinearLayout field=column(a);field.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView fieldLabel=label(a,i==0?"Hora":"Minutos",14,INK);
+            fieldLabel.setGravity(Gravity.CENTER);
+            field.addView(fieldLabel,new LinearLayout.LayoutParams(-1,-2));
+            field.addView(i==0?hours:minutes,new LinearLayout.LayoutParams(-1,dp(a,96)));
+            LinearLayout.LayoutParams fieldParams=new LinearLayout.LayoutParams(0,-2,1);
+            fieldParams.setMarginStart(dp(a,4));fieldParams.setMarginEnd(dp(a,4));
+            numeric.addView(field,fieldParams);
+        }'''),
+ ('int target=Math.min(dp(a,244),width);','int target=Math.min(dp(a,244),width-dp(a,16));\n            if(target<=0)return;')
+])
