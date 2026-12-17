@@ -256,3 +256,16 @@ raw=f.read_text()
 a='android:icon="@drawable/ic_app"'
 assert raw.count(a)==1
 f.write_text(raw.replace(a,'android:icon="@mipmap/agenda_launcher" android:roundIcon="@mipmap/agenda_launcher"'))
+
+# Match the approved action semantics (create is not a completed-task check).
+change('CreationChoices.java',[('"Nueva tarea","Registrar una actividad","save"','"Nueva tarea","Registrar una actividad","task"')])
+change('ScheduleActivity.java',[
+ ('TextView symbol=txt("▧  Imagen del horario",20,BLUE,true);symbol.setGravity(Gravity.CENTER);symbol.setPadding(dp(14),dp(45),dp(14),dp(45));symbol.setBackground(outline(PALE,18));c.addView(symbol);space(c,14);','''LinearLayout imageHint=row();
+        imageHint.setGravity(Gravity.CENTER);imageHint.setPadding(dp(14),dp(45),dp(14),dp(45));
+        imageHint.setBackground(outline(PALE,18));
+        LinearLayout.LayoutParams galleryIcon=new LinearLayout.LayoutParams(dp(26),dp(26));
+        galleryIcon.rightMargin=dp(8);
+        imageHint.addView(AgendaIconography.decorative(this,"gallery",24),galleryIcon);
+        imageHint.addView(txt("Imagen del horario",20,BLUE,true));
+        c.addView(imageHint);space(c,14);''')
+])
