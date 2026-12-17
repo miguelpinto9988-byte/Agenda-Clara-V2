@@ -294,14 +294,12 @@ for key in manifest:
             optical.append((key,w,h,l,t,r,b))
 assert all(any(x[0]==name for x in optical) for name in
            ('search','gallery','keyboard','add','edit','cat_personal','cat_ocio','cat_proyectos'))
-metrics='\n'.join('            case R.drawable.agenda_art_%s: return new OpticalIcon(art, %d,%d,%d,%d,%d,%d);'%row for row in optical)
+metrics='\n'.join('            if (id == R.drawable.agenda_art_%s) return new OpticalIcon(art, %d,%d,%d,%d,%d,%d);'%row for row in optical)
 component='''
     /** Measured on individual PNGs; no bitmap slicing, filtering or extra decode. */
     static android.graphics.drawable.Drawable fit(int id, android.graphics.drawable.Drawable art) {
-        switch (id) {
 '''+metrics+'''
-            default: return art;
-        }
+        return art;
     }
     private static final class OpticalIcon extends android.graphics.drawable.Drawable {
         private final android.graphics.drawable.Drawable art;
