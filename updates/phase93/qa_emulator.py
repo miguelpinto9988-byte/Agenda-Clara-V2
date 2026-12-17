@@ -190,6 +190,13 @@ def plan():
 def settings():
     more("Ajustes y privacidad")
 
+def calendar_month():
+    top("Calendario")
+    verify("Calendario")
+    if item(ui(),"Calendario, pestaña seleccionada") is None:
+        tap_labels("Calendario, abrir")
+    assert item(ui(),"Calendario, pestaña seleccionada") is not None
+
 route("20-Inicio-abajo",lambda:top("Inicio"),[],"Inicio, pestaña actual",5)
 route("21-Mas-abajo",lambda:top("Más"),[],"Más opciones",5)
 route("22-Acciones-rapidas",lambda:top("Tareas"),[("Crear una tarea o nota",0)],"Nueva nota",1)
@@ -204,7 +211,7 @@ route("30-Ajustes-y-copias",settings,[],"Accesibilidad y lectura",7)
 route("31-Proteger-copia",settings,[("Exportar copia cifrada",7)],"Crear copia cifrada",2)
 route("32-Revisar-propuestas",lambda:more("Propuestas y notificaciones"),[],"Propuestas por revisar",3)
 route("33-Pegar-texto",lambda:more("Propuestas y notificaciones"),[("Pegar texto",2)],"Buscar actividades",1)
-route("34-Calendario",lambda:top("Calendario"),[],"Mi mes",5)
+route("34-Calendario",calendar_month,[],"Mi mes",5)
 
 def seed_task():
     task()
@@ -251,6 +258,26 @@ def keyboard_mode():
         raise RuntimeError("El modo Teclado no mostró la etiqueta Min")
 
 route("37-Hora-con-teclado",keyboard_mode,[],"Seleccionar hora",1)
+def all_clock_hours():
+    task()
+    click("Elegir hora límite",3)
+    needed={str(n) for n in range(1,13)}
+    seen=set()
+    for _ in range(4):
+        seen.update(n.get("text") for n in ui() if n.get("text") in needed and n.get("clickable")=="true")
+        if seen==needed:break
+        adb("shell","input","swipe",str(int(W*.46)),str(int(H*.64)),str(int(W*.46)),str(int(H*.50)),"440")
+        time.sleep(.45)
+    assert seen==needed, f"Horas no visibles: {sorted(needed-seen)}"
+route("47-Horas-del-dial",all_clock_hours,[],"Seleccionar hora",1)
+route("39-Plan-de-estudio",plan,[],"Plan de estudio",4)
+def repeat_options():
+    advanced()
+    click("No se repite",5)
+    tap_target=find_node(ui(),("Repetición del aviso",))
+    assert tap_target is not None,"No se abrió el diálogo de repetición"
+route("45-Repeticion",repeat_options,[],"Repetición del aviso",3)
+route("46-Horario",horario,[],"horario",4)
 for tab in ("Inicio","Tareas","Estudio","Calendario","Más"):
     route("38-Pestaña-"+tab,lambda name=tab:top(name),[],tab+", pestaña actual",1)
 capture_plan=False

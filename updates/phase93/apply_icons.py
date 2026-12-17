@@ -371,3 +371,71 @@ change('ScheduleActivity.java',[
  ('together.setCompoundDrawablesRelative(check,null,null,null);','ApprovedPng.pair(together,check,5,14);')
 ])
 print('PASS: shared icon-label spacing for action buttons and compact pickers')
+
+# Resolutions from the three unmodified baseline passes.
+change('ModernPickers.java',[
+ ('LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(a,48),1);\n            p.setMargins(dp(a,3),0,dp(a,3),0);quick.addView(b,p);',
+  '''LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(a,48),b==choose?1.5f:1f);
+            b.setMinWidth(0);b.setPaddingRelative(dp(a,3),0,dp(a,3),0);
+            p.setMargins(dp(a,2),0,dp(a,2),0);quick.addView(b,p);'''),
+ ('dialWrap.addView(dial,new LinearLayout.LayoutParams(dp(a,244),dp(a,244)));',
+  '''final int[] dialSize={dp(a,244)};
+        dialWrap.addView(dial,new LinearLayout.LayoutParams(dialSize[0],dialSize[0]));'''),
+ ('FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(a,38),dp(a,38));\n                lp.leftMargin=dp(a,122-19+(int)Math.round(91*Math.cos(theta)));\n                lp.topMargin=dp(a,122-19+(int)Math.round(91*Math.sin(theta)));',
+  '''int diameter=dialSize[0], hit=Math.min(dp(a,38),diameter/5);
+                float radius=Math.min(diameter*.373f,(diameter-hit)/2f);
+                FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(hit,hit);
+                lp.leftMargin=Math.round((diameter-hit)/2f+(float)(radius*Math.cos(theta)));
+                lp.topMargin=Math.round((diameter-hit)/2f+(float)(radius*Math.sin(theta)));'''),
+ ('am.setOnClickListener(v->{pm[0]=false;redraw[0].run();});',
+  '''dialWrap.addOnLayoutChangeListener((view,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
+            int width=right-left;
+            if(width<=0)return;
+            int target=Math.min(dp(a,244),width);
+            if(target==dialSize[0])return;
+            dialSize[0]=target;
+            dial.setLayoutParams(new LinearLayout.LayoutParams(target,target));
+            redraw[0].run();
+        });
+        am.setOnClickListener(v->{pm[0]=false;redraw[0].run();});''')
+])
+change('CategorySymbolChooser.java',[
+ ('for(int i=0;i<SYMBOLS.length;i++){\n            if(i%3==0)symbols.addView(linear(a,true));',
+  '''android.content.res.Configuration display=a.getResources().getConfiguration();
+        final int columns=(display.screenWidthDp<=360||display.fontScale>=1.12f)?2:3;
+        for(int i=0;i<SYMBOLS.length;i++){
+            if(i%columns==0)symbols.addView(linear(a,true));'''),
+ ('TextView label=text(a,LABELS[i],12,UiDesign.INK);label.setGravity(Gravity.CENTER);',
+  'TextView label=text(a,LABELS[i],14,UiDesign.INK);label.setGravity(Gravity.CENTER);')
+])
+change('CalendarVisuals.java',[
+ ('LinearLayout chip=a.row();chip.setGravity(Gravity.CENTER);',
+  '''android.content.res.Configuration display=a.getResources().getConfiguration();
+        boolean stacked=display.screenWidthDp<=360||display.fontScale>=1.12f;
+        LinearLayout chip=stacked?a.column():a.row();chip.setGravity(Gravity.CENTER);
+        LinearLayout artwork=stacked?a.row():chip;artwork.setGravity(Gravity.CENTER);'''),
+ ('if("calendar_both".equals(icon)){icon(a,chip,"calendar_task",18);icon(a,chip,"calendar_note",18);}\n        else icon(a,chip,icon,24);\n        TextView title=a.text(name,11,MainActivity.INK,true);title.setSingleLine(true);\n        chip.addView(title);',
+  '''if("calendar_both".equals(icon)){icon(a,artwork,"calendar_task",18);icon(a,artwork,"calendar_note",18);}
+        else icon(a,artwork,icon,stacked?20:24);
+        if(stacked)chip.addView(artwork,new LinearLayout.LayoutParams(-1,a.dp(20)));
+        TextView title=a.text(name,12,MainActivity.INK,true);title.setSingleLine(true);
+        LinearLayout.LayoutParams titleSpace=new LinearLayout.LayoutParams(-2,-2);
+        if(!stacked)titleSpace.setMarginStart(a.dp(4));
+        chip.addView(title,titleSpace);'''),
+])
+change('MainActivity.java',[
+ ('for(Button b:new Button[]{today,tomorrow,dateBtn}){b.setMinWidth(0);b.setPadding(dp(5),0,dp(5),0);LinearLayout.LayoutParams quickParams=new LinearLayout.LayoutParams(0,dp(48),1);quickParams.setMargins(dp(4),0,dp(4),dp(4));b.setTextSize(UiPreferences.scaled(this,12));quick.addView(b,quickParams);}\n        ModernGlyph.button(dateBtn,"date",ModernGlyph.BLUE,19);',
+  '''boolean narrowDate=getResources().getConfiguration().screenWidthDp<=360
+            ||getResources().getConfiguration().fontScale>=1.12f;
+        for(Button b:new Button[]{today,tomorrow,dateBtn}){
+            b.setMinWidth(0);b.setPadding(dp(5),0,dp(5),0);
+            b.setTextSize(UiPreferences.scaled(this,14));
+            if(b==dateBtn&&narrowDate)dateSection.addView(b,new LinearLayout.LayoutParams(-1,dp(48)));
+            else{
+                LinearLayout.LayoutParams quickParams=new LinearLayout.LayoutParams(0,dp(48),b==dateBtn?1.7f:1f);
+                quickParams.setMargins(dp(4),0,dp(4),dp(4));quick.addView(b,quickParams);
+            }
+        }
+        ModernGlyph.button(dateBtn,"date",ModernGlyph.BLUE,19);'''),
+])
+print('PASS: responsive time dial, date controls, category symbols and calendar legend')
