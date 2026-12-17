@@ -180,7 +180,89 @@ def plan():
     top("Calendario")
     click("Plan de estudio")
 
-route("71-Formulario-clase",clase,[],"Corregir clase reconocida",7)
-route("77-Paleta-curso",clase,[("Explorar 360 colores",4)],"Colores del horario",4)
-route("78-Examen-manual",plan,[("Agregar examen o entrega manualmente",3)],"cursos",3)
-route("79-Unidades-repeticion",advanced,[("No se repite",4),("Personalizada",1),("Minutos",1)],"Semanas",1)
+
+from xml.sax.saxutils import escape
+def set_preferences(name,data):
+    entries="".join("<string name=\""+escape(k)+"\">"+escape(v)+"</string>"
+                    for k,v in data.items())
+    content="<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map>"+\
+        entries+"</map>"
+    mkdir=subprocess.run(["adb","shell","run-as",PKG,
+                          "mkdir","-p","shared_prefs"],
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
+    if mkdir.returncode:
+        raise AssertionError("Creating test preferences: "+mkdir.stderr)
+    # adb shell concatenates argv. Quote the entire sh -c program explicitly
+    # or Android sh interprets 'mkdir' as a command missing its arguments.
+    program="'cat > shared_prefs/"+name+".xml'"
+    proc=subprocess.run(["adb","shell","run-as",PKG,"sh","-c",program],
+        input=content,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+        timeout=30)
+    if proc.returncode:raise AssertionError("Seeding academic profiles: "+proc.stderr)
+
+def seed_two_profiles():
+    profiles=[
+        {"id":"syllabus-qa-day","name":"Educación 2026","category":"Educación 2026",
+         "courses":["Tendencias educativas"],"legacy":False},
+        {"id":"syllabus-qa-night","name":"Noche 2026","category":"Noche 2026",
+         "courses":["Tendencias educativas"],"legacy":False},
+    ]
+    set_preferences("agenda_clara_academic_schedules_v1",
+                    {"profiles":json.dumps(profiles,ensure_ascii=False),
+                     "selected":"syllabus-qa-day"})
+    categories=[
+        {"name":"Educación 2026","color":-11206158,"icon":"other"},
+        {"name":"Noche 2026","color":-11206158,"icon":"other"},
+    ]
+    set_preferences("settings",{"user_categories_v2":json.dumps(categories,ensure_ascii=False)})
+
+
+adb("shell","am","force-stop",PKG)
+seed_two_profiles()
+def title_state(mark):
+    for _ in range(8):
+        n=ui()
+        if find_node(n,(mark,),True) is not None: return
+        time.sleep(1)
+    verify(mark)
+def manual():
+    plan()
+    click("Agregar examen o entrega manualmente",5)
+    title_state("Elegir curso y horario")
+    verify("Tendencias educativas · Noche 2026")
+def editor():
+    manual()
+    click("Tendencias educativas · Educación 2026")
+    title_state("Nombre del examen o producto final")
+route("80-Elegir-curso-con-horarios",manual,[],"Elegir curso y horario",2)
+route("81-Editor-examen-manual",editor,[],"Nombre del examen o producto final",5)
+route("82-Fecha-examen-manual",editor,[("Definir fecha exacta",3)],"Cancelar",1)
+route("83-Desplegable-aviso-examen",editor,[("10 días y 12 horas antes",4)],"7 días antes",1)
+
+def abrir_pdf():
+    subprocess.run(["python3","updates/phase78/generate_syllabus_pdf.py"],check=True)
+    adb("shell","mkdir","-p","/sdcard/Download")
+    adb("push","/tmp/silabo_tendencias_2026.pdf","/sdcard/Download/")
+    plan()
+    click("Subir sílabo",5)
+    for _ in range(12):
+        n=ui()
+        if find_node(n,("silabo_tendencias",),True) is not None:
+            click("silabo_tendencias")
+            break
+        ctrl=find_node(n,("Downloads","Descargas","Show roots","Open navigation drawer","Browse","Examinar"),True)
+        if ctrl is not None: tap_node(ctrl)
+        time.sleep(1.2)
+    else: raise RuntimeError("No se encontró el PDF de prueba")
+    title_state("¿A qué curso corresponde este sílabo?")
+    verify("Tendencias educativas · Noche 2026")
+    take("84-Silabo-elegir-curso-01")
+    click("Tendencias educativas · Educación 2026")
+    title_state("Eventos detectados: 4")
+def silabo():
+    abrir_pdf()
+    capture_pages("85-Silabo-revisar", "Eventos detectados: 4", 8)
+    click("Confirmar e incorporar al curso",12)
+    title_state("Confirmar 4 evaluaciones")
+    # Deliberately do not click Guardar; capture the confirmation preview only.
+route("86-Silabo-confirmacion",silabo,[],"Confirmar 4 evaluaciones",2)
