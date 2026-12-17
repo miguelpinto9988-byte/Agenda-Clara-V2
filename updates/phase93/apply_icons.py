@@ -336,3 +336,38 @@ change('ApprovedPng.java',[
 ])
 print('PASS: optical size compensation for',len(optical),'transparent icons without changing layouts')
 
+
+# Keep native buttons and their touch targets. A start-aligned compound drawable
+# and label form one contiguous group; a centered label did not move the drawable.
+change('ApprovedPng.java',[
+ ('b.setCompoundDrawablesRelative(d,null,null,null);\n        b.setCompoundDrawablePadding(UiDesign.dp(b.getContext(),10));',
+  '''pair(b,d,5,14);
+    }
+    static void pair(Button b,Drawable d,int gapDp,int minSp){
+        b.setCompoundDrawablesRelative(d,null,null,null);
+        b.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
+        b.setCompoundDrawablePadding(UiDesign.dp(b.getContext(),gapDp));
+        float minTextPx=android.util.TypedValue.applyDimension(
+            android.util.TypedValue.COMPLEX_UNIT_SP,minSp,b.getResources().getDisplayMetrics());
+        if(b.getTextSize()<minTextPx)b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,minTextPx);''')
+])
+change('MainActivity.java',[
+ ('chip.setCompoundDrawablePadding(dp(11));','chip.setCompoundDrawablePadding(dp(5));')
+])
+change('ModernPickers.java',[
+ ('ApprovedPng.button(clock,"clock",14);ApprovedPng.button(keyboard,"keyboard",14);',
+  '''ApprovedPng.button(clock,"clock",20);ApprovedPng.button(keyboard,"keyboard",20);
+        clock.setTextSize(15);keyboard.setTextSize(15);
+        clock.setPaddingRelative(dp(a,7),0,dp(a,5),0);
+        keyboard.setPaddingRelative(dp(a,7),0,dp(a,5),0);'''),
+ ('label(a,"Hora límite de entrega",13,MUTED)','label(a,"Hora límite de entrega",15,MUTED)'),
+ ('TextView text=label(a,"   "+chosen,15,UiDesign.accentInk(color));\n            card.addView(text,new LinearLayout.LayoutParams(0,-2,1));',
+  '''TextView text=label(a,chosen,15,UiDesign.accentInk(color));
+            LinearLayout.LayoutParams categoryText=new LinearLayout.LayoutParams(0,-2,1);
+            categoryText.setMarginStart(dp(a,6));card.addView(text,categoryText);''')
+])
+change('ScheduleActivity.java',[
+ ('separate.setCompoundDrawablesRelative(remove,null,null,null);','ApprovedPng.pair(separate,remove,5,14);'),
+ ('together.setCompoundDrawablesRelative(check,null,null,null);','ApprovedPng.pair(together,check,5,14);')
+])
+print('PASS: shared icon-label spacing for action buttons and compact pickers')

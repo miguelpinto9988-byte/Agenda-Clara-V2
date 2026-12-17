@@ -255,6 +255,7 @@ try:
     route("41-Compacto-hora",task,[("Elegir hora límite",2)],"Seleccionar hora",2)
     route("42-Compacto-categorias",lambda:more("Gestionar categorías"),[("Crear categoría",1)],"Elige un símbolo",4)
     route("43-Compacto-galeria",horario,[("Subir imagen del horario",0)],"Imagen del horario",2)
+    route("44-Compacto-teclado",task,[("Elegir hora límite",2),("Teclado",0)],"Min",1)
     missed=[r["recorrido"] for r in audit[narrow_start:] if not r.get("capturas")]
     assert not missed, "El ancho compacto dejó rutas sin probar: " + ", ".join(missed)
 finally:
