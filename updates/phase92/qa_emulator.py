@@ -234,23 +234,23 @@ def editor():
     manual()
     click("Tendencias educativas · Educación 2026")
     title_state("Nombre del examen o producto final")
-route("80-Elegir-curso-con-horarios",manual,[],"Elegir curso y horario",2)
-route("81-Editor-examen-manual",editor,[],"Nombre del examen o producto final",5)
-route("82-Fecha-examen-manual",editor,[("Definir fecha exacta",3)],"Cancelar",1)
-route("83-Desplegable-aviso-examen",editor,[("10 días y 12 horas antes",4)],"7 días antes",1)
+route("82-Fecha-examen-manual",editor,[("Definir fecha exacta",3)],"December",1)
 
 def abrir_pdf():
     subprocess.run(["python3","updates/phase78/generate_syllabus_pdf.py"],check=True)
     adb("shell","mkdir","-p","/sdcard/Download")
     adb("push","/tmp/silabo_tendencias_2026.pdf","/sdcard/Download/")
+    adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/silabo_tendencias_2026.pdf")
     plan()
     click("Subir sílabo",5)
+    title_state("Exámenes y productos finales")
+    click("Subir sílabo",2)
     for _ in range(12):
         n=ui()
         if find_node(n,("silabo_tendencias",),True) is not None:
             click("silabo_tendencias")
             break
-        ctrl=find_node(n,("Downloads","Descargas","Show roots","Open navigation drawer","Browse","Examinar"),True)
+        ctrl=find_node(n,("Downloads","Descargas","Show roots","Open navigation drawer","Browse","Examinar"),False)
         if ctrl is not None: tap_node(ctrl)
         time.sleep(1.2)
     else: raise RuntimeError("No se encontró el PDF de prueba")
