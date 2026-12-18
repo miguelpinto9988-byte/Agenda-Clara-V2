@@ -2,7 +2,7 @@ name: Agenda Clara · OCR · Tablas densas y validación nueva
 on:
   push:
     branches: ['qa/ocr-tablas-densas']
-    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/phase100/**', 'updates/phase101/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-dense.yml']
+    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/phase100/**', 'updates/phase101/**', 'updates/phase102/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-dense.yml']
 permissions:
   contents: read
 jobs:
@@ -30,12 +30,14 @@ jobs:
           python3 updates/phase99/apply_tiny_print.py
           python3 updates/phase100/apply_dense_geometry.py
           python3 updates/phase101/apply_multi_intervals.py
+          python3 updates/phase102/apply_explicit_cells.py
           mkdir -p /tmp/agenda-ocr-javac
-          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts,ScheduleSplitClock,ScheduleClockRanges}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java updates/phase98/ScheduleSplitClockTest.java updates/phase101/ScheduleClockRangesTest.java
+          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts,ScheduleSplitClock,ScheduleClockRanges,ScheduleExplicitCells}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java updates/phase98/ScheduleSplitClockTest.java updates/phase101/ScheduleClockRangesTest.java updates/phase102/ScheduleExplicitCellsTest.java
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.SchedulePortableLayoutsTest
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleSplitClockTest
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleClockRangesTest
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleExplicitCellsTest
           python3 updates/qa_schedule_ocr/install.py
           python3 updates/qa_schedule_ocr/generate_independent.py
           command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -qy poppler-utils) || true
