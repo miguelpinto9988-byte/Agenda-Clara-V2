@@ -32,6 +32,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/widget-capacity"
           javac -d "$RUNNER_TEMP/widget-capacity" updates/qa_widget_style/AcademicWidgetCapacity.java updates/qa_widget_style/Check.java
           java -cp "$RUNNER_TEMP/widget-capacity" Check
+          python3 updates/qa_widget_style/apply_course.py AgendaClara
+          javac -d "$RUNNER_TEMP/widget-capacity" AgendaClara/app/src/main/java/pe/agendaclara/app/ScheduleEntry.java updates/qa_widget_style/CourseWidgetSelection.java updates/qa_widget_style/CourseWidgetCheck.java
+          java -cp "$RUNNER_TEMP/widget-capacity" pe.agendaclara.app.CourseWidgetCheck
           python3 updates/qa_widget_style/install.py
       - name: Compilar solo para el emulador
         run: |

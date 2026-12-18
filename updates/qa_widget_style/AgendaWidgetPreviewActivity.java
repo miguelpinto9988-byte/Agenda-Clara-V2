@@ -50,11 +50,27 @@ public final class AgendaWidgetPreviewActivity extends Activity {
             String[] courses={"Didáctica de la literatura","Taller de escritura","Seminario de lectura","Lingüística aplicada","Práctica docente"};
             AcademicSchedules.Profile profile=AcademicSchedules.create(this,"Horario de ejemplo",java.util.Arrays.asList(courses));
             int day=java.time.LocalDate.now().getDayOfWeek().getValue();
+            int now=java.time.LocalTime.now().toSecondOfDay()/60;
+            int anchor=Math.max(140,Math.min(1140,now));
+            int[] starts={anchor-120,anchor-15,anchor+65,anchor+140,anchor+215};
+            int[] durations={50,65,50,50,50};
             for(int i=0;i<courses.length;i++){
                 ScheduleEntry entry=new ScheduleEntry();
                 entry.scheduleId=profile.id;entry.day=day;entry.course=courses[i];
-                entry.room="Aula "+(201+i);entry.start=480+i*120;entry.end=entry.start+95;
+                entry.room="Aula "+(201+i);entry.start=starts[i];entry.end=entry.start+durations[i];
                 if(!ScheduleDatabase.get(this).save(entry))throw new IllegalStateException("Could not seed sample class");
+            }
+            ScheduleEntry tomorrow=new ScheduleEntry();
+            tomorrow.scheduleId=profile.id;tomorrow.day=(day%7)+1;tomorrow.course="Curso de mañana";
+            tomorrow.start=480;tomorrow.end=540;
+            if(!ScheduleDatabase.get(this).save(tomorrow))throw new IllegalStateException("Missing next-day fixture");
+            for(int i=0;i<3;i++){
+                Task task=new Task();
+                task.title=i==0?"Entregar el borrador":i==1?"Ensayo de unidad":"Tarea ya terminada";
+                task.source=i==1?"Sílabo · Evaluación":"Manual";
+                task.done=i==2;
+                long taskId=Store.get(this).save(task);
+                AcademicTaskLinks.get(this).assign(taskId,profile.id,courses[i==2?0:1]);
             }
         }
         host=new AppWidgetHost(this,527);

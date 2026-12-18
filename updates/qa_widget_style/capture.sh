@@ -38,7 +38,7 @@ for n in nodes:
   logs=$(adb logcat -d -s AgendaWidgetCapture AndroidRuntime)
   echo "$logs"
   grep -q "BOUND $i id=" <<< "$logs" || { adb exec-out cat /sdcard/agenda-widget-check.xml > "screenshots/widgets/diagnostico.xml"; exit 1; }
-  if [ "$i" -eq 2 ] || [ "$i" -eq 3 ]; then
+  if [ "$i" -eq 2 ]; then
     adb shell uiautomator dump /sdcard/agenda-widget-check.xml >/dev/null
     expected="+3 clases"
     if [ "$size" -eq 410 ]; then expected="+1 clase"; fi
@@ -64,5 +64,24 @@ labels={n.get("text") for n in E.fromstring(sys.stdin.read()).iter("node")}
 assert {"Mi horario","Día","Cuadrícula","Didáctica de la literatura"}.issubset(labels),labels
 '
     fi
+  fi
+  if [ "$i" -eq 3 ] && [ "$size" -eq 300 ]; then
+    dump() {
+      adb shell uiautomator dump /sdcard/agenda-course.xml >/dev/null
+      adb exec-out cat /sdcard/agenda-course.xml
+    }
+    tap=$(dump | python3 updates/qa_widget_style/course_ui.py initial "Curso siguiente")
+    adb shell input tap $tap
+    sleep 1
+    tap=$(dump | python3 updates/qa_widget_style/course_ui.py next "Curso anterior")
+    adb exec-out screencap -p > screenshots/widgets/8-Curso-siguiente.png
+    adb shell input tap $tap
+    sleep 1
+    tap=$(dump | python3 updates/qa_widget_style/course_ui.py initial "Curso anterior")
+    adb shell input tap $tap
+    sleep 1
+    dump | python3 updates/qa_widget_style/course_ui.py prev
+    adb exec-out screencap -p > screenshots/widgets/9-Curso-anterior.png
+    echo "PASS: widget opens on ongoing class, arrows show only today's courses and their own pending work"
   fi
 done

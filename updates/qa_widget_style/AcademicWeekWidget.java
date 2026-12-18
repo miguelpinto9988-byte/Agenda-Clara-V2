@@ -1,0 +1,166 @@
+package pe.agendaclara.app;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.RemoteViews;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+/** Focus on the current class, and browse only this day's scheduled classes. */
+public final class AcademicWeekWidget extends AppWidgetProvider {
+    private static final String PREV="pe.agendaclara.app.WEEK_PREVIOUS";
+    private static final String NEXT="pe.agendaclara.app.WEEK_NEXT";
+    private static final String RESET="pe.agendaclara.app.COURSE_RESET";
+    private static final String REFRESH="pe.agendaclara.app.COURSE_REFRESH";
+    private static final String PREFS="academic_course_selection";
+    private static final DateTimeFormatter DAY=DateTimeFormatter.ofPattern("EEEE",new Locale("es","PE"));
+
+    public static void refresh(Context c){
+        AppWidgetManager m=AppWidgetManager.getInstance(c);
+        for(int id:m.getAppWidgetIds(new ComponentName(c,AcademicWeekWidget.class)))update(c,m,id);
+    }
+    private static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
+    private static PendingIntent action(Context c,int id,String action){
+        Intent i=new Intent(c,AcademicWeekWidget.class).setAction(action)
+            .setData(Uri.parse("agenda://academic/course/"+id+"/"+action))
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
+        return PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    private static PendingIntent open(Context c,int id,String profile,LocalDate date){
+        Intent i=profile==null?new Intent(c,AcademicWidgetSettingsActivity.class):
+            new Intent(c,ScheduleActivity.class).putExtra("profile_id",profile)
+                .putExtra("widget_schedule_day",date.getDayOfWeek().getValue());
+        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
+            .setData(Uri.parse("agenda://academic/course/schedule/"+id));
+        return PendingIntent.getActivity(c,17000+id,i,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    private static long epoch(LocalDate date,int minute){
+        return date.atStartOfDay().plusMinutes(minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    }
+    private static int selection(Context c,int id,List<ScheduleEntry> sessions,int minute,long now){
+        SharedPreferences p=prefs(c);
+        if(p.getLong("until_"+id,0)>now){
+            long saved=p.getLong("session_"+id,-1);
+            for(int i=0;i<sessions.size();i++)if(sessions.get(i).id==saved)return i;
+        }
+        return CourseWidgetSelection.automatic(sessions,minute);
+    }
+    private static void scheduleRefresh(Context c,int id,long when){
+        AlarmManager manager=c.getSystemService(AlarmManager.class);
+        if(manager==null)return;
+        try{
+            PendingIntent refresh=action(c,id,REFRESH);
+            if(android.os.Build.VERSION.SDK_INT<31||manager.canScheduleExactAlarms())manager.setExact(AlarmManager.RTC,when,refresh);
+            else manager.set(AlarmManager.RTC,when,refresh);
+        }catch(SecurityException ignored){/* periodic launcher refresh remains available */}
+    }
+    public static void update(Context c,AppWidgetManager m,int id){
+        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_today_course);
+        LocalDate date=LocalDate.now();
+        int minute=LocalTime.now().toSecondOfDay()/60;
+        Bundle size=m.getAppWidgetOptions(id);
+        int height=size==null?235:size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,235);
+        v.setViewVisibility(R.id.today_course_heading,height<178?View.GONE:View.VISIBLE);
+        v.setViewVisibility(R.id.today_course_nav,View.GONE);
+        v.setViewVisibility(R.id.today_course_pending,View.GONE);
+        v.setViewVisibility(R.id.today_course_detail,View.GONE);
+        v.setTextViewText(R.id.today_course_state,"Hoy · "+DAY.format(date));
+        AcademicSchedules.Profile profile=null;
+        try{profile=AcademicWidgetRepository.profile(c,id);}catch(RuntimeException ignored){}
+        PendingIntent schedule=open(c,id,profile==null?null:profile.id,date);
+        for(int target:new int[]{R.id.today_course_heading,R.id.today_course_card,R.id.today_course_pending,R.id.today_course_detail})
+            v.setOnClickPendingIntent(target,schedule);
+        if(profile!=null){
+            try{
+                List<ScheduleEntry> today=AcademicDayWidgetData.today(AcademicWidgetRepository.classes(c,profile.id),date);
+                int index=selection(c,id,today,minute,System.currentTimeMillis());
+                scheduleRefresh(c,id,epoch(date,CourseWidgetSelection.nextBoundary(today,minute)));
+                if(index<0){
+                    v.setTextViewText(R.id.today_course_name,"Sin clases hoy");
+                    v.setTextViewText(R.id.today_course_time,"Toca para abrir tu horario");
+                }else{
+                    ScheduleEntry entry=today.get(index);
+                    boolean privacy=WidgetAppearance.read(c,id).hidePrivateTitles;
+                    v.setTextViewText(R.id.today_course_state,CourseWidgetSelection.status(entry,minute));
+                    v.setTextViewText(R.id.today_course_name,privacy?"Clase programada":entry.course);
+                    String hours=AcademicWidgetRepository.timeLabel(entry.start)+"–"+AcademicWidgetRepository.timeLabel(entry.end);
+                    v.setTextViewText(R.id.today_course_time,hours+(privacy||entry.room.trim().isEmpty()?"":" · "+AcademicDayWidgetData.roomLabel(entry.room)));
+                    v.setViewVisibility(R.id.today_course_nav,today.size()>1?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(R.id.today_course_prev,index>0?View.VISIBLE:View.INVISIBLE);
+                    v.setViewVisibility(R.id.today_course_next,index+1<today.size()?View.VISIBLE:View.INVISIBLE);
+                    v.setTextViewText(R.id.today_course_position,"Clase "+(index+1)+" de "+today.size()+" · Hoy");
+                    v.setContentDescription(R.id.today_course_position,"Clase "+(index+1)+" de "+today.size()+". Volver a la clase actual o próxima.");
+                    v.setOnClickPendingIntent(R.id.today_course_position,action(c,id,RESET));
+                    v.setOnClickPendingIntent(R.id.today_course_prev,action(c,id,PREV));
+                    v.setOnClickPendingIntent(R.id.today_course_next,action(c,id,NEXT));
+                    List<Task> tasks=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,false);
+                    List<Task> exams=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,true);
+                    v.setViewVisibility(R.id.today_course_pending,View.VISIBLE);
+                    v.setTextViewText(R.id.today_course_tasks,tasks.isEmpty()?"Sin tareas":tasks.size()==1?"1 tarea":tasks.size()+" tareas");
+                    v.setTextViewText(R.id.today_course_exams,exams.isEmpty()?"Sin evaluaciones":exams.size()==1?"1 evaluación":exams.size()+" evaluaciones");
+                    if(height>=195&&!privacy&&(!tasks.isEmpty()||!exams.isEmpty())){
+                        v.setViewVisibility(R.id.today_course_detail,View.VISIBLE);
+                        String text=tasks.isEmpty()?"Evaluación: "+exams.get(0).title:"Tarea: "+tasks.get(0).title;
+                        if(!tasks.isEmpty()&&!exams.isEmpty())text+="\nEvaluación: "+exams.get(0).title;
+                        v.setTextViewText(R.id.today_course_detail,text.length()>240?text.substring(0,237)+"…":text);
+                    }
+                }
+            }catch(RuntimeException ignored){
+                v.setTextViewText(R.id.today_course_name,"No se pudo leer el horario");
+                v.setTextViewText(R.id.today_course_time,"Toca para revisar en Agenda Clara");
+                v.setViewVisibility(R.id.today_course_nav,View.GONE);
+                v.setViewVisibility(R.id.today_course_pending,View.GONE);
+                v.setViewVisibility(R.id.today_course_detail,View.GONE);
+            }
+        }
+        m.updateAppWidget(id,v);
+    }
+    @Override public void onReceive(Context c,Intent i){
+        super.onReceive(c,i);
+        String action=i==null?null:i.getAction();
+        if(!PREV.equals(action)&&!NEXT.equals(action)&&!RESET.equals(action)&&!REFRESH.equals(action))return;
+        int id=i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID);
+        AppWidgetManager m=AppWidgetManager.getInstance(c);
+        if(id==AppWidgetManager.INVALID_APPWIDGET_ID||m.getAppWidgetInfo(id)==null)return;
+        if(RESET.equals(action)){
+            prefs(c).edit().remove("session_"+id).remove("until_"+id).apply();
+        }else if(PREV.equals(action)||NEXT.equals(action)){
+            try{
+                LocalDate now=LocalDate.now();
+                int minute=LocalTime.now().toSecondOfDay()/60;
+                AcademicSchedules.Profile profile=AcademicWidgetRepository.profile(c,id);
+                if(profile!=null){
+                    List<ScheduleEntry> today=AcademicDayWidgetData.today(AcademicWidgetRepository.classes(c,profile.id),now);
+                    int index=selection(c,id,today,minute,System.currentTimeMillis());
+                    int next=CourseWidgetSelection.shift(index,PREV.equals(action)?-1:1,today.size());
+                    if(next>=0)prefs(c).edit().putLong("session_"+id,today.get(next).id)
+                        .putLong("until_"+id,epoch(now,CourseWidgetSelection.nextBoundary(today,minute))).apply();
+                }
+            }catch(RuntimeException ignored){}
+        }
+        update(c,m,id);
+    }
+    @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)update(c,m,id);}
+    @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options){update(c,m,id);}
+    @Override public void onDeleted(Context c,int[] ids){
+        AlarmManager manager=c.getSystemService(AlarmManager.class);
+        for(int id:ids){
+            if(manager!=null)manager.cancel(action(c,id,REFRESH));
+            prefs(c).edit().remove("session_"+id).remove("until_"+id).apply();
+            WidgetAppearance.remove(c,id);
+        }
+    }
+}
