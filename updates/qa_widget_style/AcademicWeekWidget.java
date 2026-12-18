@@ -76,12 +76,13 @@ public final class AcademicWeekWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.today_course_heading,height<178?View.GONE:View.VISIBLE);
         v.setViewVisibility(R.id.today_course_nav,View.GONE);
         v.setViewVisibility(R.id.today_course_pending,View.GONE);
-        v.setViewVisibility(R.id.today_course_detail,View.GONE);
+        v.setViewVisibility(R.id.today_course_tasks_detail,View.GONE);
+        v.setViewVisibility(R.id.today_course_exams_detail,View.GONE);
         v.setTextViewText(R.id.today_course_state,"Hoy · "+DAY.format(date));
         AcademicSchedules.Profile profile=null;
         try{profile=AcademicWidgetRepository.profile(c,id);}catch(RuntimeException ignored){}
         PendingIntent schedule=open(c,id,profile==null?null:profile.id,date);
-        for(int target:new int[]{R.id.today_course_heading,R.id.today_course_card,R.id.today_course_pending,R.id.today_course_detail})
+        for(int target:new int[]{R.id.today_course_heading,R.id.today_course_card,R.id.today_course_pending})
             v.setOnClickPendingIntent(target,schedule);
         if(profile!=null){
             try{
@@ -109,24 +110,27 @@ public final class AcademicWeekWidget extends AppWidgetProvider {
                     List<Task> tasks=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,false);
                     List<Task> exams=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,true);
                     v.setViewVisibility(R.id.today_course_pending,View.VISIBLE);
-                    v.setTextViewText(R.id.today_course_tasks,tasks.isEmpty()?"Sin tareas":tasks.size()==1?"1 tarea":tasks.size()+" tareas");
-                    v.setTextViewText(R.id.today_course_exams,exams.isEmpty()?"Sin evaluaciones":exams.size()==1?"1 evaluación":exams.size()+" evaluaciones");
-                    if(height>=195&&!privacy&&(!tasks.isEmpty()||!exams.isEmpty())){
-                        v.setViewVisibility(R.id.today_course_detail,View.VISIBLE);
-                        String text=tasks.isEmpty()?"Evaluación: "+exams.get(0).title:"Tarea: "+tasks.get(0).title;
-                        if(!tasks.isEmpty()&&!exams.isEmpty())text+="\nEvaluación: "+exams.get(0).title;
-                        v.setTextViewText(R.id.today_course_detail,text.length()>240?text.substring(0,237)+"…":text);
-                    }
+                    showPending(v,R.id.today_course_tasks,R.id.today_course_tasks_detail,tasks,height>=211&&!privacy);
+                    showPending(v,R.id.today_course_exams,R.id.today_course_exams_detail,exams,height>=211&&!privacy);
                 }
             }catch(RuntimeException ignored){
                 v.setTextViewText(R.id.today_course_name,"No se pudo leer el horario");
                 v.setTextViewText(R.id.today_course_time,"Toca para revisar en Agenda Clara");
                 v.setViewVisibility(R.id.today_course_nav,View.GONE);
                 v.setViewVisibility(R.id.today_course_pending,View.GONE);
-                v.setViewVisibility(R.id.today_course_detail,View.GONE);
+                v.setViewVisibility(R.id.today_course_tasks_detail,View.GONE);
+                v.setViewVisibility(R.id.today_course_exams_detail,View.GONE);
             }
         }
         m.updateAppWidget(id,v);
+    }
+    private static void showPending(RemoteViews v,int summary,int detail,List<Task> items,boolean showDetails){
+        int count=items.size();
+        v.setTextViewText(summary,count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes");
+        if(!showDetails||count==0)return;
+        v.setViewVisibility(detail,View.VISIBLE);
+        String title=items.get(0).title;
+        v.setTextViewText(detail,title.length()>120?title.substring(0,117)+"…":title);
     }
     @Override public void onReceive(Context c,Intent i){
         super.onReceive(c,i);
