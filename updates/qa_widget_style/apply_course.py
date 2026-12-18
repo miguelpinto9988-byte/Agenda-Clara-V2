@@ -9,6 +9,9 @@ for n in ("AcademicWeekWidget.java","CourseWidgetSelection.java"):
 n="widget_today_course.xml"
 ET.parse(here/n)
 (main/"res/layout"/n).write_bytes((here/n).read_bytes())
+for name in ("agenda_course_chevron_prev.xml","agenda_course_chevron_next.xml"):
+    ET.parse(here/name)
+    (main/"res/drawable"/name).write_bytes((here/name).read_bytes())
 info=main/"res/xml/widget_academic_week_info.xml"
 s=info.read_text()
 assert s.count("@layout/widget_academic_week")==2
