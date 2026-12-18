@@ -7,7 +7,7 @@ for i in $(seq 1 150); do
   if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
   sleep 3
 done
-adb logcat -d -s ScheduleOcrProbe:I ScheduleCellQA:D '*:S' > ocr-results/reader.log
+adb logcat -d -s ScheduleOcrProbe:I ScheduleCellQA:D ScheduleHybridQA:I '*:S' > ocr-results/reader.log
 adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-raw.json
 # Public-source documents may contain instructor names. Keep only numeric
 # results for that document in publicly accessible CI artifacts.
