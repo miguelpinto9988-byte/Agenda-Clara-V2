@@ -46,6 +46,13 @@ for args in [
 placeholder=node("inset",drawable="@drawable/agenda_art_gallery",inset="34dp")
 write(placeholder,ROOT/"drawable"/"agenda_widget_gallery_placeholder.xml")
 
+for name, fill, edge in [
+    ("yellow","#FFF5CE","#F0DC90"),("pink","#FDECF4","#F1CADC"),
+    ("blue","#E9F4FF","#C5DFF8"),("green","#E9F8EF","#C5E6D0"),
+    ("purple","#F2EBFF","#DACAF4"),("peach","#FFF1E4","#F2D4B9"),
+]:
+    shape("agenda_widget_note_"+name,fill,edge,13)
+
 names=("widget_tasks","widget_row","widget_notes_board","widget_notes_board_compact",
        "widget_notes_board_row","widget_notes_board_row_compact","widget_academic_day",
        "widget_academic_week","widget_photo")
@@ -79,6 +86,10 @@ for name in names:
         set_(byid(root,"sticky_widget_add_label"),textColor="#243FA6")
         set_(byid(root,"sticky_widget_empty"),background="@drawable/agenda_widget_paper")
     elif name.startswith("widget_notes_board_row"):
+        set_(root,background="@drawable/agenda_widget_note_yellow")
+        set_(byid(root,"sticky_widget_art"),visibility="gone")
+        set_(root[1],paddingTop="26dp",paddingStart="10dp",paddingEnd="10dp")
+        set_(byid(root,"sticky_widget_pin"),layout_width="22dp",layout_height="22dp",layout_marginStart="9dp",layout_marginTop="2dp")
         sources(root,"ac_notes_date","agenda_art_date")
         set_(byid(root,"sticky_widget_title"),textSize="13sp",textColor="#172744")
         set_(byid(root,"sticky_widget_body"),textSize="12sp",textColor="#263B5A")
@@ -137,3 +148,19 @@ old='view.setTextViewText(R.id.sticky_widget_header,"Notas adhesivas");'
 assert s.count(old)==1
 notes.write_text(s.replace(old,'view.setTextViewText(R.id.sticky_widget_header,compact?"Notas":"Notas adhesivas");'))
 print("PASS: 5 widgets restyled; existing views, provider IDs and actions preserved")
+
+# Paint the entire note card so text and the date always stay on their paper color.
+s=notes.read_text()
+old="view.setImageViewResource(R.id.sticky_widget_art,paper(note.color,compact));"
+assert s.count(old)==1
+s=s.replace(old,"""int[] colors={R.drawable.agenda_widget_note_yellow,R.drawable.agenda_widget_note_pink,
+            R.drawable.agenda_widget_note_blue,R.drawable.agenda_widget_note_green,
+            R.drawable.agenda_widget_note_purple,R.drawable.agenda_widget_note_peach};
+        int color=note.color>=0&&note.color<colors.length?note.color:0;
+        view.setInt(R.id.sticky_widget_row,"setBackgroundResource",colors[color]);""")
+notes.write_text(s)
+task=ROOT.parent/"java/pe/agendaclara/app/TaskWidget.java"
+s=task.read_text()
+old='TaskLogic.status(t,System.currentTimeMillis())+" · "+TaskLogic.when(t.due)'
+assert s.count(old)==1
+task.write_text(s.replace(old,'TaskLogic.status(t,System.currentTimeMillis())+(t.due>0?" · "+TaskLogic.when(t.due):"")'))
