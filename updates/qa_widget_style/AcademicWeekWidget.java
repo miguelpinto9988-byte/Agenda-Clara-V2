@@ -32,6 +32,12 @@ public final class AcademicWeekWidget extends AppWidgetProvider {
         AppWidgetManager m=AppWidgetManager.getInstance(c);
         for(int id:m.getAppWidgetIds(new ComponentName(c,AcademicWeekWidget.class)))update(c,m,id);
     }
+    private static final int[] TASKS_ITEM={R.id.today_course_tasks_item_1,R.id.today_course_tasks_item_2,R.id.today_course_tasks_item_3};
+    private static final int[] TASKS_TITLE={R.id.today_course_tasks_title_1,R.id.today_course_tasks_title_2,R.id.today_course_tasks_title_3};
+    private static final int[] TASKS_DATE={R.id.today_course_tasks_date_1,R.id.today_course_tasks_date_2,R.id.today_course_tasks_date_3};
+    private static final int[] EXAMS_ITEM={R.id.today_course_exams_item_1,R.id.today_course_exams_item_2,R.id.today_course_exams_item_3};
+    private static final int[] EXAMS_TITLE={R.id.today_course_exams_title_1,R.id.today_course_exams_title_2,R.id.today_course_exams_title_3};
+    private static final int[] EXAMS_DATE={R.id.today_course_exams_date_1,R.id.today_course_exams_date_2,R.id.today_course_exams_date_3};
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
     private static PendingIntent action(Context c,int id,String action){
         Intent i=new Intent(c,AcademicWeekWidget.class).setAction(action)
@@ -76,8 +82,6 @@ public final class AcademicWeekWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.today_course_heading,height<178?View.GONE:View.VISIBLE);
         v.setViewVisibility(R.id.today_course_nav,View.GONE);
         v.setViewVisibility(R.id.today_course_pending,View.GONE);
-        v.setViewVisibility(R.id.today_course_tasks_detail,View.GONE);
-        v.setViewVisibility(R.id.today_course_exams_detail,View.GONE);
         v.setTextViewText(R.id.today_course_state,"Hoy · "+DAY.format(date));
         AcademicSchedules.Profile profile=null;
         try{profile=AcademicWidgetRepository.profile(c,id);}catch(RuntimeException ignored){}
@@ -110,27 +114,56 @@ public final class AcademicWeekWidget extends AppWidgetProvider {
                     List<Task> tasks=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,false);
                     List<Task> exams=AcademicWidgetRepository.linkedTasks(c,profile.id,entry.course,true);
                     v.setViewVisibility(R.id.today_course_pending,View.VISIBLE);
-                    showPending(v,R.id.today_course_tasks,R.id.today_course_tasks_detail,tasks,height>=211&&!privacy);
-                    showPending(v,R.id.today_course_exams,R.id.today_course_exams_detail,exams,height>=211&&!privacy);
+                    int slots=height>=330?3:height>=275?2:height>=231?1:0;
+                    showPending(v,R.id.today_course_tasks,R.id.today_course_tasks_more,TASKS_ITEM,TASKS_TITLE,TASKS_DATE,tasks,slots,privacy,date);
+                    showPending(v,R.id.today_course_exams,R.id.today_course_exams_more,EXAMS_ITEM,EXAMS_TITLE,EXAMS_DATE,exams,slots,privacy,date);
+                    v.setOnClickPendingIntent(R.id.today_course_tasks_card,pending(c,id,profile.id,date,entry.course,false));
+                    v.setOnClickPendingIntent(R.id.today_course_exams_card,pending(c,id,profile.id,date,entry.course,true));
                 }
             }catch(RuntimeException ignored){
                 v.setTextViewText(R.id.today_course_name,"No se pudo leer el horario");
                 v.setTextViewText(R.id.today_course_time,"Toca para revisar en Agenda Clara");
                 v.setViewVisibility(R.id.today_course_nav,View.GONE);
                 v.setViewVisibility(R.id.today_course_pending,View.GONE);
-                v.setViewVisibility(R.id.today_course_tasks_detail,View.GONE);
-                v.setViewVisibility(R.id.today_course_exams_detail,View.GONE);
             }
         }
         m.updateAppWidget(id,v);
     }
-    private static void showPending(RemoteViews v,int summary,int detail,List<Task> items,boolean showDetails){
-        int count=items.size();
-        v.setTextViewText(summary,count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes");
-        if(!showDetails||count==0)return;
-        v.setViewVisibility(detail,View.VISIBLE);
-        String title=items.get(0).title;
-        v.setTextViewText(detail,title.length()>120?title.substring(0,117)+"…":title);
+    private static PendingIntent pending(Context c,int id,String profile,LocalDate date,String course,boolean exams){
+        Intent open=new Intent(c,ScheduleActivity.class).putExtra("profile_id",profile)
+            .putExtra("widget_schedule_day",date.getDayOfWeek().getValue())
+            .putExtra("widget_pending_course",course)
+            .putExtra("widget_pending_evaluations",exams)
+            .setData(Uri.parse("agenda://academic/course/pending/"+id+"/"+exams));
+        return PendingIntent.getActivity(c,17500+id,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    }
+    private static String dueLabel(Task task,LocalDate today){
+        if(task.due<=0)return "";
+        LocalDate due=java.time.Instant.ofEpochMilli(task.due).atZone(ZoneId.systemDefault()).toLocalDate();
+        return due.format(DateTimeFormatter.ofPattern(due.getYear()==today.getYear()?"d MMM":"d MMM yy",new Locale("es","PE")));
+    }
+    private static void showPending(RemoteViews v,int summary,int more,int[] rows,int[] titles,int[] dates,
+                                     List<Task> items,int slots,boolean privacy,LocalDate today){
+        int count=items.size(),visible=privacy?0:Math.min(count,slots);
+        String report=count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes";
+        if(slots==0&&!privacy&&count>0){
+            String date=dueLabel(items.get(0),today);
+            if(!date.isEmpty())report=count+" · "+date;
+        }
+        v.setTextViewText(summary,report);
+        for(int i=0;i<rows.length;i++){
+            v.setViewVisibility(rows[i],i<visible?View.VISIBLE:View.GONE);
+            if(i>=visible)continue;
+            Task task=items.get(i);
+            String title=task.title;
+            v.setTextViewText(titles[i],title.length()>120?title.substring(0,117)+"…":title);
+            String due=dueLabel(task,today);
+            v.setViewVisibility(dates[i],due.isEmpty()?View.GONE:View.VISIBLE);
+            if(!due.isEmpty())v.setTextViewText(dates[i],"Entrega: "+due);
+        }
+        int hidden=count-visible;
+        v.setViewVisibility(more,visible>0&&hidden>0?View.VISIBLE:View.GONE);
+        if(visible>0&&hidden>0)v.setTextViewText(more,"+"+hidden+(hidden==1?" pendiente":" pendientes"));
     }
     @Override public void onReceive(Context c,Intent i){
         super.onReceive(c,i);

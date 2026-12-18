@@ -64,13 +64,16 @@ public final class AgendaWidgetPreviewActivity extends Activity {
             tomorrow.scheduleId=profile.id;tomorrow.day=(day%7)+1;tomorrow.course="Curso de mañana";
             tomorrow.start=480;tomorrow.end=540;
             if(!ScheduleDatabase.get(this).save(tomorrow))throw new IllegalStateException("Missing next-day fixture");
-            for(int i=0;i<3;i++){
-                Task task=new Task();
-                task.title=i==0?"Entregar el borrador":i==1?"Ensayo de unidad":"Tarea ya terminada";
-                task.source=i==1?"Sílabo · Evaluación":"Manual";
-                task.done=i==2;
+            String[] pending={"Entregar el borrador","Leer capítulo 3","Subir la versión final","Ensayo de unidad","Exposición oral","Tarea ya terminada"};
+            int[] offsets={1,3,6,2,5,0};
+            for(int i=0;i<pending.length;i++){
+                Task task=new Task();task.title=pending[i];
+                task.source=i==3||i==4?"Sílabo · Evaluación":"Manual";
+                task.done=i==5;
+                if(i<5)task.due=java.time.LocalDate.now().plusDays(offsets[i]).atTime(18,0)
+                    .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
                 long taskId=Store.get(this).save(task);
-                AcademicTaskLinks.get(this).assign(taskId,profile.id,courses[i==2?0:1]);
+                AcademicTaskLinks.get(this).assign(taskId,profile.id,courses[i==5?0:1]);
             }
         }
         host=new AppWidgetHost(this,527);
