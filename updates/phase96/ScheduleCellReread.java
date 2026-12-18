@@ -108,6 +108,7 @@ final class ScheduleCellReread {
             return candidate.length()==old.length()+1&&candidate.endsWith(old)
                 &&Character.isDigit(candidate.charAt(0))&&ScheduleParser.TIME.matcher(a).find();
         }
+        if(!ROMAN.matcher(original).matches())return false;
         String x=stable(original),y=stable(a);
         if(x.length()<5||y.length()<5||Math.abs(x.length()-y.length())>1)return false;
         int prefix=0;
