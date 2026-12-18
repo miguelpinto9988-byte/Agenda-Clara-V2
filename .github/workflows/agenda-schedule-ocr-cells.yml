@@ -1,0 +1,55 @@
+name: Agenda Clara · Comparación OCR por celdas
+on:
+  push:
+    branches: ['qa/horarios-por-celdas']
+    paths: ['updates/phase96/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-cells.yml']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compilar únicamente para el emulador
+        run: |
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase96/apply_ocr_cells.py
+          mkdir -p /tmp/agenda-ocr-javac
+          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard}.java updates/phase96/ScheduleTableCellsTest.java
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
+          python3 updates/qa_schedule_ocr/install.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Clara OCR QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Ejecutar la lectura por celdas con las siete fotografías
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/qa_schedule_ocr/run_baseline.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-ocr-cells
+          path: ocr-results/
+          if-no-files-found: ignore
+          retention-days: 5
