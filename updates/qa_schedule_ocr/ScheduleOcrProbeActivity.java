@@ -27,7 +27,8 @@ public final class ScheduleOcrProbeActivity extends Activity {
             finish();
             return;
         }
-        new Thread(this::runProbe).start();
+        final boolean independent=getIntent().getBooleanExtra("independent",false);
+        new Thread(()->runProbe(independent)).start();
     }
     private static JSONArray entries(ScheduleParser.Result output)throws Exception{
         JSONArray sessions=new JSONArray();
@@ -40,15 +41,17 @@ public final class ScheduleOcrProbeActivity extends Activity {
         }
         return sessions;
     }
-    private void runProbe() {
+    private void runProbe(boolean independent) {
         JSONArray reports = new JSONArray();
         try {
-            for (int i=1; i<=7; i++) {
+            String suite=independent?"schedule_ocr_independent":"schedule_ocr";
+            int count=getAssets().list(suite).length;
+            for (int i=1; i<=count; i++) {
                 JSONObject item = new JSONObject();
                 item.put("id", i);
                 reports.put(item);
                 File target = new File(getCacheDir(), "fixture-"+i+".jpg");
-                try (java.io.InputStream src = getAssets().open("schedule_ocr/"+i+".jpg")) {
+                try (java.io.InputStream src = getAssets().open(suite+"/"+i+".jpg")) {
                     Files.copy(src,target.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
                 SchedulePhotoLoader.Photo p = SchedulePhotoLoader.readForLayout(this,Uri.fromFile(target));
@@ -64,18 +67,21 @@ public final class ScheduleOcrProbeActivity extends Activity {
                             .put("warnings",new JSONArray(panel.result.uncertain)));
                     }
                     JSONArray boxes=new JSONArray();
-                    for(ScheduleGridInterpreter.Line line:ScheduleOcr.geometry(recognized)){
-                        boxes.put(new JSONObject().put("text",line.text).put("x",line.x()).put("y",line.y())
-                            .put("left",line.left).put("right",line.right).put("top",line.top).put("bottom",line.bottom));
-                    }
                     JSONArray tileBoxes=new JSONArray();
-                    for(ScheduleGridInterpreter.Tile tile:tiles){
-                        tileBoxes.put(new JSONArray().put(tile.left).put(tile.top).put(tile.right).put(tile.bottom));
+                    if(!independent||i<=7){
+                        for(ScheduleGridInterpreter.Line line:ScheduleOcr.geometry(recognized)){
+                            boxes.put(new JSONObject().put("text",line.text).put("x",line.x()).put("y",line.y())
+                                .put("left",line.left).put("right",line.right).put("top",line.top).put("bottom",line.bottom));
+                        }
+                        for(ScheduleGridInterpreter.Tile tile:tiles)
+                            tileBoxes.put(new JSONArray().put(tile.left).put(tile.top).put(tile.right).put(tile.bottom));
+                    }else{
+                        item.put("public_document",true);
                     }
                     item.put("sessions",entries(output)).put("panels",panels).put("boxes",boxes).put("tile_boxes",tileBoxes)
                         .put("warnings",new JSONArray(output.uncertain)).put("tiles",tiles.size())
                         .put("w",p.bitmap.getWidth()).put("h",p.bitmap.getHeight())
-                        .put("elapsed_ms",android.os.SystemClock.elapsedRealtime()-start).put("raw_text",recognized.getText());
+                        .put("elapsed_ms",android.os.SystemClock.elapsedRealtime()-start).put("raw_text",independent&&i>7?"":recognized.getText());
                 } catch(Exception ex) {
                     item.put("error",ex.toString());
                 } finally { reader.close(); p.bitmap.recycle(); target.delete(); }

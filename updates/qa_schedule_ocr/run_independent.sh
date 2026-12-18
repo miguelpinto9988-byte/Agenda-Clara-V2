@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p ocr-results
+adb install AgendaClara/app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n pe.agendaclara.app/.ScheduleOcrProbeActivity --ez independent true
+for i in $(seq 1 150); do
+  if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
+  sleep 3
+done
+adb logcat -d -s ScheduleOcrProbe:I '*:S' > ocr-results/reader.log
+adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-raw.json
+# Public-source documents may contain instructor names. Keep only numeric
+# results for that document in publicly accessible CI artifacts.
+python3 - <<'PY'
+import json,pathlib,re,unicodedata
+a=json.load(open('/tmp/holdout-raw.json'))
+assert len(a) in (7,8) and all('sessions' in x for x in a),a
+for r in a:
+ if r.get('public_document'):
+  s=r.pop('sessions')
+  r['public_total']=len(s)
+  r['public_selected']=sum(bool(x['selected']) for x in s)
+  # Human-checked spans for the published page (subject only; tags such as (T) are optional).
+  raw=[
+  (1,480,580,'Razonamiento Matemático'),(1,580,680,'Razonamiento Matemático'),(1,680,730,'Proyecto Integrador II'),(1,730,830,'Proyecto Integrador II'),
+  (2,480,580,'Globalización y Realidad Nacional'),(2,580,680,'Globalización y Realidad Nacional'),(2,680,780,'Globalización y Realidad Nacional'),
+  (3,480,580,'Psicofisiología'),(3,580,680,'Psicofisiología'),(3,680,730,'Procesos Cognitivos'),(3,730,830,'Procesos Cognitivos'),
+  (4,480,580,'Metodología de la Investigación Científica'),(4,580,680,'Metodología de la Investigación Científica'),(4,680,780,'Metodología de la Investigación Científica'),
+  (5,480,580,'Psicobiología'),(5,580,680,'Psicobiología'),(5,680,730,'Epistemología de la Psicología'),(5,730,830,'Epistemología de la Psicología'),
+  (6,630,730,'Inglés II')]
+  def norm(name):
+   name=re.sub(r'\s*\((?:T|P\d*)\)\s*[-–]?\s*$', '', name, flags=re.I)
+   return ''.join(x for x in unicodedata.normalize('NFKD',name.lower()) if x.isalnum())
+  expected={(d,start,end,norm(course)) for d,start,end,course in raw}
+  def key(x):return (x['day'],x['start'],x['end'],norm(x['course']))
+  r['public_expected']=len(expected)
+  r['public_correct']=len({key(x) for x in s}&expected)
+  r['public_selected_wrong']=sum(x['selected'] and key(x) not in expected for x in s)
+  for field in ('boxes','raw_text','warnings','tile_boxes','panels'): r.pop(field,None)
+pathlib.Path('ocr-results/independent.json').write_text(json.dumps(a,ensure_ascii=False,indent=2))
+PY
