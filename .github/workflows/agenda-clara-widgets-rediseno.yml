@@ -28,6 +28,10 @@ jobs:
           python3 updates/phase93/apply_icons.py AgendaClara
           python3 updates/phase93/verify_icons.py AgendaClara
           python3 updates/qa_widget_style/apply.py AgendaClara
+          python3 updates/qa_widget_style/responsive.py AgendaClara
+          mkdir -p "$RUNNER_TEMP/widget-capacity"
+          javac -d "$RUNNER_TEMP/widget-capacity" updates/qa_widget_style/AcademicWidgetCapacity.java updates/qa_widget_style/Check.java
+          java -cp "$RUNNER_TEMP/widget-capacity" Check
           python3 updates/qa_widget_style/install.py
       - name: Compilar solo para el emulador
         run: |

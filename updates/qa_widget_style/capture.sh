@@ -4,10 +4,13 @@ pkg=pe.agendaclara.app
 mkdir -p screenshots/widgets
 adb install -g AgendaClara/app/build/outputs/apk/debug/app-debug.apk
 adb shell input keyevent 82
-for i in 0 1 2 3 4; do
+for test in 0 1 2 3 4 5 6; do
+  i=$test; size=300
+  if [ "$test" -ge 5 ]; then i=$((test-3)); size=410; fi
+  if [ "$i" -lt 2 ]; then size=220; elif [ "$i" -eq 4 ]; then size=170; fi
   names=(Tareas Notas-adhesivas Mi-dia-academico Horario-y-evaluaciones Foto)
   adb logcat -c
-  adb shell am start -W -S -n "$pkg/.AgendaWidgetPreviewActivity" --ei preview "$i"
+  adb shell am start -W -S -n "$pkg/.AgendaWidgetPreviewActivity" --ei preview "$i" --ei widget_height "$size"
   for attempt in $(seq 1 15); do
     if adb logcat -d -s AgendaWidgetCapture | grep -q "BOUND $i id="; then break; fi
     adb shell uiautomator dump /sdcard/agenda-widget-check.xml >/dev/null || continue
@@ -31,8 +34,35 @@ for n in nodes:
     sleep 1
   done
   sleep 2
-  adb exec-out screencap -p > "screenshots/widgets/$((i+1))-${names[$i]}.png"
+  adb exec-out screencap -p > "screenshots/widgets/$((test+1))-${names[$i]}.png"
   logs=$(adb logcat -d -s AgendaWidgetCapture AndroidRuntime)
   echo "$logs"
   grep -q "BOUND $i id=" <<< "$logs" || { adb exec-out cat /sdcard/agenda-widget-check.xml > "screenshots/widgets/diagnostico.xml"; exit 1; }
+  if [ "$i" -eq 2 ] || [ "$i" -eq 3 ]; then
+    adb shell uiautomator dump /sdcard/agenda-widget-check.xml >/dev/null
+    expected="+3 clases"
+    if [ "$size" -eq 410 ]; then expected="+1 clase"; fi
+    tap=$(adb exec-out cat /sdcard/agenda-widget-check.xml | python3 -c '
+import sys,re,xml.etree.ElementTree as E
+nodes=list(E.fromstring(sys.stdin.read()).iter("node"))
+matches=[n for n in nodes if n.get("text")==sys.argv[1]]
+assert len(matches)==1,("missing visible overflow",sys.argv[1])
+visible={n.get("text") for n in nodes}
+assert "Didáctica de la literatura" in visible and "Taller de escritura" in visible
+assert ("Lingüística aplicada" in visible)==(sys.argv[1]=="+1 clase"),visible
+x,y,r,b=map(int,re.findall(r"\d+",matches[0].get("bounds")))
+assert r>x and b>y
+print((x+r)//2,(y+b)//2)
+' "$expected")
+    if [ "$size" -eq 300 ]; then
+      adb shell input tap $tap
+      sleep 2
+      adb shell uiautomator dump /sdcard/agenda-widget-check.xml >/dev/null
+      adb exec-out cat /sdcard/agenda-widget-check.xml | python3 -c '
+import sys,xml.etree.ElementTree as E
+labels={n.get("text") for n in E.fromstring(sys.stdin.read()).iter("node")}
+assert {"Mi horario","Día","Cuadrícula","Didáctica de la literatura"}.issubset(labels),labels
+'
+    fi
+  fi
 done

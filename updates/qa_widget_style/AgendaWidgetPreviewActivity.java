@@ -30,7 +30,7 @@ public final class AgendaWidgetPreviewActivity extends Activity {
                               AcademicWeekWidget.class,PhotoWidget.class};
         Class<?> provider=providers[index];
         width=index==4?170:Math.min(330,getResources().getConfiguration().screenWidthDp-30);
-        height=index==4?170:index<2?220:300;
+        height=getIntent().getIntExtra("widget_height",index==4?170:index<2?220:300);
 
         if(index==0 && Store.get(this).all().isEmpty()){
             for(String title:new String[]{"Preparar exposición","Revisar lecturas"}){
@@ -47,13 +47,13 @@ public final class AgendaWidgetPreviewActivity extends Activity {
             StickyNotesStore.get(this).save(second);
         }
         if((index==2||index==3)&&AcademicSchedules.activeId(this).isEmpty()){
-            String[] courses={"Didáctica de la literatura","Taller de escritura"};
+            String[] courses={"Didáctica de la literatura","Taller de escritura","Seminario de lectura","Lingüística aplicada","Práctica docente"};
             AcademicSchedules.Profile profile=AcademicSchedules.create(this,"Horario de ejemplo",java.util.Arrays.asList(courses));
             int day=java.time.LocalDate.now().getDayOfWeek().getValue();
             for(int i=0;i<courses.length;i++){
                 ScheduleEntry entry=new ScheduleEntry();
                 entry.scheduleId=profile.id;entry.day=day;entry.course=courses[i];
-                entry.room="Aula "+(201+i);entry.start=480+i*150;entry.end=entry.start+110;
+                entry.room="Aula "+(201+i);entry.start=480+i*120;entry.end=entry.start+95;
                 if(!ScheduleDatabase.get(this).save(entry))throw new IllegalStateException("Could not seed sample class");
             }
         }
