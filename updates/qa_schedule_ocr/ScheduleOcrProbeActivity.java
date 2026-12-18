@@ -18,6 +18,38 @@ public final class ScheduleOcrProbeActivity extends Activity {
         super.onCreate(state);
         new Thread(this::runProbe).start();
     }
+    private static final int[][] SAME_TEXT_CROPS = {
+        {1,65,415,283,463}, {1,558,445,788,503}, {2,50,115,162,131},
+        {2,736,115,848,131}, {3,1095,330,1278,375}, {3,873,325,990,375},
+        {4,47,387,280,432}, {4,587,1058,1025,1110}, {5,43,415,263,458},
+        {5,805,645,1025,690}, {6,55,498,277,547}, {6,307,793,523,847},
+        {7,70,918,280,967}, {7,327,425,527,468}
+    };
+    private void sameTextCrops(int id, File source, com.google.mlkit.vision.text.TextRecognizer reader, JSONObject item) throws org.json.JSONException {
+        JSONArray results = new JSONArray();
+        item.put("same_text_crops", results);
+        android.graphics.Bitmap original = android.graphics.BitmapFactory.decodeFile(source.getAbsolutePath());
+        if (original == null) return;
+        try {
+            for (int j=0; j<SAME_TEXT_CROPS.length; j++) {
+                int[] r = SAME_TEXT_CROPS[j];
+                if (r[0] != id) continue;
+                JSONObject out = new JSONObject();
+                results.put(out); out.put("index", j);
+                if (r[3]>original.getWidth() || r[4]>original.getHeight()) {
+                    out.put("error", "Crop outside original");
+                    continue;
+                }
+                android.graphics.Bitmap crop = android.graphics.Bitmap.createBitmap(original,r[1],r[2],r[3]-r[1],r[4]-r[2]);
+                try {
+                    long start = android.os.SystemClock.elapsedRealtime();
+                    com.google.mlkit.vision.text.Text read = Tasks.await(reader.process(com.google.mlkit.vision.common.InputImage.fromBitmap(crop,0)),20,TimeUnit.SECONDS);
+                    out.put("text", read.getText()).put("ms",android.os.SystemClock.elapsedRealtime()-start);
+                } catch (Exception ex) { out.put("error",ex.toString()); }
+                finally { crop.recycle(); }
+            }
+        } finally { original.recycle(); }
+    }
     private void runProbe() {
         JSONArray reports = new JSONArray();
         try {
@@ -48,6 +80,7 @@ public final class ScheduleOcrProbeActivity extends Activity {
                     item.put("sessions", sessions).put("warnings",new JSONArray(output.uncertain))
                         .put("tiles",tiles.size()).put("elapsed_ms",android.os.SystemClock.elapsedRealtime()-start)
                         .put("raw_text",recognized.getText());
+                    sameTextCrops(i,target,reader,item);
                 } catch(Exception ex) {
                     item.put("error",ex.toString());
                 } finally { reader.close(); p.bitmap.recycle(); target.delete(); }
