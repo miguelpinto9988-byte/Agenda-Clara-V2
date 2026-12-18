@@ -1,0 +1,86 @@
+name: Agenda Clara 3.15.11 · APK oficial de main
+on:
+  push:
+    branches: [main]
+    paths: ['updates/phase106/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agenda-official-31511
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Reconstruir visual, widgets y OCR de main
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase106/prepare_version.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Compilar y firmar la versión oficial
+        env:
+          SIGNING_JKS_BASE64: ${{ secrets.SIGNING_JKS_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_JKS_BASE64" || { echo 'Falta la firma de Agenda Clara'; exit 1; }
+          mkdir -p AgendaClara/signing
+          trap 'rm -f AgendaClara/signing/development.jks' EXIT
+          printf '%s' "$SIGNING_JKS_BASE64" | base64 -d > AgendaClara/signing/development.jks
+          chmod 600 AgendaClara/signing/development.jks
+          keytool -list -keystore AgendaClara/signing/development.jks -storepass android -alias agendaclara >/dev/null
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleRelease)
+          mkdir -p release-app
+          cp AgendaClara/app/build/outputs/apk/release/app-release.apk release-app/Agenda-Clara-3.15.11.apk
+      - name: Verificar firma, versión, widgets y el modelo sin conexión
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          apk=release-app/Agenda-Clara-3.15.11.apk
+          "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee release-app/verificacion.txt
+          "$sdk/aapt" dump badging "$apk" | grep -F "name='pe.agendaclara.app' versionCode='78' versionName='3.15.11'" | tee -a release-app/verificacion.txt
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging.txt"
+          "$sdk/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/product-manifest.txt"
+          ! grep -Eq 'ScheduleOcrProbeActivity|AgendaWidgetPreviewActivity|WidgetRenderProbeActivity' "$RUNNER_TEMP/product-manifest.txt"
+          for widget in TaskWidget StickyNotesWidget AcademicDayWidget AcademicWeekWidget PhotoWidget; do
+            grep -Fq "$widget" "$RUNNER_TEMP/product-manifest.txt"
+          done
+          echo 'Cinco proveedores de widgets presentes' >> release-app/verificacion.txt
+          unzip -p "$apk" assets/schedule_table_transformer_c11f4033.onnx | sha256sum | grep -F 'c11f4033da75e9c4d41c403ef356e89caa0a37a7d111b55461e7d5ba856bb6b6' | tee -a release-app/verificacion.txt
+          sha256sum "$apk" | tee -a release-app/verificacion.txt
+          printf 'Commit main: %s\n' "$GITHUB_SHA" >> release-app/verificacion.txt
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Instalar la APK oficial y abrirla sin internet
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/phase106/smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agenda-Clara-3.15.11-APK-oficial
+          path: release-app/
+          if-no-files-found: error
+          retention-days: 30
