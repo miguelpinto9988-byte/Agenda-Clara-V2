@@ -1,0 +1,68 @@
+name: Agenda Clara · ambos modelos en todas las fotos
+on:
+  push:
+    branches: ['qa/ocr-combinado-main']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Compilar el producto limpio
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase43/install_vosk_es.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda OCR QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+          APK=AgendaClara/app/build/outputs/apk/debug/app-debug.apk
+          unzip -Z1 "$APK" | grep -F 'assets/schedule_table_transformer_c11f4033.onnx'
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/product-manifest.txt"
+          ! grep -Fq ScheduleOcrProbeActivity "$RUNNER_TEMP/product-manifest.txt"
+      - name: Añadir las pruebas solo en este emulador
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 857cebc4e95c20805fdb3db0326db739a1c36ca4
+          git archive FETCH_HEAD updates/qa_schedule_ocr | tar -x
+          python3 updates/qa_schedule_ocr/install.py
+          python3 updates/qa_schedule_ocr/generate_independent.py
+          command -v pdftoppm >/dev/null || sudo apt-get install -qy poppler-utils
+          bash updates/qa_schedule_ocr/prepare_public_holdout.sh
+          python3 updates/qa_hybrid_main/add_probe_metrics.py
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Confirmar ambos motores, aciertos y fotos originales
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/qa_hybrid_main/check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-hybrid-promotion
+          path: |
+            ocr-results/promotion-summary.json
+            ocr-results/reader.log
+          if-no-files-found: ignore
+          retention-days: 7
