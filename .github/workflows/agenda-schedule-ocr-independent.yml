@@ -2,7 +2,7 @@ name: Agenda Clara · OCR · Formatos independientes
 on:
   push:
     branches: ['qa/ocr-formatos-nuevos']
-    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-independent.yml']
+    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-independent.yml']
 permissions:
   contents: read
 jobs:
@@ -27,6 +27,7 @@ jobs:
           python3 updates/phase96/apply_ocr_cells.py
           python3 updates/phase97/apply_portable_layouts.py
           python3 updates/phase98/apply_split_clock.py
+          python3 updates/phase99/apply_tiny_print.py
           mkdir -p /tmp/agenda-ocr-javac
           javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts,ScheduleSplitClock}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java updates/phase98/ScheduleSplitClockTest.java
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
