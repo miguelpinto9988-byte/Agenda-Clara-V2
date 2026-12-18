@@ -21,3 +21,22 @@ im.crop((round(w*.055),round(h*.219),round(w*.848),round(h*.442))).save(
 PY
   printf 'UNMSM Contabilidad, primera sección del documento de aulas adicionales\n%s\n' "$san" >> ocr-results/public-fixture.txt
 fi
+# Reserved real sections: same institutions, different semesters/programs.
+# Neither is used for development decisions or copied to the repository.
+add_reserve(){
+ local previous="$1" index="$2" page="$3" href="$4" title="$5" x0="$6" y0="$7" x1="$8" y1="$9"
+ if test -f "$d/$previous.jpg" && curl -fLsS --retry 1 --max-time 20 "$href" -o "/tmp/reserve-$index.pdf" && pdftoppm -f "$page" -l "$page" -r 145 -jpeg -singlefile "/tmp/reserve-$index.pdf" "/tmp/reserve-$index"; then
+    python3 - "$d/$index.jpg" "$index" "$x0" "$y0" "$x1" "$y1" <<'PY'
+import sys
+from PIL import Image
+dest,i,*coords=sys.argv[1:]
+im=Image.open(f'/tmp/reserve-{i}.jpg')
+w,h=im.size
+side=list(map(float,coords))
+im.crop(tuple(round(v*(w if k%2==0 else h)) for k,v in enumerate(side))).save(dest,quality=93)
+PY
+    printf '%s\n%s\n' "$title" "$href" >> ocr-results/public-fixture.txt
+ fi
+}
+add_reserve 9 10 4 'https://web.unfv.edu.pe/facultades/faps/images/escuela_profesional/Horarios/HORARIO_2026_I.pdf' 'UNFV Psicología 2026-I, primer ciclo MD, parte superior de la página 4' .031 .166 .969 .760
+add_reserve 10 11 1 'https://contabilidad.unmsm.edu.pe/wp-content/uploads/2026/10/HORARIO-DE-IMPLEMENTACON-SEMESTRE-ACADEMICO-2026-II-ACTUALIZADO-Y-FIRMADOF-1.pdf' 'UNMSM Contabilidad cursos implementados 2026-II, primeras ocho filas' .018 .221 .969 .600

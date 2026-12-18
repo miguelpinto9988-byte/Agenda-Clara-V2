@@ -1,0 +1,63 @@
+name: Agenda Clara · OCR · Tablas densas y validación nueva
+on:
+  push:
+    branches: ['qa/ocr-tablas-densas']
+    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-dense.yml']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compilar únicamente para el emulador
+        run: |
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase96/apply_ocr_cells.py
+          python3 updates/phase97/apply_portable_layouts.py
+          python3 updates/phase98/apply_split_clock.py
+          python3 updates/phase99/apply_tiny_print.py
+          mkdir -p /tmp/agenda-ocr-javac
+          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts,ScheduleSplitClock}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java updates/phase98/ScheduleSplitClockTest.java
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.SchedulePortableLayoutsTest
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleSplitClockTest
+          python3 updates/qa_schedule_ocr/install.py
+          python3 updates/qa_schedule_ocr/generate_independent.py
+          command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -qy poppler-utils) || true
+          bash updates/qa_schedule_ocr/prepare_public_holdout.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Clara OCR QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Evaluar el lector sin ajustar a los nuevos formatos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/qa_schedule_ocr/run_independent.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-ocr-dense
+          path: ocr-results/
+          if-no-files-found: ignore
+          retention-days: 5

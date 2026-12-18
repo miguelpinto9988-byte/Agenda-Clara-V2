@@ -14,7 +14,7 @@ adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-ra
 python3 - <<'PY'
 import json,pathlib,re,unicodedata
 a=json.load(open('/tmp/holdout-raw.json'))
-assert len(a) in (7,8,9) and all('sessions' in x for x in a),a
+assert len(a) in (7,8,9,10,11) and all('sessions' in x for x in a),a
 for r in a:
  if r.get('public_document'):
   s=r.pop('sessions')
@@ -39,6 +39,26 @@ for r in a:
    (1,1080,1170,'Gestión Estratégica de Costos'),(5,1080,1170,'Gestión Estratégica de Costos'),
    (1,1260,1350,'Tributación Aplicada'),(5,1260,1350,'Tributación Aplicada'),
    (2,1170,1260,'Sistemas de Información Contable ( E )'),(3,1170,1260,'Sistemas de Información Contable ( E )')]
+  if r['id']==10:
+   integr='Proyecto Integrador I'
+   teor='Teorías y enfoques de la Psicología'
+   estr='Estrategias del aprendizaje universitario'
+   desa='Desarrollo Personal'
+   pens='Pensamiento Filosófico'
+   base='Bases sociales del comportamiento'
+   raw=[(1,480,530,integr),(1,530,730,integr),(1,730,830,desa),
+        (2,480,580,teor),(2,580,680,teor),(2,680,780,pens),
+        (3,480,530,estr),(3,530,630,estr),(3,630,730,desa),(3,730,830,desa),
+        (4,480,580,'Inglés'),(4,580,780,'Taller de expresión oral y escrita'),
+        (5,480,580,'Biología'),(5,580,680,'Biología'),(5,680,780,estr),(5,780,830,pens),
+        (6,480,530,base),(6,530,630,base),(6,630,730,base),(6,780,880,'Actividades culturales y deportivas')]
+  if r['id']==11:
+   raw=[(6,540,720,'Auditoría Financiera II'),(2,840,1020,'Contabilidad Financiera II'),(5,960,1050,'Contabilidad Financiera II'),
+        (1,960,1050,'Contabilidad Financiera II'),(4,870,1050,'Contabilidad Financiera II'),
+        (2,540,720,'Doctrina y Fundamentos Contables'),(3,840,1020,'Doctrina y Fundamentos Contables'),
+        (2,780,870,'Economía General'),(4,780,870,'Economía General'),
+        (5,870,960,'Estadística Descriptiva y Probabilidades'),(5,960,1050,'Estadística Descriptiva y Probabilidades'),
+        (6,780,960,'Finanzas Corporativas')]
   def norm(name):
    name=re.sub(r'\s*\((?:T|P\d*)\)\s*[-–]?\s*$', '', name, flags=re.I)
    return ''.join(x for x in unicodedata.normalize('NFKD',name.lower()) if x.isalnum())
