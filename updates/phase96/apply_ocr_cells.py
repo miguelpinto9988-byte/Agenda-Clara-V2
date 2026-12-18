@@ -20,6 +20,10 @@ edit("ScheduleParser.java",[
     ("public final LinkedHashSet<String> reviewOnlyKeys=new LinkedHashSet<>();}",
      "public final LinkedHashSet<String> reviewOnlyKeys=new LinkedHashSet<>(); public final ArrayList<ScheduleTableCells.Panel> photoPanels=new ArrayList<>();}")
 ])
+edit("ScheduleGridInterpreter.java",[
+    ("Matcher m=ScheduleParser.TIME.matcher(folded);",
+     "Matcher m=ScheduleParser.TIME.matcher(ScheduleTableCells.restoreClockSeparator(folded));")
+])
 edit("ScheduleOcr.java",[
     ("""        if(recognized==null)return new ScheduleParser.Result();
         ArrayList<ScheduleGridInterpreter.Line> lines=new ArrayList<>();""",
@@ -43,7 +47,7 @@ edit("ScheduleOcr.java",[
         List<ScheduleTableCells.Panel> panels=ScheduleTableCells.parse(lines,imageWidth,imageHeight);
         if(panels.size()==1){
             ScheduleParser.Result result=panels.get(0).result;
-            result.uncertain.addAll(textNotices);
+            result.uncertain.addAll(0,textNotices);
             return result;
         }
         if(panels.size()>1){
@@ -53,7 +57,7 @@ edit("ScheduleOcr.java",[
         }
         // 1. Vistazo general: contabilizar encabezados, horas y texto reconocible."""),
     ("""        return corroboration(combined,glance);""",
-     """        combined.uncertain.addAll(textNotices);
+     """        combined.uncertain.addAll(0,textNotices);
         return corroboration(combined,glance);""")
 ])
 

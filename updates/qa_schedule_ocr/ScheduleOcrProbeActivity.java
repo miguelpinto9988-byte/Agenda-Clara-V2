@@ -57,7 +57,11 @@ public final class ScheduleOcrProbeActivity extends Activity {
                         boxes.put(new JSONObject().put("text",line.text).put("x",line.x()).put("y",line.y())
                             .put("left",line.left).put("right",line.right).put("top",line.top).put("bottom",line.bottom));
                     }
-                    item.put("sessions",entries(output)).put("panels",panels).put("boxes",boxes)
+                    JSONArray tileBoxes=new JSONArray();
+                    for(ScheduleGridInterpreter.Tile tile:tiles){
+                        tileBoxes.put(new JSONArray().put(tile.left).put(tile.top).put(tile.right).put(tile.bottom));
+                    }
+                    item.put("sessions",entries(output)).put("panels",panels).put("boxes",boxes).put("tile_boxes",tileBoxes)
                         .put("warnings",new JSONArray(output.uncertain)).put("tiles",tiles.size())
                         .put("w",p.bitmap.getWidth()).put("h",p.bitmap.getHeight())
                         .put("elapsed_ms",android.os.SystemClock.elapsedRealtime()-start).put("raw_text",recognized.getText());

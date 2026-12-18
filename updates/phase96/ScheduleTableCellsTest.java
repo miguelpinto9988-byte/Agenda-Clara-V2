@@ -36,6 +36,8 @@ public final class ScheduleTableCellsTest {
         check(b.candidates.stream().noneMatch(e->e.course.equals("MATEMÁTICA")));
         lines.removeIf(l->l.x()>570&&l.x()<610);
         check(ScheduleTableCells.parse(lines,780,480).isEmpty());
-        System.out.println("10 layout checks passed");
+        check(ScheduleTableCells.restoreClockSeparator("18:30 19:20").equals("18:30 - 19:20"));
+        check(ScheduleTableCells.restoreClockSeparator("Taller 18:30 19:20").equals("Taller 18:30 19:20"));
+        System.out.println("12 layout checks passed");
     }
 }

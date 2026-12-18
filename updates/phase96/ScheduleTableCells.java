@@ -36,6 +36,12 @@ final class ScheduleTableCells {
     private static boolean axis(String f){
         return f.replaceAll("[^a-z]","").matches("hora(?:s|dia)?|horariodia");
     }
+    private static final Pattern MISSING_SEPARATOR=Pattern.compile(
+        "^\\s*((?:[01]?[0-9]|2[0-3])[:.][0-5][0-9])(?:[ \\t]+)((?:[01]?[0-9]|2[0-3])[:.][0-5][0-9])\\s*$");
+    static String restoreClockSeparator(String text){
+        Matcher m=MISSING_SEPARATOR.matcher(text);
+        return m.matches()?m.group(1)+" - "+m.group(2):text;
+    }
     private static int minutes(String h,String m,String mark){
         int hour=Integer.parseInt(h), min=Integer.parseInt(m);
         if(mark!=null){
@@ -45,7 +51,7 @@ final class ScheduleTableCells {
         return hour*60+min;
     }
     private static Slot time(ScheduleGridInterpreter.Line line){
-        String normalized=ScheduleParser.fold(line.text);
+        String normalized=restoreClockSeparator(ScheduleParser.fold(line.text));
         Matcher m=CLOCK.matcher(normalized);
         if(!m.matches()){
             // Keep the row as a boundary but never use a missing start to
