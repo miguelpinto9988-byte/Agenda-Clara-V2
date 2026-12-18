@@ -14,7 +14,7 @@ adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-ra
 python3 - <<'PY'
 import json,pathlib,re,unicodedata
 a=json.load(open('/tmp/holdout-raw.json'))
-assert len(a) in (7,8,9,10,11) and all('sessions' in x for x in a),a
+assert len(a) in (7,8,9,10,11,12) and all('sessions' in x for x in a),a
 for r in a:
  if r.get('public_document'):
   s=r.pop('sessions')
@@ -59,6 +59,15 @@ for r in a:
         (2,780,870,'Economía General'),(4,780,870,'Economía General'),
         (5,870,960,'Estadística Descriptiva y Probabilidades'),(5,960,1050,'Estadística Descriptiva y Probabilidades'),
         (6,780,960,'Finanzas Corporativas')]
+  if r['id']==12:
+   # Score unique course/day/interval triples. Three Friday sections of
+   # Actividades I share the exact same interval; they are not three OCR wins.
+   a1='Actividades I'
+   raw=[(2,796,885,a1),(3,796,885,a1),(4,796,885,a1),(5,886,975,a1)]
+   raw += [(1,481,615,'Ciudadanía Intercultural'),(1,616,750,'Geometría Analítica'),
+           (3,481,570,'Geometría Analítica'),(6,481,615,'Introducción a la Ingeniería en Ciencia de Datos'),
+           (2,616,750,'Lenguaje'),(2,481,615,'Matemática Discreta'),(4,481,615,'Matemática Discreta'),
+           (3,616,750,'Métodos de Estudio')]
   def norm(name):
    name=re.sub(r'\s*\((?:T|P\d*)\)\s*[-–]?\s*$', '', name, flags=re.I)
    return ''.join(x for x in unicodedata.normalize('NFKD',name.lower()) if x.isalnum())

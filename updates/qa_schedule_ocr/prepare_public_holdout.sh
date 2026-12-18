@@ -40,3 +40,4 @@ PY
 }
 add_reserve 9 10 4 'https://web.unfv.edu.pe/facultades/faps/images/escuela_profesional/Horarios/HORARIO_2026_I.pdf' 'UNFV Psicología 2026-I, primer ciclo MD, parte superior de la página 4' .031 .166 .969 .760
 add_reserve 10 11 1 'https://contabilidad.unmsm.edu.pe/wp-content/uploads/2026/10/HORARIO-DE-IMPLEMENTACON-SEMESTRE-ACADEMICO-2026-II-ACTUALIZADO-Y-FIRMADOF-1.pdf' 'UNMSM Contabilidad cursos implementados 2026-II, primeras ocho filas' .018 .221 .969 .600
+add_reserve 11 12 1 'https://fia.usmp.edu.pe/wp-content/uploads/2026/03/ciencia_datos-1.pdf' 'USMP Ingeniería en Ciencia de Datos, primer ciclo: título compartido entre varias actividades' .053 .193 .958 .553
