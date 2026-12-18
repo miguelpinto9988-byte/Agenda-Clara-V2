@@ -56,11 +56,11 @@ public final class ScheduleOcrProbeActivity extends Activity {
                 }
                 SchedulePhotoLoader.Photo p = SchedulePhotoLoader.readForLayout(this,Uri.fromFile(target));
                 com.google.mlkit.vision.text.TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-                try {
-                    long start = android.os.SystemClock.elapsedRealtime();
-                    java.util.List<ScheduleGridInterpreter.Tile> tiles = ScheduleImageBlocks.detect(p.bitmap);
-                    com.google.mlkit.vision.text.Text recognized = Tasks.await(reader.process(p.image),45,TimeUnit.SECONDS);
-                    ScheduleParser.Result output=ScheduleOcr.analyzePhoto(recognized,tiles,p.bitmap,reader);
+                long start = android.os.SystemClock.elapsedRealtime();
+                try (SchedulePhotoRecognition.Scan scan=SchedulePhotoRecognition.process(p.bitmap,reader)) {
+                    java.util.List<ScheduleGridInterpreter.Tile> tiles=scan.tiles;
+                    com.google.mlkit.vision.text.Text recognized=scan.recognized;
+                    ScheduleParser.Result output=scan.result;
                     JSONArray panels=new JSONArray();
                     for(ScheduleTableCells.Panel panel:output.photoPanels){
                         panels.put(new JSONObject().put("label",panel.label).put("sessions",entries(panel.result))
@@ -80,7 +80,7 @@ public final class ScheduleOcrProbeActivity extends Activity {
                     }
                     item.put("sessions",entries(output)).put("panels",panels).put("boxes",boxes).put("tile_boxes",tileBoxes)
                         .put("warnings",new JSONArray(output.uncertain)).put("tiles",tiles.size())
-                        .put("w",p.bitmap.getWidth()).put("h",p.bitmap.getHeight())
+                        .put("w",scan.image.getWidth()).put("h",scan.image.getHeight()).put("normalized",scan.image!=p.bitmap)
                         .put("elapsed_ms",android.os.SystemClock.elapsedRealtime()-start).put("raw_text",independent&&i>7?"":recognized.getText());
                 } catch(Exception ex) {
                     item.put("error",ex.toString());

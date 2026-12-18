@@ -25,11 +25,14 @@ jobs:
           bash updates/phase94/apply_design.sh
           python3 updates/phase43/install_vosk_es.py
           python3 updates/phase96/apply_ocr_cells.py
+          python3 updates/phase97/apply_portable_layouts.py
           mkdir -p /tmp/agenda-ocr-javac
-          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard}.java updates/phase96/ScheduleTableCellsTest.java
+          javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
+          java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.SchedulePortableLayoutsTest
           python3 updates/qa_schedule_ocr/install.py
           python3 updates/qa_schedule_ocr/generate_independent.py
+          command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -qy poppler-utils) || true
           bash updates/qa_schedule_ocr/prepare_public_holdout.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           mkdir -p AgendaClara/signing

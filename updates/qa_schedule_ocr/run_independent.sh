@@ -39,3 +39,15 @@ for r in a:
   for field in ('boxes','raw_text','warnings','tile_boxes','panels'): r.pop(field,None)
 pathlib.Path('ocr-results/independent.json').write_text(json.dumps(a,ensure_ascii=False,indent=2))
 PY
+adb shell run-as pe.agendaclara.app rm -f files/baseline.json
+adb shell am start -W -n pe.agendaclara.app/.ScheduleOcrProbeActivity
+for i in $(seq 1 150); do
+  if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
+  sleep 3
+done
+adb exec-out run-as pe.agendaclara.app cat files/baseline.json > ocr-results/regression.json
+python3 - <<'PY'
+import json
+a=json.load(open('ocr-results/regression.json'))
+assert len(a)==7 and all('sessions' in x for x in a),a
+PY
