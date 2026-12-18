@@ -1,0 +1,61 @@
+name: Agenda Clara · Línea base OCR de horarios
+on:
+  push:
+    branches: ['qa/lector-horarios-fotos']
+    paths: ['updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compilar únicamente para el emulador
+        run: |
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/qa_schedule_ocr/install.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Clara OCR QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Ejecutar el lector original con las siete fotografías
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p ocr-results
+            adb install AgendaClara/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n pe.agendaclara.app/.ScheduleOcrProbeActivity
+            for i in $(seq 1 150); do
+              if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
+              sleep 3
+            done
+            adb logcat -d -s ScheduleOcrProbe:I '*:S' > ocr-results/reader.log
+            adb exec-out run-as pe.agendaclara.app cat files/baseline.json > ocr-results/baseline.json
+            python3 -c 'import json; a=json.load(open("ocr-results/baseline.json")); assert len(a)==7 and all("sessions" in row for row in a), a'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-ocr-baseline
+          path: ocr-results/
+          if-no-files-found: ignore
+          retention-days: 5
