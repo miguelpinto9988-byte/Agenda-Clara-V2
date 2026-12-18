@@ -30,23 +30,37 @@ s=s.replace(marker,"""    private void showWidgetPending(String course,boolean e
         List<Task> entries=AcademicWidgetRepository.linkedTasks(this,profileId,course,evaluations);
         final int tint=evaluations?0xffF1EAFF:0xffEAF0FF;
         final int accent=evaluations?0xff5936AA:0xff2D4DAD;
+        final int border=evaluations?0xffDED2F7:0xffD4E0FB;
+        final int soft=evaluations?0xffF9F5FF:0xffF5F8FF;
         ScrollView scroller=new WindowLayout.DialogScroll(this);
         LinearLayout list=col();
         list.setPadding(dp(16),dp(16),dp(16),dp(5));
         scroller.addView(list);
         LinearLayout banner=row();
-        banner.setBackground(outline(tint,19));
-        banner.setPadding(dp(12),dp(12),dp(12),dp(12));
+        android.graphics.drawable.GradientDrawable cover=new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{soft,tint});
+        cover.setCornerRadius(dp(22));
+        cover.setStroke(dp(1),border);
+        banner.setBackground(cover);
+        banner.setGravity(Gravity.CENTER_VERTICAL);
+        banner.setPadding(dp(12),dp(14),dp(12),dp(14));
         ImageView headerIcon=new ImageView(this);
         headerIcon.setImageDrawable(ApprovedPng.drawable(this,evaluations?"exam":"task"));
         headerIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         headerIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        banner.addView(headerIcon,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        headerIcon.setBackground(bg(0xffFFFFFF,17));
+        headerIcon.setPadding(dp(7),dp(7),dp(7),dp(7));
+        banner.addView(headerIcon,new LinearLayout.LayoutParams(dp(54),dp(54)));
         LinearLayout headings=col();
         headings.addView(txt(evaluations?"Evaluaciones":"Tareas",13,accent,true));
         headings.addView(txt(course,19,INK,true));
         int count=entries.size();
-        headings.addView(txt(count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes",12,MUTED,true));
+        TextView pending=txt(count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes",12,accent,true);
+        pending.setBackground(bg(0xffFFFFFF,10));
+        pending.setPadding(dp(8),dp(3),dp(8),dp(3));
+        LinearLayout.LayoutParams pill=new LinearLayout.LayoutParams(-2,-2);
+        pill.topMargin=dp(4);
+        headings.addView(pending,pill);
         LinearLayout.LayoutParams headingSpace=new LinearLayout.LayoutParams(0,-2,1);
         headingSpace.setMarginStart(dp(9));
         banner.addView(headings,headingSpace);
@@ -61,7 +75,11 @@ s=s.replace(marker,"""    private void showWidgetPending(String course,boolean e
             LinearLayout card=row();
             card.setGravity(Gravity.TOP);
             card.setPadding(dp(11),dp(11),dp(11),dp(11));
-            card.setBackground(outline(0xffFFFFFF,16));
+            android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable();
+            surface.setColor(0xffFFFFFF);
+            surface.setCornerRadius(dp(17));
+            surface.setStroke(dp(1),border);
+            card.setBackground(surface);
             TextView badge=txt(Integer.toString(++number),12,accent,true);
             badge.setGravity(Gravity.CENTER);
             badge.setBackground(bg(tint,10));
@@ -72,15 +90,12 @@ s=s.replace(marker,"""    private void showWidgetPending(String course,boolean e
             text.addView(title);
             if(task.due>0){
                 LinearLayout date=row();
-                date.setPadding(0,dp(4),0,0);
-                ImageView dateIcon=new ImageView(this);
-                dateIcon.setImageDrawable(ApprovedPng.drawable(this,"date"));
-                dateIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                date.addView(dateIcon,new LinearLayout.LayoutParams(dp(16),dp(16)));
+                date.setPadding(0,dp(5),0,0);
                 TextView dateText=txt("Entrega: "+TaskLogic.when(task.due),12,accent,true);
-                LinearLayout.LayoutParams dateSpace=new LinearLayout.LayoutParams(0,-2,1);
-                dateSpace.setMarginStart(dp(5));
-                date.addView(dateText,dateSpace);
+                dateText.setBackground(bg(soft,9));
+                dateText.setPadding(dp(8),dp(4),dp(8),dp(4));
+                // Keep the chip compact while allowing the full date to wrap.
+                date.addView(dateText,new LinearLayout.LayoutParams(-2,-2));
                 text.addView(date,new LinearLayout.LayoutParams(-1,-2));
             }
             LinearLayout.LayoutParams textSpace=new LinearLayout.LayoutParams(0,-2,1);
