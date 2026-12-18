@@ -7,7 +7,7 @@ for i in $(seq 1 150); do
   if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
   sleep 3
 done
-adb logcat -d -s ScheduleOcrProbe:I '*:S' > ocr-results/reader.log
+adb logcat -d -s ScheduleOcrProbe:I ScheduleCellQA:D '*:S' > ocr-results/reader.log
 adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-raw.json
 # Public-source documents may contain instructor names. Keep only numeric
 # results for that document in publicly accessible CI artifacts.
@@ -18,6 +18,7 @@ assert len(a) in (7,8,9,10,11,12) and all('sessions' in x for x in a),a
 for r in a:
  if r.get('public_document'):
   s=r.pop('sessions')
+  r['public_panel_sizes']=[len(item.get('sessions',[])) for item in r.get('panels',[])]
   r['public_total']=len(s)
   r['public_selected']=sum(bool(x['selected']) for x in s)
   # Human-checked spans for the published page (subject only; tags such as (T) are optional).
