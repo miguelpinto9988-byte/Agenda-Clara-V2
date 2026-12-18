@@ -234,3 +234,7 @@ Se mantienen las mejoras de la 3.15.2: filtrado por perfil y curso,
 actualizaciones concurrentes, fechas de evaluación confirmadas y revisión
 humana de coincidencias OCR. La fase 84 no modifica el contenido del
 widget fotográfico.
+
+### Lector de horarios sin conexión
+
+Después de reconstruir el diseño de la fase 94, aplica [la receta de OCR](updates/phase105/prepare_ocr.sh). El flujo Android actual la aplica en su compilación manual de `main`. ML Kit lee el texto y Table Transformer analiza la geometría en cada foto; cuando falta evidencia, la app conserva la lectura original y no preselecciona las recuperaciones dudosas. No envía fotos a servidores.

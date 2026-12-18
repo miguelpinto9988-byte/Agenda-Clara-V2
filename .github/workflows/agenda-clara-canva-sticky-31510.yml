@@ -49,6 +49,7 @@ jobs:
           python3 -m pip install --quiet 'Pillow==11.3.0'
           bash updates/phase92/reconstruct_31510.sh
           bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
           python3 updates/phase43/install_vosk_es.py
       - uses: actions/setup-java@v4
         with:
