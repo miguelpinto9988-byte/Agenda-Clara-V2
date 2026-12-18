@@ -14,7 +14,7 @@ adb exec-out run-as pe.agendaclara.app cat files/baseline.json > /tmp/holdout-ra
 python3 - <<'PY'
 import json,pathlib,re,unicodedata
 a=json.load(open('/tmp/holdout-raw.json'))
-assert len(a) in (7,8) and all('sessions' in x for x in a),a
+assert len(a) in (7,8,9) and all('sessions' in x for x in a),a
 for r in a:
  if r.get('public_document'):
   s=r.pop('sessions')
@@ -28,6 +28,17 @@ for r in a:
   (4,480,580,'Metodología de la Investigación Científica'),(4,580,680,'Metodología de la Investigación Científica'),(4,680,780,'Metodología de la Investigación Científica'),
   (5,480,580,'Psicobiología'),(5,580,680,'Psicobiología'),(5,680,730,'Epistemología de la Psicología'),(5,730,830,'Epistemología de la Psicología'),
   (6,630,730,'Inglés II')]
+  if r['id']==9:
+   # Same program (GT), seven course rows. An explicitly split adjacent
+   # Thursday course accepts the two printed blocks, not a guessed time.
+   raw=[
+   (1,1170,1260,'Auditoría Financiera II'),(3,1080,1170,'Auditoría Financiera II'),
+   (4,1260,1350,'Finanzas Corporativas'),(5,1170,1260,'Finanzas Corporativas'),
+   (2,1170,1260,'Metodología de la Investigación Científica'),(3,1260,1350,'Metodología de la Investigación Científica'),
+   (4,1080,1170,'Contabilidad del Sector Público'),(4,1170,1260,'Contabilidad del Sector Público'),
+   (1,1080,1170,'Gestión Estratégica de Costos'),(5,1080,1170,'Gestión Estratégica de Costos'),
+   (1,1260,1350,'Tributación Aplicada'),(5,1260,1350,'Tributación Aplicada'),
+   (2,1170,1260,'Sistemas de Información Contable ( E )'),(3,1170,1260,'Sistemas de Información Contable ( E )')]
   def norm(name):
    name=re.sub(r'\s*\((?:T|P\d*)\)\s*[-–]?\s*$', '', name, flags=re.I)
    return ''.join(x for x in unicodedata.normalize('NFKD',name.lower()) if x.isalnum())

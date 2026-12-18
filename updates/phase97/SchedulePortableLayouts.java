@@ -50,6 +50,8 @@ final class SchedulePortableLayouts {
             a=time(l);if(a!=null)t.add(a);
         }
         if(d.size()<3||t.size()<3)return empty;
+        ScheduleParser.Result ownTimes=dayColumns(lines,d,t,width,height);
+        if(!ownTimes.candidates.isEmpty())return ownTimes;
         ScheduleParser.Result normal=rows(lines,d,t,width,height);
         return normal.candidates.isEmpty()?transposed(lines,d,t,width,height):normal;
     }
@@ -65,6 +67,68 @@ final class SchedulePortableLayouts {
         if(r.candidates.stream().anyMatch(c->ScheduleOcrFusion.key(c).equals(key)))return;
         r.candidates.add(e);
         if(optional)r.reviewOnlyKeys.add(key);
+    }
+    /** Formats that list subjects vertically and place individual hour ranges
+     * inside weekday cells. There is no shared horizontal time axis. */
+    private static ScheduleParser.Result dayColumns(List<ScheduleGridInterpreter.Line> lines,List<Anchor> days,
+            List<Anchor> times,int w,int h){
+        ScheduleParser.Result out=new ScheduleParser.Result();
+        ScheduleGridInterpreter.Line subject=null;
+        for(ScheduleGridInterpreter.Line line:lines){
+            String folded=ScheduleParser.fold(line.text).trim();
+            if(folded.matches("(?:asignatura|materia|curso|nombre del curso)")){
+                if(subject!=null)return out;
+                subject=line;
+            }
+        }
+        if(subject==null)return out;
+        final int courseX=subject.x(), header=subject.y();
+        final int headTolerance=Math.max(8,h/40);
+        ArrayList<Anchor> columns=new ArrayList<>();
+        for(Anchor d:days)
+            if(d.line.x()>courseX+w*.14&&Math.abs(d.line.y()-header)<=headTolerance)columns.add(d);
+        if(columns.size()<3||columns.stream().map(x->x.d).distinct().count()!=columns.size())return out;
+        columns.sort(Comparator.comparingInt(a->a.line.x()));
+        int pitch=gap(columns,true);
+        if(pitch<w*.035||maxX(columns)-minX(columns)<w*.18)return out;
+        int l=courseX-w/6,r=courseX+w/6;
+        for(ScheduleGridInterpreter.Line line:lines){
+            if(Math.abs(line.y()-header)>headTolerance || line==subject)continue;
+            String f=ScheduleParser.fold(line.text).trim();
+            if(!f.matches("codigo|clave|plan|ciclo|semestre|docente|profesor|aula|hrs.*|creditos|turno|grupo|seccion"))continue;
+            if(line.x()<courseX)l=Math.max(l,(line.x()+courseX)/2);
+            if(line.x()>courseX)r=Math.min(r,(line.x()+courseX)/2);
+        }
+        ArrayList<ScheduleGridInterpreter.Line> names=new ArrayList<>();
+        for(ScheduleGridInterpreter.Line line:lines)
+            if(line.x()>l&&line.x()<r&&line.y()>header+headTolerance/2&&isCourse(line.text)
+                &&day(line)==null&&time(line)==null)names.add(line);
+        if(names.size()<3)return out;
+        names.sort(Comparator.comparingInt(ScheduleGridInterpreter.Line::y));
+        ArrayList<Integer> distances=new ArrayList<>();
+        for(int i=1;i<names.size();i++){int delta=names.get(i).y()-names.get(i-1).y();if(delta>3)distances.add(delta);}
+        if(distances.isEmpty())return out;
+        Collections.sort(distances);int pitchY=distances.get(distances.size()/2);
+        for(Anchor t:times){
+            if(t.line.y()<=header+headTolerance/2)continue;
+            Anchor day=null;int dx=Integer.MAX_VALUE;
+            for(Anchor c:columns){
+                int d=Math.abs(c.line.x()-t.line.x());
+                if(d<dx){dx=d;day=c;}
+            }
+            if(day==null||dx>pitch*.43)continue;
+            ScheduleGridInterpreter.Line name=null;int dy=Integer.MAX_VALUE,second=Integer.MAX_VALUE;
+            for(ScheduleGridInterpreter.Line n:names){
+                int d=Math.abs(n.y()-t.line.y());
+                if(d<dy){second=dy;dy=d;name=n;}
+                else if(d<second)second=d;
+            }
+            if(name==null||dy>Math.max(4,pitchY*.35)||second-dy<Math.max(4,pitchY*.16))continue;
+            add(out,name.text,day,t,true);
+        }
+        if(out.candidates.size()<3)return new ScheduleParser.Result();
+        out.uncertain.add("Cada franja pertenece a una celda de día. Confirma el curso y selecciona solo las secciones que te corresponden.");
+        return out;
     }
     private static ScheduleParser.Result rows(List<ScheduleGridInterpreter.Line> lines,List<Anchor> ds,List<Anchor> ts,int w,int h){
         ScheduleParser.Result out=new ScheduleParser.Result();

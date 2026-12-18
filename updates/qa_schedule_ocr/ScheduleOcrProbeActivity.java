@@ -76,7 +76,14 @@ public final class ScheduleOcrProbeActivity extends Activity {
                         for(ScheduleGridInterpreter.Tile tile:tiles)
                             tileBoxes.put(new JSONArray().put(tile.left).put(tile.top).put(tile.right).put(tile.bottom));
                     }else{
-                        item.put("public_document",true);
+                        JSONArray anchors=new JSONArray();
+                        for(ScheduleGridInterpreter.Line line:ScheduleOcr.geometry(recognized)){
+                            String raw=ScheduleParser.fold(line.text);
+                            if(raw.matches("[0-9: .–—/-]{3,30}")||raw.matches("lunes|martes|miercoles|jueves|viernes|sabado|domingo|horario|asignatura|curso|codigo|aula")){
+                                anchors.put(new JSONArray().put(raw).put(line.x()).put(line.y()));
+                            }
+                        }
+                        item.put("public_document",true).put("public_axes",anchors);
                     }
                     item.put("sessions",entries(output)).put("panels",panels).put("boxes",boxes).put("tile_boxes",tileBoxes)
                         .put("warnings",new JSONArray(output.uncertain)).put("tiles",tiles.size())

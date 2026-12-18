@@ -38,6 +38,15 @@ public final class SchedulePortableLayoutsTest {
         check(raw.candidates.size()==1);
         SchedulePortableLayouts.requireReview(raw,"Confirma la fuente");
         check(raw.reviewOnlyKeys.size()==1);
-        System.out.println("9 portable layout and review checks passed");
+        List<ScheduleGridInterpreter.Line> dayColumns=new ArrayList<>(Arrays.asList(
+            line("ASIGNATURA",190,74),line("CÓDIGO",85,74),line("DOCENTE",350,74),
+            line("Lunes",430,74),line("Martes",525,74),line("Sábado",650,74),
+            line("Álgebra II",190,132),line("Música",190,202),line("Cívica",190,272),
+            line("08:00-09:00",430,132),line("09:00-09:45",650,202),line("10:00-10:55",525,272)
+        ));
+        ScheduleParser.Result inside=SchedulePortableLayouts.parse(dayColumns,790,470);
+        check(inside.candidates.size()==3);check(inside.reviewOnlyKeys.size()==3);
+        check(inside.candidates.stream().anyMatch(x->x.course.equals("Álgebra II")&&x.day==1&&x.start==480));
+        System.out.println("12 portable layout and review checks passed");
     }
 }
