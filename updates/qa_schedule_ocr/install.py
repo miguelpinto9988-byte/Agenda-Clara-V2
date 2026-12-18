@@ -22,3 +22,22 @@ assets.mkdir(parents=True,exist_ok=True)
 for f in sorted((src/"fixtures").glob("*.jpg")):
     copyfile(f,assets/f.name)
 assert len(list(assets.glob("*.jpg"))) == 7
+
+# Debug-only fixture injection: actual ScheduleActivity pipeline and review,
+# without relying on a specific DocumentsUI provider in CI.
+activity=Path("AgendaClara/app/src/main/java/pe/agendaclara/app/ScheduleActivity.java")
+original=activity.read_text()
+anchor='''            // No empty profile/category is created before OCR and course review.
+            profileId="";
+            show(1);
+            return;'''
+assert original.count(anchor)==1
+activity.write_text(original.replace(anchor,'''            // No empty profile/category is created before OCR and course review.
+            profileId="";
+            show(1);
+            String qaFixture=getIntent().getStringExtra("qa_cache_fixture");
+            if(qaFixture!=null && qaFixture.matches("qa-ocr-fixture-[1-7][.]jpg")){
+                java.io.File sample=new java.io.File(getCacheDir(),qaFixture);
+                if(sample.isFile())recognize(android.net.Uri.fromFile(sample));
+            }
+            return;'''))

@@ -16,6 +16,17 @@ import org.json.JSONObject;
 public final class ScheduleOcrProbeActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        String fixture=getIntent().getStringExtra("preview_fixture");
+        if(fixture!=null&&fixture.matches("[1-7]")){
+            String name="qa-ocr-fixture-"+fixture+".jpg";
+            try(java.io.InputStream source=getAssets().open("schedule_ocr/"+fixture+".jpg")){
+                Files.copy(source,new File(getCacheDir(),name).toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                startActivity(new android.content.Intent(this,ScheduleActivity.class)
+                    .putExtra("new_from_photo",true).putExtra("qa_cache_fixture",name));
+            }catch(Exception error){Log.e("ScheduleOcrProbe","Cannot test fixture preview",error);}
+            finish();
+            return;
+        }
         new Thread(this::runProbe).start();
     }
     private static JSONArray entries(ScheduleParser.Result output)throws Exception{

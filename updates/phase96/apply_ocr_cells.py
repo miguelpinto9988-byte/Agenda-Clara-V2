@@ -32,14 +32,52 @@ edit("ScheduleOcr.java",[
     public static ScheduleParser.Result analyzePhoto(Text recognized,List<ScheduleGridInterpreter.Tile> tiles,
             android.graphics.Bitmap bitmap,com.google.mlkit.vision.text.TextRecognizer scanner){
         if(recognized==null)return new ScheduleParser.Result();
-        ScheduleCellReread.Result refined=ScheduleCellReread.run(scanner,recognized,bitmap);
+        ScheduleCellReread.Result refined=ScheduleCellReread.run(scanner,geometry(recognized,tiles),bitmap);
         return analyzeGeometry(recognized,tiles,bitmap.getWidth(),bitmap.getHeight(),refined.lines,refined.notices);
     }
     static List<ScheduleGridInterpreter.Line> geometry(Text recognized){
+        return geometry(recognized,Collections.emptyList());
+    }
+    private static List<ScheduleGridInterpreter.Line> geometry(Text recognized,List<ScheduleGridInterpreter.Tile> tiles){
         ArrayList<ScheduleGridInterpreter.Line> lines=new ArrayList<>();
         if(recognized==null)return lines;"""),
+    ("""                    lines.add(new ScheduleGridInterpreter.Line(line.getText(),r.left,r.top,r.right,r.bottom));""",
+     """                    if(!splitAtTileEdges(line,tiles,lines))
+                        lines.add(new ScheduleGridInterpreter.Line(line.getText(),r.left,r.top,r.right,r.bottom));"""),
     ("""        // 1. Vistazo general: contabilizar encabezados, horas y texto reconocible.""",
      """        return lines;
+    }
+    private static boolean splitAtTileEdges(Text.Line line,List<ScheduleGridInterpreter.Tile> tiles,
+            List<ScheduleGridInterpreter.Line> output){
+        if(tiles.size()<2||line.getElements().size()<2)return false;
+        LinkedHashMap<ScheduleGridInterpreter.Tile,List<Text.Element>> groups=new LinkedHashMap<>();
+        for(Text.Element word:line.getElements()){
+            Rect w=word.getBoundingBox();
+            if(w==null||w.width()<=0)return false;
+            ScheduleGridInterpreter.Tile owner=null;
+            for(ScheduleGridInterpreter.Tile tile:tiles){
+                int overlap=Math.max(0,Math.min(w.right,tile.right)-Math.max(w.left,tile.left));
+                if(w.centerY()<tile.top||w.centerY()>tile.bottom||overlap<w.width()*.72)continue;
+                if(owner!=null)return false;
+                owner=tile;
+            }
+            if(owner==null)return false;
+            groups.computeIfAbsent(owner,x->new ArrayList<>()).add(word);
+        }
+        if(groups.size()<2)return false;
+        ArrayList<ScheduleGridInterpreter.Tile> ordered=new ArrayList<>(groups.keySet());
+        ordered.sort(Comparator.comparingInt(tile->tile.left));
+        for(int i=1;i<ordered.size();i++)
+            if(ordered.get(i-1).right>ordered.get(i).left+3)return false;
+        for(ScheduleGridInterpreter.Tile tile:ordered){
+            List<Text.Element> elements=groups.get(tile);
+            elements.sort(Comparator.comparingInt(w->w.getBoundingBox().left));
+            Rect bounds=new Rect(elements.get(0).getBoundingBox());
+            ArrayList<String> words=new ArrayList<>();
+            for(Text.Element w:elements){bounds.union(w.getBoundingBox());words.add(w.getText());}
+            output.add(new ScheduleGridInterpreter.Line(String.join(" ",words),bounds.left,bounds.top,bounds.right,bounds.bottom));
+        }
+        return true;
     }
     private static ScheduleParser.Result analyzeGeometry(Text recognized,List<ScheduleGridInterpreter.Tile> tiles,
             int imageWidth,int imageHeight,List<ScheduleGridInterpreter.Line> lines,List<String> textNotices){
