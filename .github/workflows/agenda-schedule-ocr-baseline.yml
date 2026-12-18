@@ -2,7 +2,7 @@ name: Agenda Clara · Línea base OCR de horarios
 on:
   push:
     branches: ['qa/lector-horarios-fotos']
-    paths: ['updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-baseline.yml']
+    paths: ['updates/phase94/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-baseline.yml']
 permissions:
   contents: read
 jobs:
