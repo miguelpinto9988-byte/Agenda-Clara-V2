@@ -26,6 +26,8 @@ La actividad auxiliar de comprobación existe solo en el código `debug`.
 
 ## Compilación y pruebas de main
 
+Para reconstruir el diseño actual y los cinco widgets, sigue [la fase 94](updates/phase94/README.md). El [flujo Android 3.15.10](.github/workflows/agenda-clara-canva-sticky-31510.yml) usa esta receta en `main` al ejecutarse manualmente. La validación del rediseño no publica ninguna APK.
+
 - Flujo principal: [Agenda Clara 3.15.8 — Mi día PNG, widgets, OCR y sílabos](.github/workflows/agenda-clara-ocr-photo-3151.yml).
 - Los cambios de `updates/phase82/**`, `updates/phase83/**`, `updates/phase84/**`, `updates/phase85/**`, `updates/phase86/**`, `updates/phase87/**`, `updates/phase88/**`, `updates/phase89/**`
   y del propio flujo activan la compilación Android 3.15.7 en `main`.

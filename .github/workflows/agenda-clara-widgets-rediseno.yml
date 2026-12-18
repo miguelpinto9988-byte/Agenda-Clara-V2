@@ -1,8 +1,8 @@
 name: Agenda Clara · Verificar rediseño de widgets
 on:
   push:
-    branches: ['diseno/widgets-agenda-clara']
-    paths: ['updates/qa_widget_style/**', '.github/workflows/agenda-clara-widgets-rediseno.yml']
+    branches: ['main', 'diseno/widgets-agenda-clara']
+    paths: ['updates/phase94/**', 'updates/qa_widget_style/**', '.github/workflows/agenda-clara-widgets-rediseno.yml']
 permissions:
   contents: read
 jobs:
@@ -22,20 +22,12 @@ jobs:
         run: |
           python3 -m pip install --quiet 'Pillow==11.3.0'
           bash updates/phase92/reconstruct_31510.sh
-          cp -a AgendaClara "$RUNNER_TEMP/agenda-base"
-          python3 updates/phase92/apply_iconography_3d.py
-          python3 updates/phase92/qa_iconography.py "$RUNNER_TEMP/agenda-base" AgendaClara
-          python3 updates/phase93/apply_icons.py AgendaClara
-          python3 updates/phase93/verify_icons.py AgendaClara
-          python3 updates/qa_widget_style/apply.py AgendaClara
-          python3 updates/qa_widget_style/responsive.py AgendaClara
+          bash updates/phase94/apply_design.sh
           mkdir -p "$RUNNER_TEMP/widget-capacity"
           javac -d "$RUNNER_TEMP/widget-capacity" updates/qa_widget_style/AcademicWidgetCapacity.java updates/qa_widget_style/Check.java
           java -cp "$RUNNER_TEMP/widget-capacity" Check
-          python3 updates/qa_widget_style/apply_course.py AgendaClara
           javac -d "$RUNNER_TEMP/widget-capacity" AgendaClara/app/src/main/java/pe/agendaclara/app/ScheduleEntry.java updates/qa_widget_style/CourseWidgetSelection.java updates/qa_widget_style/CourseWidgetCheck.java
           java -cp "$RUNNER_TEMP/widget-capacity" pe.agendaclara.app.CourseWidgetCheck
-          python3 updates/qa_widget_style/install.py
       - name: Compilar solo para el emulador
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -49,6 +41,12 @@ jobs:
           mkdir -p AgendaClara/signing
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Clara UI QA' -keyalg RSA -validity 30 -storetype JKS
           chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+          "$SDK_ROOT/build-tools/36.0.0/aapt" dump xmltree AgendaClara/app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml > "$RUNNER_TEMP/product-manifest.txt"
+          ! grep -Fq AgendaWidgetPreviewActivity "$RUNNER_TEMP/product-manifest.txt"
+      - name: Añadir solo al emulador la actividad de pruebas
+        run: |
+          python3 updates/qa_widget_style/install.py
           (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
       - name: Permitir aceleración del emulador
         run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
