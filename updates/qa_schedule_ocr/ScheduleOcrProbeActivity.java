@@ -23,7 +23,10 @@ public final class ScheduleOcrProbeActivity extends Activity {
         {2,736,115,848,131}, {3,1095,330,1278,375}, {3,873,325,990,375},
         {4,47,387,280,432}, {4,587,1058,1025,1110}, {5,43,415,263,458},
         {5,805,645,1025,690}, {6,55,498,277,547}, {6,307,793,523,847},
-        {7,70,918,280,967}, {7,327,425,527,468}
+        {7,70,918,280,967}, {7,327,425,527,468},
+        {1,567,700,780,740}, {1,1073,825,1295,863}, {3,1087,657,1267,700},
+        {5,308,648,512,690}, {5,565,648,760,690}, {5,1357,433,1498,477},
+        {5,293,475,523,518}, {5,1055,475,1277,518}
     };
     private void sameTextCrops(int id, File source, com.google.mlkit.vision.text.TextRecognizer reader, JSONObject item) throws org.json.JSONException {
         JSONArray results = new JSONArray();
