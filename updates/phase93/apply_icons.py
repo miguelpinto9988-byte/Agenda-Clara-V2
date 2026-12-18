@@ -415,8 +415,13 @@ change('CalendarVisuals.java',[
         LinearLayout chip=stacked?a.column():a.row();chip.setGravity(Gravity.CENTER);
         LinearLayout artwork=stacked?a.row():chip;artwork.setGravity(Gravity.CENTER);'''),
  ('if("calendar_both".equals(icon)){icon(a,chip,"calendar_task",18);icon(a,chip,"calendar_note",18);}\n        else icon(a,chip,icon,24);\n        TextView title=a.text(name,11,MainActivity.INK,true);title.setSingleLine(true);\n        chip.addView(title);',
-  '''if("calendar_both".equals(icon)){icon(a,artwork,"calendar_task",18);icon(a,artwork,"calendar_note",18);}
-        else icon(a,artwork,icon,stacked?20:24);
+  '''if("calendar_both".equals(icon)){
+            icon(a,artwork,"task",18);
+            icon(a,artwork,"sticky",18);
+        }else{
+            String role="calendar_task".equals(icon)?"task":"calendar_note".equals(icon)?"sticky":icon;
+            icon(a,artwork,role,stacked?20:24);
+        }
         if(stacked)chip.addView(artwork,new LinearLayout.LayoutParams(-1,a.dp(20)));
         TextView title=a.text(name,12,MainActivity.INK,true);title.setSingleLine(true);
         LinearLayout.LayoutParams titleSpace=new LinearLayout.LayoutParams(-2,-2);
