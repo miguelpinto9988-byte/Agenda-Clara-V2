@@ -28,18 +28,75 @@ marker="    /** A direct launch with zero profiles"
 assert s.count(marker)==1
 s=s.replace(marker,"""    private void showWidgetPending(String course,boolean evaluations){
         List<Task> entries=AcademicWidgetRepository.linkedTasks(this,profileId,course,evaluations);
+        final int tint=evaluations?0xffF1EAFF:0xffEAF0FF;
+        final int accent=evaluations?0xff5936AA:0xff2D4DAD;
+        ScrollView scroller=new WindowLayout.DialogScroll(this);
         LinearLayout list=col();
-        list.setPadding(dp(14),dp(10),dp(14),dp(10));
-        if(entries.isEmpty())list.addView(txt("Sin pendientes",15,MUTED,false));
-        for(Task task:entries){
-            TextView title=txt(task.title,15,INK,true);
-            title.setPadding(0,dp(9),0,dp(3));
-            list.addView(title);
-            if(task.due>0)list.addView(txt("Entrega: "+TaskLogic.when(task.due),13,MUTED,false));
-            space(list,9);
+        list.setPadding(dp(16),dp(16),dp(16),dp(5));
+        scroller.addView(list);
+        LinearLayout banner=row();
+        banner.setBackground(outline(tint,19));
+        banner.setPadding(dp(12),dp(12),dp(12),dp(12));
+        ImageView headerIcon=new ImageView(this);
+        headerIcon.setImageDrawable(ApprovedPng.drawable(this,evaluations?"exam":"task"));
+        headerIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        headerIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        banner.addView(headerIcon,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        LinearLayout headings=col();
+        headings.addView(txt(evaluations?"Evaluaciones":"Tareas",13,accent,true));
+        headings.addView(txt(course,19,INK,true));
+        int count=entries.size();
+        headings.addView(txt(count==0?"Sin pendientes":count==1?"1 pendiente":count+" pendientes",12,MUTED,true));
+        LinearLayout.LayoutParams headingSpace=new LinearLayout.LayoutParams(0,-2,1);
+        headingSpace.setMarginStart(dp(9));
+        banner.addView(headings,headingSpace);
+        list.addView(banner,new LinearLayout.LayoutParams(-1,-2));
+        if(entries.isEmpty()){
+            TextView empty=txt("No hay entregas pendientes para este curso.",14,MUTED,false);
+            empty.setPadding(dp(12),dp(12),dp(12),dp(12));
+            list.addView(empty);
         }
-        scheduleDialog().setTitle((evaluations?"Evaluaciones":"Tareas")+" · "+course)
-            .setView(list).setPositiveButton("Cerrar",null).show();
+        int number=0;
+        for(Task task:entries){
+            LinearLayout card=row();
+            card.setGravity(Gravity.TOP);
+            card.setPadding(dp(11),dp(11),dp(11),dp(11));
+            card.setBackground(outline(0xffFFFFFF,16));
+            TextView badge=txt(Integer.toString(++number),12,accent,true);
+            badge.setGravity(Gravity.CENTER);
+            badge.setBackground(bg(tint,10));
+            badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            card.addView(badge,new LinearLayout.LayoutParams(dp(28),dp(28)));
+            LinearLayout text=col();
+            TextView title=txt(task.title,15,INK,true);
+            text.addView(title);
+            if(task.due>0){
+                LinearLayout date=row();
+                date.setPadding(0,dp(4),0,0);
+                ImageView dateIcon=new ImageView(this);
+                dateIcon.setImageDrawable(ApprovedPng.drawable(this,"date"));
+                dateIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                date.addView(dateIcon,new LinearLayout.LayoutParams(dp(16),dp(16)));
+                TextView dateText=txt("Entrega: "+TaskLogic.when(task.due),12,accent,true);
+                LinearLayout.LayoutParams dateSpace=new LinearLayout.LayoutParams(0,-2,1);
+                dateSpace.setMarginStart(dp(5));
+                date.addView(dateText,dateSpace);
+                text.addView(date,new LinearLayout.LayoutParams(-1,-2));
+            }
+            LinearLayout.LayoutParams textSpace=new LinearLayout.LayoutParams(0,-2,1);
+            textSpace.setMarginStart(dp(8));
+            card.addView(text,textSpace);
+            LinearLayout.LayoutParams cardSpace=new LinearLayout.LayoutParams(-1,-2);
+            cardSpace.topMargin=dp(8);
+            list.addView(card,cardSpace);
+        }
+        AlertDialog dialog=scheduleDialog().setView(scroller).setPositiveButton("Cerrar",null).create();
+        dialog.show();
+        Button close=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        close.setAllCaps(false);
+        UiDesign.button(close,true);
+        close.setTextColor(0xffFFFFFF);
+        close.setMinWidth(dp(104));
     }
 
 """+marker)

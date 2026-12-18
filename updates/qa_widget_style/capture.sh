@@ -90,6 +90,15 @@ assert {"Mi horario","Día","Cuadrícula","Didáctica de la literatura"}.issubse
     sleep 2
     dump | python3 updates/qa_widget_style/course_ui.py full
     adb exec-out screencap -p > screenshots/widgets/10-Todas-las-tareas.png
+    adb shell input keyevent 4
+    sleep 1
+    adb shell input keyevent 4
+    sleep 1
+    tap=$(dump | python3 updates/qa_widget_style/course_ui.py initial "Ver todas las evaluaciones")
+    adb shell input tap $tap
+    sleep 2
+    dump | python3 updates/qa_widget_style/course_ui.py exams
+    adb exec-out screencap -p > screenshots/widgets/11-Todas-las-evaluaciones.png
     echo "PASS: widget opens on ongoing class, arrows show only today's courses and their own pending work"
   fi
 done

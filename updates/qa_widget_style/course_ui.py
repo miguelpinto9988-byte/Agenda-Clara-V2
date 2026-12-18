@@ -11,6 +11,9 @@ if expected=="initial":
 if expected=="full":
     assert {"Entregar el borrador","Leer capítulo 3","Subir la versión final"}.issubset(labels),labels
     assert sum(x.get("text","").startswith("Entrega:") for x in nodes)==3,labels
+if expected=="exams":
+    assert {"Evaluaciones","Taller de escritura","Ensayo de unidad","Exposición oral"}.issubset(labels),labels
+    assert sum(x.get("text","").startswith("Entrega:") for x in nodes)==2,labels
 if expected in ("next","prev"):
     assert "3 pendientes" not in labels and "Entregar el borrador" not in labels and "Ensayo de unidad" not in labels,labels
 if len(sys.argv)>2:
