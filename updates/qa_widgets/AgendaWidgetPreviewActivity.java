@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -18,17 +19,18 @@ import java.io.FileOutputStream;
 public final class AgendaWidgetPreviewActivity extends Activity {
     private AppWidgetHost host;
     private int widgetId;
+    private int index, width, height;
+    private final String[] titles={"Tareas","Notas adhesivas","Mi día académico","Horario y evaluaciones","Foto"};
     private int dp(float d) { return (int)(d*getResources().getDisplayMetrics().density+.5f); }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        int index=getIntent().getIntExtra("preview",0);
+        index=getIntent().getIntExtra("preview",0);
         Class<?>[] providers={TaskWidget.class,StickyNotesWidget.class,AcademicDayWidget.class,
                               AcademicWeekWidget.class,PhotoWidget.class};
-        String[] titles={"Tareas","Notas adhesivas","Mi día académico","Horario y evaluaciones","Foto"};
         Class<?> provider=providers[index];
-        int width=index==4?170:Math.min(330,getResources().getConfiguration().screenWidthDp-30);
-        int height=index==4?170:index<2?220:300;
+        width=index==4?170:Math.min(330,getResources().getConfiguration().screenWidthDp-30);
+        height=index==4?170:index<2?220:300;
 
         if(index==0 && Store.get(this).all().isEmpty()){
             for(String title:new String[]{"Preparar exposición","Revisar lecturas"}){
@@ -50,8 +52,27 @@ public final class AgendaWidgetPreviewActivity extends Activity {
         options.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,height);
         options.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,height);
         options.putInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY,1);
-        if(!manager.bindAppWidgetIdIfAllowed(widgetId,new ComponentName(this,provider),options))
-            throw new IllegalStateException("Widget host binding not granted in emulator");
+        ComponentName component=new ComponentName(this,provider);
+        if(manager.bindAppWidgetIdIfAllowed(widgetId,component,options)) {
+            showWidget();
+        } else {
+            Intent bind=new Intent(AppWidgetManager.ACTION_APPWIDGET_BIND);
+            bind.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId);
+            bind.putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER,component);
+            bind.putExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS,options);
+            startActivityForResult(bind,77);
+        }
+    }
+
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=77)return;
+        if(result!=RESULT_OK)throw new IllegalStateException("Widget confirmation was not accepted");
+        showWidget();
+    }
+
+    private void showWidget(){
+        AppWidgetManager manager=AppWidgetManager.getInstance(this);
         AppWidgetHostView widget=host.createView(this,widgetId,manager.getAppWidgetInfo(widgetId));
         host.startListening();
         LinearLayout root=new LinearLayout(this);
