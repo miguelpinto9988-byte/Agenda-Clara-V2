@@ -2,7 +2,7 @@ name: Agenda Clara · OCR · Tablas densas y validación nueva
 on:
   push:
     branches: ['qa/ocr-tablas-densas']
-    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-dense.yml']
+    paths: ['updates/phase96/**', 'updates/phase97/**', 'updates/phase98/**', 'updates/phase99/**', 'updates/phase100/**', 'updates/qa_schedule_ocr/**', '.github/workflows/agenda-schedule-ocr-dense.yml']
 permissions:
   contents: read
 jobs:
@@ -28,6 +28,7 @@ jobs:
           python3 updates/phase97/apply_portable_layouts.py
           python3 updates/phase98/apply_split_clock.py
           python3 updates/phase99/apply_tiny_print.py
+          python3 updates/phase100/apply_dense_geometry.py
           mkdir -p /tmp/agenda-ocr-javac
           javac -d /tmp/agenda-ocr-javac AgendaClara/app/src/main/java/pe/agendaclara/app/{ScheduleGridInterpreter,ScheduleTableCells,ScheduleParser,ScheduleEntry,ScheduleCourseColors,ScheduleCourseRecognition,ScheduleCourseSemanticGuard,ScheduleOcrFusion,SchedulePortableLayouts,ScheduleSplitClock}.java updates/phase96/ScheduleTableCellsTest.java updates/phase97/SchedulePortableLayoutsTest.java updates/phase98/ScheduleSplitClockTest.java
           java -cp /tmp/agenda-ocr-javac pe.agendaclara.app.ScheduleTableCellsTest
