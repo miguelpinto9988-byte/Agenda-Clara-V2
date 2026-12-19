@@ -21,3 +21,5 @@ mv "$tmp" "$model"
 cp updates/phase105/NOTICE-Table-Transformer.txt "$asset/NOTICE-Table-Transformer.txt"
 # Apply the weekly schedule presentation after OCR reconstruction.
 python3 updates/phase107/apply_schedule.py
+# Keep speech recognition local; improve interpretation of the transcript.
+python3 updates/phase108/apply_voice.py
