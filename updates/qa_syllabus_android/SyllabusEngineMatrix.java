@@ -22,6 +22,7 @@ public final class SyllabusEngineMatrix extends Activity {
         {"estadistica","5","primer=2022-05-24","segundo=2022-07-12","tercer=2022-08-23"},
         {"economiapolitica","4","primer=2020-05-28","segundo=2020-07-02","tercer=2020-08-06"},
         {"sinfechas","5"},
+        {"tesis","4","primer=2022-10-10","segundo=2022-11-21","tercer=2022-12-26"},
         {"mixed","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
         {"pure","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
         {"digital","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
