@@ -16,3 +16,4 @@ file lasalle6814 0ba9e07042c6259bf390d04a7978ad342730b9cd44234e83fece5da191a8d9c
 file lasalle8016 3e79aff52b8cfe75d4a82219a0af64b20e98e2940f1f20ee92c043ca9ebd923b 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2025-I/8016/silabo.pdf'
 file tesis 8efb98a3866f9d209cb4bdf0db5fea534c0a835adddd712d794b59d959014536 'https://fec.unsa.edu.pe/wp-content/uploads/2022/09/SILABO-470-TESIS-2-Ano-2022-Ciclo-B-1.pdf'
 file transporte b064f2583091bef501ee07b55137bcba634801a69b461ef13974af0129b1fb54 'https://daa.unac.edu.pe/images/SILABUS-FACULTADES/ESC-ING-QUIMICA/2022-B/SEXTO-CICLO-FEN%C3%93MENOS%20DE%20TRANSPORTE.pdf'
+file unfv_transito 35666a78faa58f1bb787ab5c98748252840297e3065ee5bcb53814bb884e0267 'https://web.unfv.edu.pe/facultades/fic/images/oficinas/departamento_academico/silabos_2019/VIII_CICLO/Ingenieria_de_Transito.pdf'
