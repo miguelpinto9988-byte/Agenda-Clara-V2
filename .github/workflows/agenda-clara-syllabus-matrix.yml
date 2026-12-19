@@ -47,6 +47,9 @@ jobs:
           python3 updates/qa_syllabus_exams/apply_scanned_week.py
           javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusContextualPartials,SyllabusImportPipeline,SyllabusTableInterpreter,SyllabusReviewIntelligence,SyllabusWeekLayout,SyllabusScannedWeek}.java updates/qa_syllabus_exams/SyllabusScannedWeekTests.java
           java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusScannedWeekTests
+          python3 updates/qa_syllabus_exams/apply_scanned_list.py
+          javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusReviewIntelligence,SyllabusScannedWeek}.java updates/qa_syllabus_exams/SyllabusScannedListTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusScannedListTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Añadir matriz de evaluación solo al binario debug
         run: |
