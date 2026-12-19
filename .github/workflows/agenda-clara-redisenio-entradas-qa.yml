@@ -2,7 +2,9 @@ name: Agenda Clara · Entradas y Plan de estudio (QA)
 on:
   push:
     branches: [qa/redisenio-entradas-calendario]
-    paths: ['.github/workflows/agenda-clara-redisenio-entradas-qa.yml']
+    paths:
+      - '.github/workflows/agenda-clara-redisenio-entradas-qa.yml'
+      - 'updates/qa_creation_redesign/**'
   workflow_dispatch:
 permissions:
   contents: read
