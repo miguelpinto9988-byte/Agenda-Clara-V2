@@ -68,15 +68,16 @@ public final class CourseIconAppearance {
             LinearLayout tile=new LinearLayout(a);tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);tile.setMinHeight(UiDesign.dp(a,82));
             tile.setPadding(0,UiDesign.dp(a,7),0,UiDesign.dp(a,7));
-            tile.setBackground(UiDesign.shape(a,key.equals(active)?0xffe7efff:0xfff7f9fe,11,
-                key.equals(active)?0xff3568e9:0xffdbe4f8));
+            android.util.TypedValue surface=new android.util.TypedValue();
+            if(a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,surface,true)
+                &&surface.resourceId!=0)tile.setForeground(a.getDrawable(surface.resourceId));
             tile.setContentDescription(label+(key.equals(active)?", seleccionado":""));
             tile.setFocusable(true);tile.setClickable(true);tile.setSelected(key.equals(active));
             ImageView icon=new ImageView(a);
             bindDraft(icon,"",course,key);
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tile.addView(icon,new LinearLayout.LayoutParams(UiDesign.dp(a,36),UiDesign.dp(a,36)));
-            TextView caption=new TextView(a);caption.setText(label);caption.setGravity(Gravity.CENTER);
+            TextView caption=new TextView(a);caption.setText(label+(key.equals(active)?"  ✓":""));caption.setGravity(Gravity.CENTER);
             caption.setTextColor(UiDesign.INK);caption.setTextSize(10);
             caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tile.addView(caption,new LinearLayout.LayoutParams(-1,-2));
@@ -89,3 +90,4 @@ public final class CourseIconAppearance {
         dialog.show();WindowLayout.boundDialog(a,dialog);
     }
 }
+
