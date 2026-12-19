@@ -24,3 +24,33 @@ for state,need,missing in (
   time.sleep(.5)
  else:raise AssertionError(state+" last visible text="+text)
  print("WHATSAPP_LINK_UI_PASS "+state)
+
+# The simulated linked-but-offline app lets the user change the period without starting a real session.
+import re
+def nodes_now():
+    adb("shell","uiautomator","dump","/sdcard/agenda-wa-qa.xml")
+    return list(ET.fromstring(adb("exec-out","cat","/sdcard/agenda-wa-qa.xml")).iter("node"))
+def find(nodes,label):
+    return next((n for n in nodes if n.get("text","").casefold()==label.casefold()),None)
+def tap(n):
+    x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds","")))
+    adb("shell","input","tap",str((x+x2)//2),str((y+y2)//2))
+adb("shell","am","force-stop",app)
+adb("shell","am","start","-W","-n",app+"/.WhatsAppLinkUiProbe","--es","scenario","resume")
+for attempt in range(8):
+    roots=nodes_now()
+    n=find(roots,"Periodo de revisión: 30 días")
+    if n is not None:break
+    time.sleep(.40)
+else:raise AssertionError("No se mostró Periodo de revisión: 30 días")
+tap(n)
+roots=nodes_now()
+wanted=["1 día","5 días","7 días","30 días","Personalizado"]
+assert all(find(roots,k) is not None for k in wanted),"No aparecen las cinco opciones de periodo"
+tap(find(roots,"5 días"))
+for attempt in range(8):
+    roots=nodes_now()
+    if find(roots,"Periodo de revisión: 5 días") is not None:break
+    time.sleep(.40)
+else:raise AssertionError("No se guardó periodo de 5 días")
+print("WHATSAPP_PERIOD_UI_PASS presets_and_save")

@@ -46,6 +46,7 @@ jobs:
           python3 "$q/apply_history_fallback.py"
           python3 "$q/apply_native_history.py"
           python3 "$q/apply_reconnection_guard.py"
+          python3 "$q/apply_review_all.py"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/wa_new" "${args[@]}" "$q/WhatsAppTaskBaselineChecks.java" \
               "$s/WhatsAppGroupSearch.java" "$s/WhatsAppLinkViewState.java" "$s/WhatsAppHistoryPeriod.java" \
               "$q/WhatsAppGroupSearchChecks.java" "$q/WhatsAppLinkViewStateChecks.java" "$q/WhatsAppHistoryPeriodChecks.java" \
