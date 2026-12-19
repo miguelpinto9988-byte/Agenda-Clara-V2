@@ -98,7 +98,7 @@ jobs:
           (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
       - name: Permitir aceleración del emulador
         run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-      - name: Verificar navegación, cuadrícula y editores en Android sin conexión
+      - name: Validar la navegación, el horario y ambos editores en Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
