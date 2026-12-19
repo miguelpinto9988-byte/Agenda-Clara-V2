@@ -17,3 +17,8 @@ file lasalle8016 3e79aff52b8cfe75d4a82219a0af64b20e98e2940f1f20ee92c043ca9ebd923
 file tesis 8efb98a3866f9d209cb4bdf0db5fea534c0a835adddd712d794b59d959014536 'https://fec.unsa.edu.pe/wp-content/uploads/2022/09/SILABO-470-TESIS-2-Ano-2022-Ciclo-B-1.pdf'
 file transporte b064f2583091bef501ee07b55137bcba634801a69b461ef13974af0129b1fb54 'https://daa.unac.edu.pe/images/SILABUS-FACULTADES/ESC-ING-QUIMICA/2022-B/SEXTO-CICLO-FEN%C3%93MENOS%20DE%20TRANSPORTE.pdf'
 file unfv_transito 35666a78faa58f1bb787ab5c98748252840297e3065ee5bcb53814bb884e0267 'https://web.unfv.edu.pe/facultades/fic/images/oficinas/departamento_academico/silabos_2019/VIII_CICLO/Ingenieria_de_Transito.pdf'
+file tesis2025 5013e65888cd589b659a6f8a40ada6ea0dc2d3cf6112f2dccf12d72fffc9eaad 'https://fec.unsa.edu.pe/wp-content/uploads/2025/12/SILABO-470-TESIS-1-Ano-2025-Ciclo-A-1.pdf'
+file problemas2025 f708d53d60926b73d67c44a05dea6d974057625282d44db5d8a9ad74cb458a6c 'https://fec.unsa.edu.pe/wp-content/uploads/2025/10/SILABO-470-PROBLEMAS-ACTUALES-DE-LA-ECONOMIA-Ano-2025-Ciclo-B.pdf'
+file trabajo2025 bee278855a6072b907afa6e3073d1cfc88b1d0b1106ce88ca6b060e90b3e474a 'https://fec.unsa.edu.pe/wp-content/uploads/2025/10/SILABO-470-METODOLOGIA-DEL-TRABAJO-ACADEMICO-Ano-2025-Ciclo-B.pdf'
+file matematicas2025 9fdfa3f78cd875b843ae8e4ef3ee68ba2e1f6027329fd7fcbdf39a6bfbbdbf3e 'https://fec.unsa.edu.pe/wp-content/uploads/2025/12/SILABO-470-MATEMATICAS-PARA-ECONOMISTAS-I-Ano-2025-Ciclo-A-1.pdf'
+file comercio2025 80574f1a7a56ca5f75ffbd78886ae2d8be59a597a58e1f0d57ac8c3b38d6d507 'https://fec.unsa.edu.pe/wp-content/uploads/2025/12/SILABO-470-COMERCIO-EXTERIOR-Ano-2025-Ciclo-A-1.pdf'
