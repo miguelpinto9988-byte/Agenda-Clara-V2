@@ -26,9 +26,9 @@ final class CourseIconStoreChecks {
                 throw new AssertionError("Se mezclaron los íconos entre perfiles");
 
             // Reimporting an identical session must not duplicate it. A reviewed style still applies.
-            ScheduleEntry repeated=a.copy();repeated.courseIcon="historia";
+            ScheduleEntry repeated=a.copy();repeated.courseIcon="lectura_activa";
             if(db.importReviewed(Arrays.asList(repeated),first)!=0||db.all(first).size()!=1||
-                CourseIconAppearance.drawable(c,first,name)!=R.drawable.ic_subject_historia)
+                CourseIconAppearance.drawable(c,first,name)!=R.drawable.ic_agenda_lectura_activa)
                 throw new AssertionError("La revisión duplicó la clase o ignoró el ícono confirmado");
 
             a.courseIcon=CourseIconPolicy.AUTO;

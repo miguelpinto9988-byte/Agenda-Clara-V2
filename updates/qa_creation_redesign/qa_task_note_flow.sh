@@ -52,6 +52,16 @@ tap() {
     adb shell input tap $xy
 }
 
+choose_catalog_icon() {
+    # Test the real selector from an editor, not a hard-coded database key.
+    tap "Elegir icono (opcional)"
+    tap "Categoría de íconos"
+    tap "$1"
+    tap "Buscar íconos"
+    adb shell input text "$2"
+    tap "$3"
+    wait_node "Cambiar icono" >/dev/null
+}
 adb shell am force-stop "$app"
 adb shell am start -W -n "$app/.MainActivity" -a tasks
 wait_node "Mis tareas" >/dev/null
@@ -62,11 +72,15 @@ node "!Tarea rápida"
 tap "Nueva tarea"
 wait_node "Dictar por voz" >/dev/null
 wait_node "Nombre de la tarea" >/dev/null
+choose_catalog_icon "Estudio y aprendizaje" "Lectura%sactiva" "Lectura activa"
+echo "TASK_PICKER_GENERAL_ICON_PASS"
 tap "Volver"
 tap "Crear una tarea o nota"
 tap "Nueva nota"
 wait_node "Dictar por voz" >/dev/null
 wait_node "Título de la nota" >/dev/null
+choose_catalog_icon "Materias" "Literatura" "Literatura"
+echo "NOTE_PICKER_SUBJECT_ICON_PASS"
 node "!Avisarme antes"
 node "!Recordatorio"
 tap "Cancelar"

@@ -47,7 +47,8 @@ public final class TaskNoteIconCatalogProbe extends Activity {
     private void run() throws Exception {
         verifyMigration("tasks",true);verifyMigration("sticky_notes",false);
         final String token="Catálogo QA "+UUID.randomUUID();
-        final String key="literatura";
+        final String key="lectura_activa";
+        require(ItemCatalogIcon.drawable(this,"literatura")!=0,"subject selectable outside courses");
         require(ItemCatalogIcon.drawable(this,key)!=0,"stable packaged icon");
         require(ItemCatalogIcon.valid("not_a_catalog_key").isEmpty(),"reject unknown icon");
         Store tasks=Store.get(this);

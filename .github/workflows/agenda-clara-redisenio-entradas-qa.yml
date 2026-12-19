@@ -138,7 +138,7 @@ jobs:
                       adb("shell","uiautomator","dump","/sdcard/agenda-voice-draft.xml")
                       root=ET.fromstring(adb("exec-out","cat","/sdcard/agenda-voice-draft.xml"))
                       nodes=list(root.iter("node"))
-                      all_text=" ".join(n.get("text","") for n in nodes).casefold()
+                      all_text=" ".join(n.get("text","")+" "+n.get("content-desc","") for n in nodes).casefold()
                       if all(q.casefold() in all_text for q in required): return nodes
                   except (subprocess.CalledProcessError,ET.ParseError):
                       pass
@@ -147,6 +147,29 @@ jobs:
           adb("shell","am","force-stop","pe.agendaclara.app")
           adb("shell","am","start","-W","-n","pe.agendaclara.app/.SyllabusInsetsProbe","--ez","qa_schedule_transcript","true")
           draft=snapshot(["Lo que dijiste:", "Literatura","Desde 08:00","Hasta 10:00","Añadir clase"])
+          def tap_value(nodes, value):
+              value=value.casefold()
+              e=next(n for n in nodes if value in (n.get("text","").casefold(),n.get("content-desc","").casefold()))
+              x,y,r,b=map(int,re.findall(r"\d+",e.get("bounds","")))
+              adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+          tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
+          tap_value(snapshot(["Categoría de íconos"]), "Categoría de íconos")
+          tap_value(snapshot(["Estudio y aprendizaje"]), "Estudio y aprendizaje")
+          tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
+          adb("shell","input","text","Lectura%sactiva")
+          tap_value(snapshot(["Lectura activa"]), "Lectura activa")
+          tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
+          tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
+          adb("shell","input","text","Lectura%sactiva")
+          snapshot(["Lectura activa, seleccionado"])
+          # Back first dismisses the search keyboard if displayed, then close the picker.
+          try:
+              tap_value(snapshot(["Cancelar"]), "Cancelar")
+          except (AssertionError, StopIteration):
+              adb("shell","input","keyevent","KEYCODE_BACK")
+              tap_value(snapshot(["Cancelar"]), "Cancelar")
+          draft=snapshot(["Añadir clase","Desde 08:00","Hasta 10:00"])
+          print("COURSE_PICKER_GENERAL_ICON_PASS")
           add=next(n for n in draft if n.get("text","").casefold()=="añadir clase")
           x,y,r,b=map(int,re.findall(r"\d+",add.get("bounds","")))
           adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
