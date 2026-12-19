@@ -21,7 +21,7 @@ query=sys.argv[2]
 if query.startswith("!"):
     word=query[1:]
     sys.exit(int(any(word.casefold() in (n.get("text","")+" "+n.get("content-desc","")).casefold() for n in nodes)))
-found=[n for n in nodes if query in (n.get("text"),n.get("content-desc"))]
+found=[n for n in nodes if query.casefold() in (n.get("text","").casefold(),n.get("content-desc","").casefold())]
 found.sort(key=lambda n:n.get("clickable")!="true")
 if not found:
     sys.exit(1)
