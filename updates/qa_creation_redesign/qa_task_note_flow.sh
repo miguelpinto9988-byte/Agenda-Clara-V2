@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Android debug/emulator only; no microphone permissions, data clearing or saves.
+set -euo pipefail
+app=pe.agendaclara.app
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+snap="$(mktemp)"
+trap 'rm -f "$snap"' EXIT
+
+dump() {
+    adb shell uiautomator dump /sdcard/task-note-flow.xml >/dev/null 2>&1 || return 1
+    adb exec-out cat /sdcard/task-note-flow.xml > "$snap"
+}
+node() {
+    python3 - "$snap" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as E
+try:
+    nodes=list(E.parse(sys.argv[1]).getroot().iter("node"))
+except (FileNotFoundError,E.ParseError):
+    sys.exit(1)
+query=sys.argv[2]
+if query.startswith("!"):
+    word=query[1:]
+    sys.exit(int(any(word.casefold() in (n.get("text","")+" "+n.get("content-desc","")).casefold() for n in nodes)))
+found=[n for n in nodes if query in (n.get("text"),n.get("content-desc"))]
+found.sort(key=lambda n:n.get("clickable")!="true")
+if not found:
+    sys.exit(1)
+a,b,c,d=map(int,re.findall(r"\d+",found[0].get("bounds","")))
+assert c>a and d>b
+print((a+c)//2,(b+d)//2)
+PY
+}
+wait_node() {
+    local xy
+    for i in $(seq 1 11); do
+        if dump && xy="$(node "$1")"; then printf '%s' "$xy"; return; fi
+        sleep 0.8
+    done
+    echo "No aparece: $1" >&2; tail -c 4000 "$snap" >&2; return 1
+}
+tap() {
+    local xy
+    xy="$(wait_node "$1")"
+    # Only two numeric coordinates are emitted by the XML selector.
+    adb shell input tap $xy
+}
+
+adb shell am force-stop "$app"
+adb shell am start -W -n "$app/.MainActivity" -a tasks
+wait_node "Mis tareas" >/dev/null
+tap "Crear una tarea o nota"
+wait_node "Nueva tarea" >/dev/null
+wait_node "Nueva nota" >/dev/null
+node "!Tarea rápida"
+tap "Nueva tarea"
+wait_node "Dictar por voz" >/dev/null
+wait_node "Nombre de la tarea" >/dev/null
+tap "Volver"
+tap "Crear una tarea o nota"
+tap "Nueva nota"
+wait_node "Dictar por voz" >/dev/null
+wait_node "Título de la nota" >/dev/null
+node "!Avisarme antes"
+node "!Recordatorio"
+tap "Cancelar"
+wait_node "Mis tareas" >/dev/null
+echo "TASK_NOTE_CREATION_MENU_PASS"
