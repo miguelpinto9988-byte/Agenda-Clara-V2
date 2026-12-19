@@ -94,4 +94,4 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash updates/phase109/qa.sh && bash <(sed 's/grep -q SYLLABUS_INSETS_PASS/grep -q PHOTO_NAVIGATION_PASS/' updates/qa_creation_redesign/qa_insets.sh)
+          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS
