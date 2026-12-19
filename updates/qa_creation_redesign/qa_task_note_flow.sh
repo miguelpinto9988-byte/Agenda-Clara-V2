@@ -79,11 +79,15 @@ tap "Nombre de la tarea"
 adb shell input text 'Entregar%sinforme%sde%sQuimica'
 tap "Elegir icono (opcional)"
 wait_node "Sugerido: Química" >/dev/null
+mkdir -p "$RUNNER_TEMP/task-picker-screens"
+adb exec-out screencap -p > "$RUNNER_TEMP/task-picker-screens/01-selector.png"
 tap "Buscar íconos"
 adb shell input text quimica
 wait_node "Química" >/dev/null
 wait_node "Experimento" >/dev/null
 tap "Experimento"
+wait_node "Usar Experimento" >/dev/null
+adb exec-out screencap -p > "$RUNNER_TEMP/task-picker-screens/02-busqueda.png"
 tap "Usar Experimento"
 wait_node "Cambiar icono" >/dev/null
 echo "TASK_PICKER_ALIAS_AND_SELECTION_PASS"

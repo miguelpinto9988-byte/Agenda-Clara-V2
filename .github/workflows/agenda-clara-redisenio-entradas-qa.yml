@@ -198,4 +198,12 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash updates/phase109/qa.sh && python3 "$RUNNER_TEMP/qa_voice_schedule.py" && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh
+          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && python3 "$RUNNER_TEMP/qa_voice_schedule.py" && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh
+      - name: Guardar capturas del selector en el emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agenda-selector-tareas-capturas
+          path: ${{ runner.temp }}/task-picker-screens/*.png
+          if-no-files-found: ignore
+          retention-days: 3

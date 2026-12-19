@@ -3,6 +3,8 @@ package pe.agendaclara.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.Context;
+import android.view.inputmethod.InputMethodManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -116,7 +118,12 @@ final class TaskIconSheet {
                 TextView text=label(item.label+(active?" ✓":""),10,INK,true);
                 text.setGravity(Gravity.CENTER);text.setMaxLines(2);tile.addView(text,new LinearLayout.LayoutParams(-1,-2));
                 tile.setContentDescription(item.label+(active?", seleccionado":""));tile.setFocusable(true);
-                tile.setOnClickListener(v->{selected=item.key;adapterChanged();});
+                tile.setOnClickListener(v->{
+                    selected=item.key;
+                    InputMethodManager ime=(InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if(ime!=null)ime.hideSoftInputFromWindow(search.getWindowToken(),0);
+                    adapterChanged();
+                });
                 return tile;
             }
         };
