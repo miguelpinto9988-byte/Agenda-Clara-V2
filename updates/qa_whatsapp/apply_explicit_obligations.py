@@ -33,4 +33,6 @@ s=sub(s,'''        String bounded=text.length()>12000?text.substring(0,12000):te
             }
         }
 ''')
+s=sub(s,'else if(hour>=1&&hour<=12&&!suffix.startsWith("h")){',
+      'else if(hour>=1&&hour<=12&&!suffix.startsWith("h")&&!(hasColon&&time.group(1).startsWith("0"))){')
 p.write_text(s)
