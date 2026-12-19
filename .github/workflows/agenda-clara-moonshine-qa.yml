@@ -45,7 +45,9 @@ jobs:
           set -euo pipefail
           mkdir -p AgendaClara/app/src/debug/{assets,java/pe/agendaclara/app} AgendaClara/signing
           base64 -d updates/phase109/fixture.base64 > "$RUNNER_TEMP/voice.opus"
-          ffmpeg -v error -i "$RUNNER_TEMP/voice.opus" -ar 16000 -ac 1 -f s16le AgendaClara/app/src/debug/assets/qa_voice.pcm
+          python3 -m pip install --quiet 'imageio-ffmpeg==0.6.0'
+          ffmpeg_bin="$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          "$ffmpeg_bin" -v error -i "$RUNNER_TEMP/voice.opus" -ar 16000 -ac 1 -f s16le AgendaClara/app/src/debug/assets/qa_voice.pcm
           cp updates/phase109/MoonVoiceProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
