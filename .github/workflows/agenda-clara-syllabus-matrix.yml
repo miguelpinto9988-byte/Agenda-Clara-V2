@@ -34,6 +34,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ordinal-tests"
           javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src/SyllabusOcrOrdinalGuard.java" updates/qa_syllabus_exams/SyllabusOcrOrdinalTests.java
           java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusOcrOrdinalTests
+          python3 updates/qa_syllabus_exams/apply_range_evidence_guard.py
+          javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusContextualPartials,SyllabusImportPipeline,SyllabusTableInterpreter,SyllabusReviewIntelligence}.java updates/qa_syllabus_exams/SyllabusRangeTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusRangeTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Añadir matriz de evaluación solo al binario debug
         run: |
