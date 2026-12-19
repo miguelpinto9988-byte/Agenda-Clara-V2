@@ -56,11 +56,15 @@ jobs:
           python3 updates/qa_syllabus_exams/apply_exam_mentions.py
           javac -cp "$RUNNER_TEMP/ordinal-tests" -d "$RUNNER_TEMP/ordinal-tests" "$qa_src/SyllabusImportPipeline.java" updates/qa_syllabus_exams/SyllabusExamMentionTests.java
           java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusExamMentionTests
+          python3 updates/qa_syllabus_exams/apply_native_split_date.py
+          javac -cp "$RUNNER_TEMP/ordinal-tests" -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusContextualPartials,SyllabusNativeExamDate}.java updates/qa_syllabus_exams/SyllabusNativeExamDateTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusNativeExamDateTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Preparar matriz compatible con Java 8 solo en debug
         run: |
           set -euo pipefail
           mkdir -p AgendaClara/app/src/debug/java/pe/agendaclara/app AgendaClara/signing
+          python3 updates/qa_syllabus_exams/prepare_split_date_qa.py
           bash updates/qa_syllabus_android/fetch.sh
           fixturegen="$PWD/updates/qa_syllabus_exams/generate_hybrid_pdf_fixtures.py"
           (cd AgendaClara/app/src/debug/assets/qa_syllabus && python3 "$fixturegen")
