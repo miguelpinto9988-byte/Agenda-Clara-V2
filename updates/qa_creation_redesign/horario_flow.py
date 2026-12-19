@@ -109,6 +109,11 @@ s=sub(s,'            canvas.setBackgroundColor(d==today&&!preview?0xfff4f7ff:0xf
                     quickScheduleDraft(null,"",dayNumber,start,Math.min(1440,start+60));
                 });
             }''')
+s=sub(s,'                    tile.setFocusable(true);tile.setOnClickListener(v->selection.select(tile,item));',
+'''                    tile.setFocusable(true);tile.setOnClickListener(v->{
+                        if(draftEditable)quickScheduleDraft(item,item.course,item.day,item.start,item.end);
+                        else selection.select(tile,item);
+                    });''')
 s=sub(s,'''                    FrameLayout.LayoutParams shape=new FrameLayout.LayoutParams(1,Math.max(1,bottom-top-dp(1)));
                     shape.topMargin=top;canvas.addView(tile,shape);
                     canvas.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
@@ -200,7 +205,7 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
         }
         LinearLayout nameRow=row();nameRow.setGravity(Gravity.CENTER_VERTICAL);
         ImageButton icon=new ImageButton(this);
-        icon.setPadding(dp(8),dp(8),dp(8),dp(8));icon.setBackground(outline(PALE,12));
+        icon.setPadding(dp(8),dp(8),dp(8),dp(8));icon.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         icon.setContentDescription("Cambiar icono del curso");
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         nameRow.addView(icon,new LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -209,10 +214,20 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
         titleLayout.setMarginStart(dp(9));nameRow.addView(titleBox,titleLayout);
         EditText course=field("Nombre del curso",name,titleBox,false);
         content.addView(nameRow);
+        final boolean[] iconChanged={false};
+        java.util.function.Supplier<String> currentIcon=()->{
+            if(iconChanged[0]||!seed.courseIcon.isEmpty())return seed.courseIcon;
+            String courseName=course.getText().toString().trim();
+            if(!courseName.isEmpty())for(ScheduleEntry item:detected.candidates)
+                if(ScheduleCourseColors.same(item.course,courseName)&&!item.courseIcon.isEmpty())return item.courseIcon;
+            return "";
+        };
         Runnable updateIcon=()->CourseIconAppearance.bindDraft(icon,profileId,
-            course.getText().toString().trim(),seed.courseIcon);
+            course.getText().toString().trim(),currentIcon.get());
         icon.setOnClickListener(v->CourseIconAppearance.choose(this,profileId,
-            course.getText().toString().trim(),seed.courseIcon,key->{seed.courseIcon=key;updateIcon.run();}));
+            course.getText().toString().trim(),currentIcon.get(),key->{
+                seed.courseIcon=key;iconChanged[0]=true;updateIcon.run();
+            }));
         course.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int count,int after){}
             public void onTextChanged(CharSequence s,int st,int before,int count){updateIcon.run();}
@@ -237,14 +252,27 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
         content.addView(times);space(content,8);
         EditText room=field("Lugar o aula (opcional)",place,content,false);
         labels.run();
+        final AlertDialog[] editorSheet={null};
+        if(previous!=null){
+            Button remove=btn("Quitar del borrador",()->scheduleDialog()
+                .setTitle("Quitar esta clase del borrador")
+                .setMessage("El horario guardado no cambiará.")
+                .setNegativeButton("Cancelar",null).setPositiveButton("Quitar",(dialog,which)->{
+                    int index=detected.candidates.indexOf(previous);
+                    if(index>=0){detected.candidates.remove(index);if(index<chosen.size())chosen.remove(index);}
+                    if(editorSheet[0]!=null)editorSheet[0].dismiss();redrawWeeklyDraft();
+                }).show(),false);
+            ApprovedPng.button(remove,"trash",22);content.addView(remove);
+        }
         ScrollView scroll=new WindowLayout.DialogScroll(this);scroll.addView(content);
         AlertDialog sheet=scheduleDialog().setTitle(previous==null?"Agregar clase":"Editar clase")
             .setView(scroll).setNegativeButton("Cancelar",null)
             .setNeutralButton("Más detalles",null)
             .setPositiveButton(previous==null?"Añadir clase":"Aplicar",null).create();
+        editorSheet[0]=sheet;
         Runnable read=()->{
             seed.course=course.getText().toString().trim();seed.room=room.getText().toString().trim();
-            seed.day=dates[0];seed.start=dates[1];seed.end=dates[2];
+            seed.day=dates[0];seed.start=dates[1];seed.end=dates[2];seed.courseIcon=currentIcon.get();
             Integer same=ScheduleCourseColors.existingColor(seed.course,detected.candidates);
             if(previous==null)
                 seed.color=same==null?ScheduleCourseColors.deterministic(seed.course):same;
@@ -273,7 +301,7 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
                 if(replace>=0)detected.candidates.set(replace,seed);
                 else{detected.candidates.add(seed);chosen.add(true);}
                 // One draft icon per course, including its other days.
-                if(!seed.courseIcon.isEmpty())for(ScheduleEntry entry:detected.candidates)
+                if(iconChanged[0]||!seed.courseIcon.isEmpty())for(ScheduleEntry entry:detected.candidates)
                     if(ScheduleCourseColors.same(entry.course,seed.course))entry.courseIcon=seed.courseIcon;
                 sheet.dismiss();redrawWeeklyDraft();
             });
