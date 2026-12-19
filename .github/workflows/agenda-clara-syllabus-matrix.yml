@@ -40,6 +40,9 @@ jobs:
           python3 updates/qa_syllabus_exams/apply_ordinal_date_overlap.py
           javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusContextualPartials,SyllabusImportPipeline,SyllabusTableInterpreter,SyllabusReviewIntelligence}.java updates/qa_syllabus_exams/SyllabusOrdinalDateTests.java
           java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusOrdinalDateTests
+          python3 updates/qa_syllabus_exams/apply_week_geometry.py
+          javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusContextualPartials,SyllabusImportPipeline,SyllabusTableInterpreter,SyllabusReviewIntelligence,SyllabusWeekLayout}.java updates/qa_syllabus_exams/SyllabusWeekGeometryTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusWeekGeometryTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Añadir matriz de evaluación solo al binario debug
         run: |
