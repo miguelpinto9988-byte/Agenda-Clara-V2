@@ -1,0 +1,65 @@
+name: Agenda Clara · Moonshine para tareas
+on:
+  push:
+    branches: [qa/moonshine-dictado]
+    paths: ['.github/workflows/agenda-clara-moonshine-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Reconstruir la aplicación con Moonshine local
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase106/prepare_version.py
+          python3 updates/phase109/apply.py
+          python3 updates/phase109/bundle.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Probar el intérprete anterior y sus casos difíciles
+        run: |
+          set -euo pipefail
+          p=AgendaClara/app/src/main/java/pe/agendaclara/app
+          mkdir -p "$RUNNER_TEMP/voice-tests"
+          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java updates/phase109/HardVoiceTests.java
+          java -cp "$RUNNER_TEMP/voice-tests" VoiceQuickTaskParserTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ContextualVoiceTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.HardVoiceTests
+      - name: Compilar y añadir la prueba solo al APK debug
+        run: |
+          set -euo pipefail
+          mkdir -p AgendaClara/app/src/debug/{assets,java/pe/agendaclara/app} AgendaClara/signing
+          base64 -d updates/phase109/fixture.base64 > "$RUNNER_TEMP/voice.opus"
+          ffmpeg -v error -i "$RUNNER_TEMP/voice.opus" -ar 16000 -ac 1 -f s16le AgendaClara/app/src/debug/assets/qa_voice.pcm
+          cp updates/phase109/MoonVoiceProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Ejecutar voz sin conexión y cargar el modelo de horarios
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash updates/phase109/qa.sh
