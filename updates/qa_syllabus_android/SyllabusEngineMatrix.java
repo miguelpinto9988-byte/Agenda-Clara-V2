@@ -103,7 +103,7 @@ public final class SyllabusEngineMatrix extends Activity {
                     List<SyllabusEventParser.Page> one=Collections.singletonList(new SyllabusEventParser.Page(page,recognized.getText()));
                     reportHeldOut("unfv_p"+page,"OCR"+dpi,SyllabusImportPipeline.extract(one),start);
                     String tag="GEOMETRY UNFV P="+page+" DPI="+dpi+" WIDTH="+bitmap.getWidth()+" HEIGHT="+bitmap.getHeight();
-                    for(com.google.mlkit.vision.text.TextBlock block : recognized.getTextBlocks())
+                    for(com.google.mlkit.vision.text.Text.TextBlock block : recognized.getTextBlocks())
                         for(com.google.mlkit.vision.text.Text.Line line : block.getLines()){
                             android.graphics.Rect r=line.getBoundingBox();
                             String t=line.getText();
