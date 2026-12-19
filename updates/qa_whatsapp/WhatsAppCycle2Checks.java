@@ -46,6 +46,14 @@ final class WhatsAppCycle2Checks {
         incoming(ignore,true,true,true,true,true,true,-1,"invalid count in global batch");
         incoming(ignore,true,false,false,true,true,true,3,"individual B must not modify A");
         check(WhatsAppHistoryPeriod.summary(5,2,1,1,false,true).startsWith("Revisión parcial"),"partial still visible");history++;
+        long now=1_800_000_000_000L, day=86_400_000L;
+        check(WhatsAppHistoryPeriod.selectedReviewDays(0)==5,"new installation reviews five days");
+        check(WhatsAppHistoryPeriod.selectedReviewDays(30)==30,"explicit preference is preserved");
+        check(WhatsAppHistoryPeriod.selectedReviewDays(7)==7,"allows other presets");
+        check(WhatsAppHistoryPeriod.selectedReviewDays(-1)==5,"invalid preference falls back to five");
+        check(WhatsAppHistoryPeriod.inside(now-5*day,WhatsAppHistoryPeriod.selectedReviewDays(0),now),"five day cutoff inclusive");
+        check(!WhatsAppHistoryPeriod.inside(now-5*day-1,WhatsAppHistoryPeriod.selectedReviewDays(0),now),"older messages excluded");
+        System.out.println("WHATSAPP_FIVE_DAY_DEFAULT_PASS 6");
         System.out.println("WHATSAPP_CYCLE2_LINK_PASS "+link);
         System.out.println("WHATSAPP_CYCLE2_DELIVERY_PASS "+history);
     }

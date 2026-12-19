@@ -49,6 +49,7 @@ jobs:
           python3 "$q/apply_reconnection_guard.py"
           python3 "$q/apply_review_all.py"
           python3 "$q/apply_cycle2.py"
+          python3 "$q/apply_five_day_review.py"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/wa_new" "${args[@]}" "$q/WhatsAppTaskBaselineChecks.java" \
               "$s/WhatsAppGroupSearch.java" "$s/WhatsAppLinkViewState.java" "$s/WhatsAppHistoryPeriod.java" \
               "$q/WhatsAppGroupSearchChecks.java" "$q/WhatsAppLinkViewStateChecks.java" "$q/WhatsAppHistoryPeriodChecks.java" "$q/WhatsAppCycle2Checks.java" \

@@ -39,20 +39,20 @@ adb("shell","am","force-stop",app)
 adb("shell","am","start","-W","-n",app+"/.WhatsAppLinkUiProbe","--es","scenario","resume")
 for attempt in range(8):
     roots=nodes_now()
-    n=find(roots,"Periodo de revisión: 30 días")
+    n=find(roots,"Periodo de revisión: 5 días")
     if n is not None:break
     time.sleep(.40)
-else:raise AssertionError("No se mostró Periodo de revisión: 30 días")
+else:raise AssertionError("No se mostró Periodo de revisión: 5 días")
 tap(n)
 roots=nodes_now()
 wanted=["1 día","5 días","7 días","30 días","Personalizado"]
 assert all(find(roots,k) is not None for k in wanted),"No aparecen las cinco opciones de periodo"
-tap(find(roots,"5 días"))
+tap(find(roots,"7 días"))
 for attempt in range(8):
     roots=nodes_now()
-    if find(roots,"Periodo de revisión: 5 días") is not None:break
+    if find(roots,"Periodo de revisión: 7 días") is not None:break
     time.sleep(.40)
-else:raise AssertionError("No se guardó periodo de 5 días")
+else:raise AssertionError("No se guardó periodo de 7 días")
 print("WHATSAPP_PERIOD_UI_PASS presets_and_save")
 
 # Let a fake visible code expire on the same screen without relaunching the Activity.
