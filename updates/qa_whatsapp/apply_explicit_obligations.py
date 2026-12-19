@@ -6,6 +6,7 @@ def sub(s,a,b):
     return s.replace(a,b,1)
 p=d/'ActivityClassifier.java';s=p.read_text()
 s=sub(s,'|contesten|llevar|lleven|lleva)";','|contesten|llevar|lleven|lleva|comparar|comparen|corregir|corrijan)";')
+s=sub(s,'|me pregunto|seria bueno)\\\\b");','|me pregunto|seria bueno|sabremos si|nos diran si|se confirmara si|se decidira si)\\\\b");')
 where='    private static final Pattern DIRECTIVE='
 s=sub(s,where,r'''    private static final Pattern EXPLICIT_PENDING=p("^(?:falta|faltan|queda pendiente|quedan pendientes|nos toca|les toca|me toca|te toca)\\s+"+VERBS+"\\b\\s+\\S+");
     private static final Pattern CONCRETE_REQUEST=p("^pasame\\s+(?:el|la|los|las|un|una)\\s+(?:informe|resumen|entrega|borrador|ensayo|formulario|ficha|archivo|ejercicios?)\\b.*\\b(?:hoy|manana|antes de las|hasta las|a las)\\b");
