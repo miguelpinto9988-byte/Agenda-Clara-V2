@@ -120,6 +120,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m pip install --quiet "Pillow==11.3.0"
           bash updates/phase92/reconstruct_31510.sh
           q=updates/qa_whatsapp
           d=AgendaClara/app/src/main/java/pe/agendaclara/app
