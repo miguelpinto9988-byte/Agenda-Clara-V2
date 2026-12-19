@@ -2,7 +2,7 @@ name: Agenda Clara · cuadrícula semanal
 on:
   push:
     branches: [qa/importacion-horario]
-    paths: ['updates/phase107/**', 'updates/phase105/prepare_ocr.sh', '.github/workflows/agenda-clara-horario-qa.yml']
+    paths: ['updates/phase107/**', 'updates/phase108/**', 'updates/phase105/prepare_ocr.sh', '.github/workflows/agenda-clara-horario-qa.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,8 +38,9 @@ jobs:
           set -euo pipefail
           p=AgendaClara/app/src/main/java/pe/agendaclara/app
           mkdir -p "$RUNNER_TEMP/voice-tests"
-          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java
+          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java
           java -cp "$RUNNER_TEMP/voice-tests" VoiceQuickTaskParserTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ContextualVoiceTests
       - name: Compilar la rama Android
         run: |
           set -euo pipefail
