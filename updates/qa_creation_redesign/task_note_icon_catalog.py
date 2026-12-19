@@ -77,7 +77,7 @@ java("MainActivity",lambda s:multi(s,
         Button taskIconButton=button("",()->{});
         taskIconButton.setTag("task_catalog_icon");
         ItemCatalogIcon.bind(taskIconButton,taskIcon[0],"task");
-        taskIconButton.setOnClickListener(v->AgendaSubjectIcons.pick(this,taskIcon[0],chosenKey->{
+        taskIconButton.setOnClickListener(v->TaskIconSheet.open(this,title.getText().toString(),taskIcon[0],chosenKey->{
             taskIcon[0]=ItemCatalogIcon.valid(chosenKey);
             ItemCatalogIcon.bind(taskIconButton,taskIcon[0],"task");
         }));
@@ -186,3 +186,9 @@ final class ItemCatalogIcon {
 '''
 if not dry:
     (src/"ItemCatalogIcon.java").write_text(helper)
+
+# Keep the prototype limited to Tareas; the original picker remains for Notas and Cursos.
+for source in ("TaskIconSearch.java", "TaskIconSheet.java"):
+    value=Path(__file__).with_name(source).read_text(encoding="utf-8")
+    if not dry:
+        (src/source).write_text(value,encoding="utf-8")

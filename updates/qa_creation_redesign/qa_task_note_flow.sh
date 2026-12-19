@@ -75,7 +75,26 @@ node "!Tarea rápida"
 tap "Nueva tarea"
 wait_node "Dictar por voz" >/dev/null
 wait_node "Nombre de la tarea" >/dev/null
-choose_catalog_icon "Estudio y aprendizaje" "Lectura%sactiva" "Lectura activa"
+tap "Nombre de la tarea"
+adb shell input text 'Entregar%sinforme%sde%sQuimica'
+tap "Elegir icono (opcional)"
+wait_node "Sugerido: Química" >/dev/null
+tap "Buscar íconos"
+adb shell input text quimica
+wait_node "Química" >/dev/null
+wait_node "Experimento" >/dev/null
+tap "Experimento"
+tap "Usar Experimento"
+wait_node "Cambiar icono" >/dev/null
+echo "TASK_PICKER_ALIAS_AND_SELECTION_PASS"
+tap "Cambiar icono"
+tap "Categoría de íconos"
+tap "Estudio y aprendizaje"
+tap "Buscar íconos"
+adb shell input text 'Lectura%sactiva'
+tap "Lectura activa"
+tap "Usar Lectura activa"
+wait_node "Cambiar icono" >/dev/null
 echo "TASK_PICKER_GENERAL_ICON_PASS"
 tap "Volver"
 tap "Crear una tarea o nota"
