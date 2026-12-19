@@ -47,6 +47,7 @@ jobs:
           python3 updates/qa_creation_redesign/schedule_nav.py
           python3 updates/qa_creation_redesign/task_note_flow.py
           python3 updates/qa_creation_redesign/apply_course_icons.py
+          python3 updates/qa_creation_redesign/horario_flow.py
           python3 updates/qa_creation_redesign/schedule_course_icons.py
           python3 updates/phase109/bundle.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
