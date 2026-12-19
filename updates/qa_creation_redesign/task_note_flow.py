@@ -39,6 +39,7 @@ def voice(s):
     s=one(s,'''            TextView help=text("Sin comandos: título, fecha, hora y recordatorio se detectan automáticamente",12,blue,true);''','''            TextView help=text(onTranscript==null?
                 "Sin comandos: título, fecha, hora y recordatorio se detectan automáticamente":
                 "Al finalizar podrás revisar y editar. No se guardará nada automáticamente.",12,blue,true);''')
+    s=one(s,'''            status("Interpretando tu tarea…");finish.setEnabled(false);''','''            status(onTranscript==null?"Interpretando tu tarea…":"Transcribiendo…");finish.setEnabled(false);''')
     s=one(s,'''            example.setPadding(dp(11),dp(10),dp(11),dp(10));content.addView(example);gap(content,12);''','''            if(onTranscript==null){
                 example.setPadding(dp(11),dp(10),dp(11),dp(10));content.addView(example);gap(content,12);
             }''')
@@ -106,7 +107,8 @@ def task(s):
         final boolean[] changed={draft!=null && draft.getBoolean("voice_date_edited"),
             draft!=null && draft.getBoolean("voice_time_edited"),
             draft!=null && draft.getBoolean("voice_schedule_edited"),
-            draft!=null && draft.getBoolean("voice_alert_edited")};
+            draft!=null && draft.getBoolean("voice_alert_edited"),
+            draft!=null && draft.getBoolean("voice_alert_filled")};
         Button dictate=button("Dictar por voz",()->{});
         if(voiceEligible){
             dictate.setTag("new_task_dictate");
@@ -150,18 +152,20 @@ def task(s):
                     }else if(spoken.hadTime)leftManual=true;
                 }else if(hasWhen){
                     leftManual=true; // User explicitly turned scheduling off.
-                }else if(!changed[0]&&!changed[1]&&!changed[2]&&!changed[3]
-                    &&offsets.isEmpty()&&repeatMinutes[0]==0){
+                }else if(!changed[0]&&!changed[1]&&!changed[2]&&!changed[3]&&!changed[4]){
+                    // A title-only dictation should not copy the manual form's default due date.
                     schedule.setChecked(false);
                 }
-                if(spoken.hadReminder&&spoken.validReminder&&schedule.isChecked()){
-                    if(changed[3]||!offsets.isEmpty()||repeatMinutes[0]>0)leftManual=true;
-                    else{
+                if(!changed[3]&&!changed[4]){
+                    // Manual form has preset offsets; only copy alarms mentioned in the dictation.
+                    offsets.clear();repeatMinutes[0]=0;
+                    if(spoken.hadReminder&&spoken.validReminder&&schedule.isChecked()){
                         if(spoken.beforeMinutes>0)offsets.add(spoken.beforeMinutes);
                         repeatMinutes[0]=spoken.repeatMinutes;
-                        repeatButton.setText(ModernRepeat.title(repeatMinutes[0])+"  ›");
+                        changed[4]=true;
                     }
-                }
+                    repeatButton.setText(ModernRepeat.title(repeatMinutes[0])+"  ›");
+                }else if(spoken.hadReminder&&spoken.validReminder)leftManual=true;
                 refresh.run();redraw.run();
                 ArrayList<String> cautions=new ArrayList<>();
                 if(leftManual)cautions.add("Se conservó tu edición");
@@ -176,6 +180,7 @@ def task(s):
     s=one(s,'''b.putBoolean("google",google.isChecked());restoreDraft=b;''','''b.putBoolean("google",google.isChecked());
             b.putBoolean("voice_date_edited",changed[0]);b.putBoolean("voice_time_edited",changed[1]);
             b.putBoolean("voice_schedule_edited",changed[2]);b.putBoolean("voice_alert_edited",changed[3]);
+            b.putBoolean("voice_alert_filled",changed[4]);
             restoreDraft=b;''')
     s=one(s,'''editor.setOnDismissListener(d->{captureDraft=null;restoreDraft=null;editor=null;});''','''editor.setOnDismissListener(d->{VoiceQuickTask.closeFor(this);captureDraft=null;restoreDraft=null;editor=null;});''')
     return prefix+s
