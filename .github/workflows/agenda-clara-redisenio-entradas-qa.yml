@@ -51,6 +51,8 @@ jobs:
           python3 updates/qa_creation_redesign/schedule_course_icons.py
           python3 updates/qa_creation_redesign/course_icons_other_surfaces.py
           python3 updates/qa_creation_redesign/clean_icon_surfaces.py
+          python3 updates/qa_creation_redesign/expanded_icon_catalog.py --test
+          python3 updates/qa_creation_redesign/task_note_icon_catalog.py
           python3 updates/phase109/bundle.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Probar el intérprete anterior y sus casos difíciles
@@ -58,7 +60,7 @@ jobs:
           set -euo pipefail
           p=AgendaClara/app/src/main/java/pe/agendaclara/app
           mkdir -p "$RUNNER_TEMP/voice-tests" "$RUNNER_TEMP/icon-tests"
-          javac -d "$RUNNER_TEMP/icon-tests" "$p/CourseIconPolicy.java" updates/qa_creation_redesign/CourseIconPolicyTests.java
+          javac -d "$RUNNER_TEMP/icon-tests" "$p/AgendaIconCatalogData.java" "$p/CourseIconPolicy.java" updates/qa_creation_redesign/CourseIconPolicyTests.java
           java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.CourseIconPolicyTests
           javac -d "$RUNNER_TEMP/icon-tests" "$p/ScheduleVoiceDraft.java" updates/qa_creation_redesign/ScheduleVoiceDraftChecks.java
           java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.ScheduleVoiceDraftChecks
@@ -90,9 +92,9 @@ jobs:
           cp updates/phase109/MoonVoiceProbe.java updates/qa_creation_redesign/SyllabusInsetsProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
           python3 updates/qa_creation_redesign/prepare_photo_navigation_probe.py
           python3 updates/qa_creation_redesign/prepare_weekly_draft_probe.py
-          cp updates/qa_creation_redesign/CourseIconStoreChecks.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          cp updates/qa_creation_redesign/CourseIconStoreChecks.java updates/qa_creation_redesign/TaskNoteIconCatalogProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
           sed -i '/Log.i(TAG,"PHOTO_NAVIGATION_PASS");/i\            CourseIconStoreChecks.run(this);' AgendaClara/app/src/debug/java/pe/agendaclara/app/SyllabusInsetsProbe.java
-          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/><activity android:name=".SyllabusInsetsProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/><activity android:name=".SyllabusInsetsProbe" android:exported="true"/><activity android:name=".TaskNoteIconCatalogProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
           chmod +x AgendaClara/gradlew
           (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
@@ -107,4 +109,4 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh
+          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh
