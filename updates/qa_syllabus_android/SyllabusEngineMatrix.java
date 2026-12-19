@@ -22,6 +22,7 @@ public final class SyllabusEngineMatrix extends Activity {
         {"estadistica","5","primer=2022-05-24","segundo=2022-07-12","tercer=2022-08-23"},
         {"economiapolitica","4","primer=2020-05-28","segundo=2020-07-02","tercer=2020-08-06"},
         {"sinfechas","5"},
+        {"usmpmetodo","6"},
         {"tesis2025","6","primer=2025-05-05","segundo=2025-06-09","tercer=2025-07-14"},
         {"problemas2025","6","primer=2025-09-29","segundo=2025-11-03","tercer=2025-12-15"},
         {"trabajo2025","4","primer=2025-10-02","segundo=2025-11-09","tercer=2025-12-16"},
@@ -57,6 +58,11 @@ public final class SyllabusEngineMatrix extends Activity {
                         SyllabusReviewIntelligence.fold(e.title).startsWith("cuarto examen parcial")))
                         throw new AssertionError("Week 4 is not a fourth exam in Tesis I");
                     Log.i(TAG,"SYLLABUS_WEEK_ORDINAL_UNSA_PASS");
+                }
+                if(name.equals("usmpmetodo")){
+                    long exams=extracted.stream().filter(ev->"Examen".equals(ev.type)).count();
+                    if(exams!=1)throw new AssertionError("Expected one USMP exam entry and no administrative duplicates");
+                    Log.i(TAG,"SYLLABUS_USMP_MENTION_PASS");
                 }
                 int[] a=score(extracted,expected);
                 long baseMs=(System.nanoTime()-before)/1000000;
