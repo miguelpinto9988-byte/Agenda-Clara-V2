@@ -51,6 +51,8 @@ jobs:
           python3 updates/qa_creation_redesign/schedule_course_icons.py
           python3 updates/qa_creation_redesign/course_icons_other_surfaces.py
           python3 updates/qa_creation_redesign/clean_icon_surfaces.py
+          python3 updates/qa_creation_redesign/install_course_art.py
+          cp updates/qa_creation_redesign/expanded_art/ic_agenda_*.png AgendaClara/app/src/main/res/drawable-nodpi/
           python3 updates/qa_creation_redesign/expanded_icon_catalog.py --test
           python3 updates/qa_creation_redesign/task_note_icon_catalog.py
           python3 updates/phase109/bundle.py
@@ -148,6 +150,7 @@ jobs:
           adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
           snapshot(["Horario por voz","Literatura","Revisar y guardar horario"])
           print("SCHEDULE_VOICE_TRANSCRIPT_TO_GRID_PASS")
+          adb("shell","am","force-stop","pe.agendaclara.app")
           PY
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/><activity android:name=".SyllabusInsetsProbe" android:exported="true"/><activity android:name=".TaskNoteIconCatalogProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
@@ -164,4 +167,4 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh && python3 "$RUNNER_TEMP/qa_voice_schedule.py"
+          script: bash updates/phase109/qa.sh && python3 "$RUNNER_TEMP/qa_voice_schedule.py" && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh
