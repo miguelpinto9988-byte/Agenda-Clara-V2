@@ -14,3 +14,4 @@ file unfv c8979df71427d698aa4d4428b2eb8a7370a306e4bb32ca9177f20f694e0c0c27 'http
 file lasalle6746 bfd19c2deb671d246af931b2366155d9656f0f3a2b2012757f9d2774b659ddb9 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2024-I/6746/silabo.pdf'
 file lasalle6814 0ba9e07042c6259bf390d04a7978ad342730b9cd44234e83fece5da191a8d9c6 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2024-I/6814/silabo.pdf'
 file lasalle8016 3e79aff52b8cfe75d4a82219a0af64b20e98e2940f1f20ee92c043ca9ebd923b 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2025-I/8016/silabo.pdf'
+file tesis 8efb98a3866f9d209cb4bdf0db5fea534c0a835adddd712d794b59d959014536 'https://fec.unsa.edu.pe/wp-content/uploads/2022/09/SILABO-470-TESIS-2-Ano-2022-Ciclo-B-1.pdf'
