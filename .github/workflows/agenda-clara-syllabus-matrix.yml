@@ -50,6 +50,9 @@ jobs:
           python3 updates/qa_syllabus_exams/apply_scanned_list.py
           javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusReviewIntelligence,SyllabusScannedWeek}.java updates/qa_syllabus_exams/SyllabusScannedListTests.java
           java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusScannedListTests
+          python3 updates/qa_syllabus_exams/apply_calendar_week_not_ordinal.py
+          javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src"/{SyllabusEventParser,SyllabusDateInterpreter,SyllabusContextualPartials,SyllabusImportPipeline,SyllabusTableInterpreter,SyllabusReviewIntelligence,SyllabusWeekLayout,SyllabusScannedWeek}.java updates/qa_syllabus_exams/SyllabusWeekNotOrdinalTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusWeekNotOrdinalTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Preparar matriz compatible con Java 8 solo en debug
         run: |
