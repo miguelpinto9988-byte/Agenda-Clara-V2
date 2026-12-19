@@ -22,3 +22,4 @@ file problemas2025 f708d53d60926b73d67c44a05dea6d974057625282d44db5d8a9ad74cb458
 file trabajo2025 bee278855a6072b907afa6e3073d1cfc88b1d0b1106ce88ca6b060e90b3e474a 'https://fec.unsa.edu.pe/wp-content/uploads/2025/10/SILABO-470-METODOLOGIA-DEL-TRABAJO-ACADEMICO-Ano-2025-Ciclo-B.pdf'
 file matematicas2025 9fdfa3f78cd875b843ae8e4ef3ee68ba2e1f6027329fd7fcbdf39a6bfbbdbf3e 'https://fec.unsa.edu.pe/wp-content/uploads/2025/12/SILABO-470-MATEMATICAS-PARA-ECONOMISTAS-I-Ano-2025-Ciclo-A-1.pdf'
 file comercio2025 80574f1a7a56ca5f75ffbd78886ae2d8be59a597a58e1f0d57ac8c3b38d6d507 'https://fec.unsa.edu.pe/wp-content/uploads/2025/12/SILABO-470-COMERCIO-EXTERIOR-Ano-2025-Ciclo-A-1.pdf'
+file usmpmetodo 0c9743cb8d91e853912a31179a926ca09125c4fbc413499df682283c4470a7f3 'https://www.administracion.usmp.edu.pe/administracion/wp-content/uploads/sites/17/2025/09/3_-METODOS-DE-ESTUDIO-2025-IIo-1.pdf'
