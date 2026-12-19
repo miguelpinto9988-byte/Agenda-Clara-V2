@@ -70,6 +70,7 @@ public final class SyllabusEngineMatrix extends Activity {
             if(baselineCorrect!=gold||baselineFalse!=0)throw new AssertionError("Production table/date regression");
             verifyNativeWeeks();
             runHeldOut();
+            scanWeekListReserve();
             Log.i(TAG,"SYLLABUS_MATRIX_PASS");
         } catch(Throwable e){Log.e(TAG,"SYLLABUS_MATRIX_FAILED",e);}
         runOnUiThread(this::finish);
@@ -117,11 +118,55 @@ public final class SyllabusEngineMatrix extends Activity {
                 if(base!=0||now!=1||scanned.stream().anyMatch(e->e.date!=null))
                     throw new AssertionError("Expected one printed week range and no exact exam day for UNFV");
                 Log.i(TAG,"SYLLABUS_SCAN_UNFV_PASS BASE="+base+" NEW="+now);
+                Set<String> finals=weekSixteenExams(scanned,5);
+                if(!finals.equals(new HashSet<>(Arrays.asList("examen final","examen sustitutorio","examen de aplazados"))))
+                    throw new AssertionError("Missing week-16 exams: "+finals);
+                Log.i(TAG,"SYLLABUS_SCAN_LIST_UNFV_PASS COSTOS_P5="+finals.size());
             }
             start=System.nanoTime();
             try { reportHeldOut(name,"NATIVE",SyllabusImportPipeline.extract(nativeText(f)),start); }
             catch(Exception ex){Log.w(TAG,"HOLDOUT_NATIVE_UNAVAILABLE "+name,ex);}
             if (name.equals("unfv")) geometryExperiment(f);
+        }
+    }
+
+    private static Set<String> weekSixteenExams(List<SyllabusEventParser.Event> events,int page){
+        Set<String> result=new HashSet<>();
+        for(SyllabusEventParser.Event e:events){
+            if(e.page==page&&e.week==16&&"Examen".equals(e.type)){
+                if(e.date!=null||e.windowStart!=null||e.windowEnd!=null)
+                    throw new AssertionError("A shared week list has no assigned date");
+                result.add(SyllabusReviewIntelligence.fold(e.title));
+            }
+        }
+        return result;
+    }
+    private void scanWeekListReserve() throws Exception {
+        String name="unfv_transito";
+        File f=new File(getCacheDir(),name+".pdf");
+        try(InputStream in=getAssets().open("qa_syllabus/"+name+".pdf");OutputStream out=new FileOutputStream(f)){
+            byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
+        }
+        try(com.tom_roush.pdfbox.pdmodel.PDDocument doc=com.tom_roush.pdfbox.pdmodel.PDDocument.load(f);
+            com.google.mlkit.vision.text.TextRecognizer reader=com.google.mlkit.vision.text.TextRecognition.getClient(
+                com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)){
+            var renderer=new com.tom_roush.pdfbox.rendering.PDFRenderer(doc);
+            android.graphics.Bitmap bitmap=renderer.renderImageWithDPI(3,165);
+            try{
+                var recognized=com.google.android.gms.tasks.Tasks.await(reader.process(
+                    com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap,0)));
+                List<SyllabusScannedWeek.Box> lines=new ArrayList<>();
+                for(var block:recognized.getTextBlocks())for(var line:block.getLines()){
+                    android.graphics.Rect b=line.getBoundingBox();
+                    if(b!=null)lines.add(new SyllabusScannedWeek.Box(line.getText(),b.left,b.top,b.right,b.bottom));
+                }
+                var events=SyllabusScannedWeek.find(4,bitmap.getWidth(),bitmap.getHeight(),lines);
+                var verified=weekSixteenExams(events,4);
+                Set<String> allowed=new HashSet<>(Arrays.asList("examen final","examen sustitutorio","examen de aplazados"));
+                if(!allowed.containsAll(verified)||verified.size()!=events.size())
+                    throw new AssertionError("Unexpected reserve exam rows: "+verified);
+                Log.i(TAG,"SYLLABUS_SCAN_LIST_RESERVE TRANSITO_P4="+verified.size());
+            }finally{bitmap.recycle();}
         }
     }
     private static boolean isUnfvWeekEight(SyllabusEventParser.Event e){
