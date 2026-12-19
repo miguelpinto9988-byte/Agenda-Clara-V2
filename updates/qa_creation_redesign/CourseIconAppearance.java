@@ -66,7 +66,7 @@ public final class CourseIconAppearance {
         for(int i=0;i<CourseIconPolicy.OPTIONS.length;i++){
             final String key=CourseIconPolicy.OPTIONS[i],label=CourseIconPolicy.LABELS[i];
             LinearLayout tile=new LinearLayout(a);tile.setOrientation(LinearLayout.VERTICAL);
-            tile.setGravity(Gravity.CENTER);tile.setMinHeight(UiDesign.dp(a,82));
+            tile.setGravity(Gravity.CENTER);tile.setMinimumHeight(UiDesign.dp(a,82));
             tile.setPadding(0,UiDesign.dp(a,7),0,UiDesign.dp(a,7));
             android.util.TypedValue surface=new android.util.TypedValue();
             if(a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,surface,true)
