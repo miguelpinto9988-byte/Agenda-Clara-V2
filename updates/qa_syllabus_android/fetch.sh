@@ -10,3 +10,7 @@ file ingles bc1b92a10285f8b082ef2bc0a89e0269e2217899d260fd4c4a686d47939cefa1 'ht
 file estadistica 2d9572d3876c97e9e7ef4332e382f376f8918a9d9416d35a13f171d1e23637a9 'https://fec.unsa.edu.pe/wp-content/uploads/2022/09/SILABO-470-ESTADISTICA-PARA-ECONOMISTAS-3-Ano-2022-Ciclo-A.pdf'
 file economiapolitica e61dee2d452e0b06878d17a61ad9eeb59c84c90c2fb7eb097040ce36026a7d60 'https://fec.unsa.edu.pe/wp-content/uploads/2021/04/SILABO-470-ECONOMIA-POLITICA-1-Ano-2020-Ciclo-A.pdf'
 file sinfechas 715ddfb0c62a262aef979bddcba01816ded7f42d7708a65ffd73f2317c2e095f 'https://fec.unsa.edu.pe/wp-content/uploads/2021/04/SILABO-470-INVESTIGACION-ECONOMICA-1-Ano-2020-Ciclo-A.pdf'
+file unfv c8979df71427d698aa4d4428b2eb8a7370a306e4bb32ca9177f20f694e0c0c27 'https://web.unfv.edu.pe/facultades/fic/images/oficinas/departamento_academico/silabos_2019/VIII_CICLO/Costos_y_Presupuestos.pdf'
+file lasalle6746 bfd19c2deb671d246af931b2366155d9656f0f3a2b2012757f9d2774b659ddb9 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2024-I/6746/silabo.pdf'
+file lasalle6814 0ba9e07042c6259bf390d04a7978ad342730b9cd44234e83fece5da191a8d9c6 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2024-I/6814/silabo.pdf'
+file lasalle8016 3e79aff52b8cfe75d4a82219a0af64b20e98e2940f1f20ee92c043ca9ebd923b 'https://servicios.ulasalle.edu.pe/recursos_portalacademico_slb/2025-I/8016/silabo.pdf'
