@@ -29,6 +29,11 @@ jobs:
           python3 updates/qa_syllabus_exams/apply_policy_guard.py
           python3 updates/qa_syllabus_exams/apply_week_column.py
           python3 updates/qa_syllabus_exams/apply_hybrid_pdf_gate.py
+          python3 updates/qa_syllabus_exams/apply_ocr_ordinal_guard.py
+          qa_src=AgendaClara/app/src/main/java/pe/agendaclara/app
+          mkdir -p "$RUNNER_TEMP/ordinal-tests"
+          javac -d "$RUNNER_TEMP/ordinal-tests" "$qa_src/SyllabusOcrOrdinalGuard.java" updates/qa_syllabus_exams/SyllabusOcrOrdinalTests.java
+          java -cp "$RUNNER_TEMP/ordinal-tests" pe.agendaclara.app.SyllabusOcrOrdinalTests
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Añadir matriz de evaluación solo al binario debug
         run: |
