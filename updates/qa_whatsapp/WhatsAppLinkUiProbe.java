@@ -16,9 +16,9 @@ public final class WhatsAppLinkUiProbe extends Activity {
             .putBoolean("wa_linked","resume".equals(scenario)).putBoolean("wa_connected",false)
             .putBoolean("wa_reading",false).putBoolean("wa_relink_required","relink".equals(scenario))
             .remove("wa_pair_requested").remove("wa_pair_expires").remove("wa_pair_code").remove("wa_status");
-        if("expired".equals(scenario)||"code".equals(scenario))
+        if("expired".equals(scenario)||"code".equals(scenario)||"short_code".equals(scenario))
             p.putString("wa_pair_code","ABCD-1234")
-                .putLong("wa_pair_expires",now+("expired".equals(scenario)?-5_000L:110_000L));
+                .putLong("wa_pair_expires",now+("expired".equals(scenario)?-5_000L:("short_code".equals(scenario)?18_000L:110_000L)));
         p.commit();
         Intent i=new Intent(this,MainActivity.class).setAction("connections").putExtra("tab",0);
         startActivity(i);finish();

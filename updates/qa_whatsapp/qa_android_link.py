@@ -54,3 +54,18 @@ for attempt in range(8):
     time.sleep(.40)
 else:raise AssertionError("No se guardó periodo de 5 días")
 print("WHATSAPP_PERIOD_UI_PASS presets_and_save")
+
+# Let a fake visible code expire on the same screen without relaunching the Activity.
+adb("shell","am","force-stop",app)
+adb("shell","am","start","-W","-n",app+"/.WhatsAppLinkUiProbe","--es","scenario","short_code")
+initial=nodes_now()
+assert find(initial,"ABCD-1234") is not None and find(initial,"Abrir WhatsApp") is not None, "El código simulado no llegó a verse"
+end=time.monotonic()+33
+while time.monotonic()<end:
+    current=nodes_now()
+    if find(current,"El código caducó") is not None:
+        assert find(current,"ABCD-1234") is None and find(current,"Abrir WhatsApp") is None
+        break
+    time.sleep(.7)
+else: raise AssertionError("La pantalla no quitó el código caducado")
+print("WHATSAPP_CYCLE2_ANDROID_EXPIRY_PASS")
