@@ -159,8 +159,6 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
         options.addView(btn(fullDraftDay?"Mostrar horario habitual":"Mostrar las 24 horas",()->{
             fullDraftDay=!fullDraftDay;show(5);
         },false));
-        LinearLayout surface=card();
-        appendWeeklyGrid(surface,detected.candidates,true,true);
         Button continuation=btn("Revisar y guardar horario",()->{
             if(detected.candidates.isEmpty()){toast("Añade al menos una clase.");return;}
             ArrayList<ScheduleEntry> approved=new ArrayList<>();
@@ -173,7 +171,10 @@ s=sub(s,'    private void toast(String message){',r'''    private void reviewWee
                 .setNegativeButton("Revisar",null)
                 .setPositiveButton("Continuar igualmente",(d,w)->showSchedulePreview(approved)).show();
         },true);
-        ApprovedPng.button(continuation,"save",24);body.addView(continuation);
+        ApprovedPng.button(continuation,"save",24);
+        options.addView(continuation);
+        LinearLayout surface=card();
+        appendWeeklyGrid(surface,detected.candidates,true,true);
     }
     private void redrawWeeklyDraft(){
         int scroll=scheduleScroll==null?0:scheduleScroll.getScrollY();
