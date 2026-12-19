@@ -128,7 +128,7 @@ jobs:
           python3 "$q/apply_whatsapp_iso.py"
           out="$RUNNER_TEMP/wa_semantic"
           mkdir -p "$out"
-          javac -encoding UTF-8 -d "$out" "$d"/{QuickTaskVoiceParser,AcademicContextInterpreter,MultiActivityInterpreter,WhatsAppUnderstandingEngine,ActivityClassifier,MessageParser}.java "$q/SemanticAgendaBench.java"
+          javac -encoding UTF-8 -d "$out" "$d"/{QuickTaskVoiceParser,AcademicContextInterpreter,MultiActivityInterpreter,WhatsAppUnderstandingEngine,ActivityClassifier,MessageParser,ConversationAnalyzer,ConversationIntent,TextHash}.java "$q/SemanticAgendaBench.java"
           java -cp "$out" pe.agendaclara.app.SemanticAgendaBench "$q/semantic_cases.tsv" > "$out/agenda.txt"
           python3 -m venv "$out/env"
           "$out/env/bin/python" -m pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
