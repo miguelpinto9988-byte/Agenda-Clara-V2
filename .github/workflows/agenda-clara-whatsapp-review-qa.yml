@@ -53,15 +53,17 @@ jobs:
           python3 "$q/apply_review_all.py"
           python3 "$q/apply_cycle2.py"
           python3 "$q/apply_five_day_review.py"
+          python3 "$q/apply_confirm_history_request.py"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/wa_new" "${args[@]}" "$q/WhatsAppTaskBaselineChecks.java" \
               "$s/WhatsAppGroupSearch.java" "$s/WhatsAppLinkViewState.java" "$s/WhatsAppHistoryPeriod.java" \
-              "$q/WhatsAppGroupSearchChecks.java" "$q/WhatsAppLinkViewStateChecks.java" "$q/WhatsAppHistoryPeriodChecks.java" "$q/WhatsAppCycle2Checks.java" "$q/WhatsAppConversationCycle2Checks.java" \
+              "$q/WhatsAppGroupSearchChecks.java" "$q/WhatsAppLinkViewStateChecks.java" "$q/WhatsAppHistoryPeriodChecks.java" "$q/WhatsAppCycle2Checks.java" "$q/WhatsAppConversationCycle2Checks.java" "$q/WhatsAppHistoryRequestChecks.java" \
               updates/phase35/WhatsAppUnderstandingPrototypeTests.java
           echo CANDIDATE
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppGroupSearchChecks
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppLinkViewStateChecks
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppHistoryPeriodChecks
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppCycle2Checks
+          java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppHistoryRequestChecks
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppConversationCycle2Checks candidate "$q/conversation_cycle2.tsv" "$q/semantic_holdout.tsv"
           java -cp "$RUNNER_TEMP/wa_new" WhatsAppUnderstandingPrototypeTests
           java -cp "$RUNNER_TEMP/wa_new" pe.agendaclara.app.WhatsAppTaskBaselineChecks
