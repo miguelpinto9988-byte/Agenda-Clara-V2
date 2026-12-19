@@ -46,13 +46,17 @@ jobs:
           python3 updates/qa_creation_redesign/syllabus_insets.py
           python3 updates/qa_creation_redesign/schedule_nav.py
           python3 updates/qa_creation_redesign/task_note_flow.py
+          python3 updates/qa_creation_redesign/apply_course_icons.py
+          python3 updates/qa_creation_redesign/schedule_course_icons.py
           python3 updates/phase109/bundle.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Probar el intérprete anterior y sus casos difíciles
         run: |
           set -euo pipefail
           p=AgendaClara/app/src/main/java/pe/agendaclara/app
-          mkdir -p "$RUNNER_TEMP/voice-tests"
+          mkdir -p "$RUNNER_TEMP/voice-tests" "$RUNNER_TEMP/icon-tests"
+          javac -d "$RUNNER_TEMP/icon-tests" "$p/CourseIconPolicy.java" updates/qa_creation_redesign/CourseIconPolicyTests.java
+          java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.CourseIconPolicyTests
           javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java updates/phase109/HardVoiceTests.java updates/phase110/VoiceGeneralTests.java updates/phase111/ExplicitCorrectionTests.java updates/phase112/TimeWindowTests.java updates/phase113/DateWindowTests.java updates/phase114/AdjacentDatesTests.java updates/phase115/AlertDeadlineTests.java updates/phase116/TerminalCancelTests.java updates/phase117/SeparateTasksTests.java updates/phase118/RelativeAlertPronounTests.java updates/phase119/WeekdayLinkTests.java updates/phase120/ExplicitDateContrastTests.java updates/phase121/DateContrastAlertTests.java updates/phase122/DatedObligationsTests.java
           java -cp "$RUNNER_TEMP/voice-tests" VoiceQuickTaskParserTests
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ContextualVoiceTests
@@ -80,6 +84,8 @@ jobs:
           "$ffmpeg_bin" -v error -i "$RUNNER_TEMP/voice.opus" -ar 16000 -ac 1 -f s16le AgendaClara/app/src/debug/assets/qa_voice.pcm
           cp updates/phase109/MoonVoiceProbe.java updates/qa_creation_redesign/SyllabusInsetsProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
           python3 updates/qa_creation_redesign/prepare_photo_navigation_probe.py
+          cp updates/qa_creation_redesign/CourseIconStoreChecks.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          sed -i '/Log.i(TAG,"PHOTO_NAVIGATION_PASS");/i\            CourseIconStoreChecks.run(this);' AgendaClara/app/src/debug/java/pe/agendaclara/app/SyllabusInsetsProbe.java
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/><activity android:name=".SyllabusInsetsProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
           chmod +x AgendaClara/gradlew
