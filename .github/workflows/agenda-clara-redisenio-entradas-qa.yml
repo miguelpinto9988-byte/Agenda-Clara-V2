@@ -149,7 +149,11 @@ jobs:
           draft=snapshot(["Lo que dijiste:", "Literatura","Desde 08:00","Hasta 10:00","Añadir clase"])
           def tap_value(nodes, value):
               value=value.casefold()
-              e=next(n for n in nodes if value in (n.get("text","").casefold(),n.get("content-desc","").casefold()))
+              candidates=[n for n in nodes if value in (n.get("text","").casefold(),n.get("content-desc","").casefold())]
+              candidates.sort(key=lambda n:(n.get("content-desc","").casefold()!=value,
+                  n.get("class","")=="android.widget.EditText" and not value.startswith("buscar"),
+                  n.get("clickable")!="true"))
+              e=candidates[0]
               x,y,r,b=map(int,re.findall(r"\d+",e.get("bounds","")))
               adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
           tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
@@ -157,7 +161,7 @@ jobs:
           tap_value(snapshot(["Estudio y aprendizaje"]), "Estudio y aprendizaje")
           tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
           adb("shell","input","text","Lectura%sactiva")
-          tap_value(snapshot(["Lectura activa"]), "Lectura activa")
+          tap_value(snapshot(["Lectura activa","1 íconos"]), "Lectura activa")
           tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
           tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
           adb("shell","input","text","Lectura%sactiva")
