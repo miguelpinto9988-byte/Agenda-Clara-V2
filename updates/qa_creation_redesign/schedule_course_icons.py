@@ -50,7 +50,7 @@ sub('        EditText course=field("Nombre del curso",current.course,form,false)
         final String[] pickedIcon={current.courseIcon};
         ImageView symbol=new ImageView(this);symbol.setPadding(dp(7),dp(7),dp(7),dp(7));
         symbol.setContentDescription("Cambiar ícono del curso");
-        symbol.setBackground(UiDesign.tintedBackground(this,BLUE,11,13));symbol.setFocusable(true);
+        symbol.setFocusable(true);
         CourseIconAppearance.bindDraft(symbol,profileId,current.course,pickedIcon[0]);
         symbol.setOnClickListener(v->{
             String name=course.getText().toString().trim();
@@ -81,11 +81,7 @@ sub('''                    current.color=first.color;current.reminder=first.remi
 sub('''                dialog.dismiss();notificationPermission();toast("Horarios del curso guardados");''',
 '''                AcademicWidgetSync.request(this);
                 dialog.dismiss();notificationPermission();toast("Horarios del curso guardados");''')
-sub('''        detected=null;detectedTitle="";
-        manualMode=false;photoSaving=false;''',
-'''        detected=null;detectedTitle="";
-        manualMode=false;photoSaving=false;
-        AcademicWidgetSync.request(this);''')
+sub('        detected=null;detectedTitle="";','        detected=null;detectedTitle="";\n        AcademicWidgetSync.request(this);')
 sub('''                    tile.addView(name);
                     if(item.end-item.start>=70&&lanes==1)
                         tile.addView(scheduleCaption(ScheduleEntry.clock(item.start),8,ink,false));''',
@@ -115,3 +111,4 @@ sub('''r.addView(strip,new LinearLayout.LayoutParams(dp(6),dp(76)));LinearLayout
 '''r.addView(strip,new LinearLayout.LayoutParams(dp(6),dp(76)));r.addView(courseMark(s,false,null),
             new LinearLayout.LayoutParams(dp(32),dp(32)));LinearLayout content''')
 p.write_text(source)
+
