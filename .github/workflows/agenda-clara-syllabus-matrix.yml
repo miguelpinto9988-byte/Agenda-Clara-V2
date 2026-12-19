@@ -1,0 +1,56 @@
+name: Agenda Clara · comparación Android de sílabos
+on:
+  push:
+    branches: [qa/silabos-examenes]
+    paths: ['.github/workflows/agenda-clara-syllabus-matrix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Reconstruir la rama
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0' 'reportlab==4.4.2'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/qa_syllabus_exams/apply_policy_guard.py
+          python3 updates/qa_syllabus_exams/apply_week_column.py
+          python3 updates/qa_syllabus_exams/apply_hybrid_pdf_gate.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Añadir matriz de evaluación solo al binario debug
+        run: |
+          set -euo pipefail
+          mkdir -p AgendaClara/app/src/debug/java/pe/agendaclara/app AgendaClara/signing
+          bash updates/qa_syllabus_android/fetch.sh
+          fixturegen="$PWD/updates/qa_syllabus_exams/generate_hybrid_pdf_fixtures.py"
+          (cd AgendaClara/app/src/debug/assets/qa_syllabus && python3 "$fixturegen")
+          cp updates/qa_syllabus_android/SyllabusEngineMatrix.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".SyllabusEngineMatrix" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Syllabus QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Comparar PDFBox y PdfRenderer sin conexión
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash updates/qa_syllabus_android/qa.sh
