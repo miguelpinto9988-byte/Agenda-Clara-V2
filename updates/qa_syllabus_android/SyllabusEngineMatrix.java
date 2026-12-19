@@ -22,6 +22,11 @@ public final class SyllabusEngineMatrix extends Activity {
         {"estadistica","5","primer=2022-05-24","segundo=2022-07-12","tercer=2022-08-23"},
         {"economiapolitica","4","primer=2020-05-28","segundo=2020-07-02","tercer=2020-08-06"},
         {"sinfechas","5"},
+        {"tesis2025","6","primer=2025-05-05","segundo=2025-06-09","tercer=2025-07-14"},
+        {"problemas2025","6","primer=2025-09-29","segundo=2025-11-03","tercer=2025-12-15"},
+        {"trabajo2025","4","primer=2025-10-02","segundo=2025-11-09","tercer=2025-12-16"},
+        {"matematicas2025","5","primer=2025-05-20","segundo=2025-07-01","tercer=2025-08-12"},
+        {"comercio2025","5","primer=2025-05-12","segundo=2025-06-23","tercer=2025-07-31"},
         {"tesis","4","primer=2022-10-10","segundo=2022-11-21","tercer=2022-12-26"},
         {"mixed","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
         {"pure","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
@@ -46,7 +51,14 @@ public final class SyllabusEngineMatrix extends Activity {
                 gold+=expected.size();
                 long before=System.nanoTime();
                 List<SyllabusEventParser.Page> p=SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName());
-                int[] a=score(SyllabusImportPipeline.extract(p),expected);
+                List<SyllabusEventParser.Event> extracted=SyllabusImportPipeline.extract(p);
+                if(name.equals("tesis2025")){
+                    if(extracted.stream().anyMatch(e->"Examen".equals(e.type) &&
+                        SyllabusReviewIntelligence.fold(e.title).startsWith("cuarto examen parcial")))
+                        throw new AssertionError("Week 4 is not a fourth exam in Tesis I");
+                    Log.i(TAG,"SYLLABUS_WEEK_ORDINAL_UNSA_PASS");
+                }
+                int[] a=score(extracted,expected);
                 long baseMs=(System.nanoTime()-before)/1000000;
                 // Debug-only diagnostics for public synthetic pages. Keep the production gate.
                 if ((name.equals("mixed")||name.equals("pure")) && a[0] != expected.size()) {
