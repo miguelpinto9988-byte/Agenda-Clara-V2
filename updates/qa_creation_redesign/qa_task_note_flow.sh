@@ -33,7 +33,14 @@ PY
 wait_node() {
     local xy
     for i in $(seq 1 11); do
-        if dump && xy="$(node "$1")"; then printf '%s' "$xy"; return; fi
+        if dump; then
+            if xy="$(node "$1")"; then printf '%s' "$xy"; return; fi
+            if node "Quickstep isn't responding" >/dev/null 2>&1 &&
+                xy="$(node "Close app")"; then
+                adb shell input tap $xy
+                adb shell am start -n "$app/.MainActivity" -a tasks >/dev/null
+            fi
+        fi
         sleep 0.8
     done
     echo "No aparece: $1" >&2; tail -c 4000 "$snap" >&2; return 1
