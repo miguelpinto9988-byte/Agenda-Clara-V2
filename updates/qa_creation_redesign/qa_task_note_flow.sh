@@ -77,6 +77,21 @@ wait_node "Dictar por voz" >/dev/null
 wait_node "Nombre de la tarea" >/dev/null
 tap "Nombre de la tarea"
 adb shell input text 'Entregar%sinforme%sde%sQuimica'
+# Move focus out of the title without dismissing the task dialog. Android may
+# scroll the form to the focused field, hiding the selector above that field.
+wait_node "Entregar informe de Quimica" >/dev/null
+if adb shell dumpsys input_method | grep -E 'mInputShown=true|mIsInputViewShown=true' >/dev/null; then
+    adb shell input keyevent KEYCODE_BACK
+    sleep 0.6
+fi
+dump
+if ! node "Elegir icono (opcional)" >/dev/null; then
+    read -r w h < <(adb shell wm size | tr -d '\r' | tail -1 | sed -E 's/.* ([0-9]+)x([0-9]+)/\1 \2/')
+    for i in 1 2 3; do
+        adb shell input swipe "$((w/2))" "$((h*40/100))" "$((w/2))" "$((h*73/100))" 350
+        if dump && node "Elegir icono (opcional)" >/dev/null; then break; fi
+    done
+fi
 tap "Elegir icono (opcional)"
 wait_node "Sugerido: Química" >/dev/null
 mkdir -p "$RUNNER_TEMP/task-picker-screens"
