@@ -96,17 +96,19 @@ java("StickyNotesUi",lambda s:multi(s,
     ('        final Runnable[] refreshPreview={null};',
      '''        final Runnable[] refreshPreview={null};
         final String[] noteIcon={ItemCatalogIcon.valid(note.iconKey)};'''),
-    ('        form.addView(swatches);a.gap(form,13);',
-     '''        form.addView(swatches);a.gap(form,13);
+    ('        UiDesign.text(title,true);form.addView(title);a.gap(form,14);',
+     '''        UiDesign.text(title,true);form.addView(title);a.gap(form,8);
         Button iconButton=a.button("",()->{});
         iconButton.setTag("note_catalog_icon");
-        ItemCatalogIcon.bind(iconButton,noteIcon[0],"sticky_note");
+        ItemCatalogIcon.bind(iconButton,note.iconKey,"sticky_note");
+        form.addView(iconButton);a.gap(form,14);'''),
+    ('        form.addView(swatches);a.gap(form,13);',
+     '''        form.addView(swatches);a.gap(form,13);
         iconButton.setOnClickListener(v->AgendaSubjectIcons.pick(a,noteIcon[0],chosenKey->{
             noteIcon[0]=ItemCatalogIcon.valid(chosenKey);
             ItemCatalogIcon.bind(iconButton,noteIcon[0],"sticky_note");
             refreshPreview[0].run();
-        }));
-        form.addView(iconButton);a.gap(form,10);'''),
+        }));'''),
     ('            draft.day=day[0];draft.category=category[0];draft.color=color[0];',
      '''            draft.day=day[0];draft.category=category[0];draft.color=color[0];draft.iconKey=noteIcon[0];'''),
     ('                note.day=day[0];note.category=category[0];note.color=color[0];',
