@@ -106,12 +106,28 @@ public final class SyllabusEngineMatrix extends Activity {
                 byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
             }
             long start=System.nanoTime();
-            reportHeldOut(name,"PDFBOX",SyllabusImportPipeline.extract(SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName())),start);
+            List<SyllabusEventParser.Page> pages=SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName());
+            List<SyllabusEventParser.Event> scanned=SyllabusImportPipeline.extract(pages);
+            reportHeldOut(name,"PDFBOX",scanned,start);
+            if(name.equals("unfv")){
+                List<SyllabusEventParser.Page> old=new java.util.ArrayList<>();
+                for(SyllabusEventParser.Page p:pages)old.add(new SyllabusEventParser.Page(p.number,p.text,p.nativeWeekLayout));
+                long base=SyllabusImportPipeline.extract(old).stream().filter(SyllabusEngineMatrix::isUnfvWeekEight).count();
+                long now=scanned.stream().filter(SyllabusEngineMatrix::isUnfvWeekEight).count();
+                if(base!=0||now!=1||scanned.stream().anyMatch(e->e.date!=null))
+                    throw new AssertionError("Expected one printed week range and no exact exam day for UNFV");
+                Log.i(TAG,"SYLLABUS_SCAN_UNFV_PASS BASE="+base+" NEW="+now);
+            }
             start=System.nanoTime();
             try { reportHeldOut(name,"NATIVE",SyllabusImportPipeline.extract(nativeText(f)),start); }
             catch(Exception ex){Log.w(TAG,"HOLDOUT_NATIVE_UNAVAILABLE "+name,ex);}
             if (name.equals("unfv")) geometryExperiment(f);
         }
+    }
+    private static boolean isUnfvWeekEight(SyllabusEventParser.Event e){
+        return "Examen".equals(e.type)&&SyllabusReviewIntelligence.fold(e.title).equals("examen parcial")
+            &&e.page==3&&e.week==8&&e.date==null
+            &&java.time.LocalDate.of(2025,9,29).equals(e.windowStart)&&java.time.LocalDate.of(2025,10,4).equals(e.windowEnd);
     }
     private void geometryExperiment(File file) throws Exception {
         // Diagnostics on two pages of one official, public test PDF; production reader unchanged.
