@@ -38,6 +38,7 @@ jobs:
           java -cp "$RUNNER_TEMP/wa_base" pe.agendaclara.app.WhatsAppTaskBaselineChecks baseline
           python3 "$q/apply_link_groups.py"
           python3 "$q/apply_tasks.py"
+          python3 "$q/apply_whatsapp_iso.py"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/wa_new" "${args[@]}" "$q/WhatsAppTaskBaselineChecks.java" \
               "$s/WhatsAppGroupSearch.java" "$s/WhatsAppLinkViewState.java" \
               "$q/WhatsAppGroupSearchChecks.java" "$q/WhatsAppLinkViewStateChecks.java" \
@@ -62,3 +63,32 @@ jobs:
           mkdir -p "$RUNNER_TEMP/wa-microsoft"
           npm install --prefix "$RUNNER_TEMP/wa-microsoft" --ignore-scripts --no-audit --no-fund @microsoft/recognizers-text-suite@1.3.1
           NODE_PATH="$RUNNER_TEMP/wa-microsoft/node_modules" node "$q/temporal_bench.cjs" "$q/temporal_cases.tsv" "$RUNNER_TEMP/wa-agenda-dates.txt"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Compilar APK debug sin publicar
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase106/prepare_version.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          mkdir -p AgendaClara/app/src/debug/java/pe/agendaclara/app AgendaClara/signing
+          cp updates/qa_whatsapp/WhatsAppLinkUiProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".WhatsAppLinkUiProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda WhatsApp QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Verificar pantallas de vínculo sin cuenta conectada
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: python3 updates/qa_whatsapp/qa_android_link.py
