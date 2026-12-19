@@ -47,6 +47,12 @@ public final class SyllabusEngineMatrix extends Activity {
                 List<SyllabusEventParser.Page> p=SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName());
                 int[] a=score(SyllabusImportPipeline.extract(p),expected);
                 long baseMs=(System.nanoTime()-before)/1000000;
+                // Debug-only diagnostics for public synthetic pages. Keep the production gate.
+                if ((name.equals("mixed")||name.equals("pure")) && a[0] != expected.size()) {
+                    showSyntheticDiagnostics(name, p, expected);
+                    try { compareSyntheticDpi(name, f, expected); }
+                    catch (Exception testError) { Log.w(TAG, "DPI_DIAGNOSTIC_FAILED", testError); }
+                }
                 baselineCorrect+=a[0];baselineFalse+=a[1];
                 before=System.nanoTime();
                 int[] b;
@@ -64,6 +70,33 @@ public final class SyllabusEngineMatrix extends Activity {
             Log.i(TAG,"SYLLABUS_MATRIX_PASS");
         } catch(Throwable e){Log.e(TAG,"SYLLABUS_MATRIX_FAILED",e);}
         runOnUiThread(this::finish);
+    }
+    private static void showSyntheticDiagnostics(String label, List<SyllabusEventParser.Page> pages, Set<String> expected) {
+        for (SyllabusEventParser.Page p : pages)
+            Log.i(TAG, "FIXTURE_TEXT " + label + ": " + p.text.replace("\n", " ⏎ "));
+        for (SyllabusEventParser.Event e : SyllabusImportPipeline.extract(pages))
+            Log.i(TAG, "FIXTURE_RESULT " + label + ": " + e.type + " | " + e.title + " | " + e.date + " | " + e.dateEvidence);
+        Log.i(TAG, "FIXTURE_EXPECTED " + label + ": " + expected);
+    }
+    private void compareSyntheticDpi(String label, File file, Set<String> expected) throws Exception {
+        try (com.tom_roush.pdfbox.pdmodel.PDDocument doc = com.tom_roush.pdfbox.pdmodel.PDDocument.load(file);
+             com.google.mlkit.vision.text.TextRecognizer reader = com.google.mlkit.vision.text.TextRecognition.getClient(
+                     com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)) {
+            com.tom_roush.pdfbox.rendering.PDFRenderer renderer = new com.tom_roush.pdfbox.rendering.PDFRenderer(doc);
+            for (int resolution : new int[]{165,210,240}) {
+                long before = System.nanoTime();
+                android.graphics.Bitmap bitmap = renderer.renderImageWithDPI(0, resolution);
+                try {
+                    String text = com.google.android.gms.tasks.Tasks.await(reader.process(
+                        com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap, 0))).getText();
+                    List<SyllabusEventParser.Page> pages = Collections.singletonList(new SyllabusEventParser.Page(1, text));
+                    int[] stats = score(SyllabusImportPipeline.extract(pages), expected);
+                    Log.i(TAG, "FIXTURE_DPI " + label + ": " + resolution + " hit=" + stats[0] + " false=" + stats[1]
+                        + " ms=" + (System.nanoTime() - before) / 1000000);
+                    showSyntheticDiagnostics(label + "-" + resolution, pages, expected);
+                } finally { bitmap.recycle(); }
+            }
+        }
     }
     private static int[] score(List<SyllabusEventParser.Event> events,Set<String> expected){
         Set<String> hit=new HashSet<>();
