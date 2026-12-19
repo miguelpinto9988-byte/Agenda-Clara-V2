@@ -45,6 +45,7 @@ jobs:
           python3 updates/qa_creation_redesign/calendar_icons.py
           python3 updates/qa_creation_redesign/syllabus_insets.py
           python3 updates/qa_creation_redesign/schedule_nav.py
+          python3 updates/qa_creation_redesign/task_note_flow.py
           python3 updates/phase109/bundle.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Probar el intérprete anterior y sus casos difíciles
