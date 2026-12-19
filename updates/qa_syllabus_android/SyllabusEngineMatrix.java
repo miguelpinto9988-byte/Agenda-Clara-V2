@@ -84,7 +84,34 @@ public final class SyllabusEngineMatrix extends Activity {
             start=System.nanoTime();
             try { reportHeldOut(name,"NATIVE",SyllabusImportPipeline.extract(nativeText(f)),start); }
             catch(Exception ex){Log.w(TAG,"HOLDOUT_NATIVE_UNAVAILABLE "+name,ex);}
+            if (name.equals("unfv")) geometryExperiment(f);
         }
+    }
+    private void geometryExperiment(File file) throws Exception {
+        // Diagnostics on two pages of one official, public test PDF; production reader unchanged.
+        try (com.tom_roush.pdfbox.pdmodel.PDDocument doc = com.tom_roush.pdfbox.pdmodel.PDDocument.load(file);
+             com.google.mlkit.vision.text.TextRecognizer reader = com.google.mlkit.vision.text.TextRecognition.getClient(
+                     com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)) {
+            com.tom_roush.pdfbox.rendering.PDFRenderer renderer = new com.tom_roush.pdfbox.rendering.PDFRenderer(doc);
+            for (int page : new int[]{3,5}) for (int dpi : new int[]{135,165}) {
+                long start=System.nanoTime();
+                android.graphics.Bitmap bitmap=renderer.renderImageWithDPI(page-1,dpi);
+                try {
+                    com.google.mlkit.vision.text.Text recognized=com.google.android.gms.tasks.Tasks.await(reader.process(
+                        com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap,0)));
+                    List<SyllabusEventParser.Page> one=Collections.singletonList(new SyllabusEventParser.Page(page,recognized.getText()));
+                    reportHeldOut("unfv_p"+page,"OCR"+dpi,SyllabusImportPipeline.extract(one),start);
+                    String tag="GEOMETRY UNFV P="+page+" DPI="+dpi+" WIDTH="+bitmap.getWidth()+" HEIGHT="+bitmap.getHeight();
+                    for(com.google.mlkit.vision.text.TextBlock block : recognized.getTextBlocks())
+                        for(com.google.mlkit.vision.text.Text.Line line : block.getLines()){
+                            android.graphics.Rect r=line.getBoundingBox();
+                            String t=line.getText();
+                            if(r==null||!t.matches("(?iu).*(?:seman|parc|ex[aá]|sustit|aplaz|consol|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}).*"))continue;
+                            Log.i(TAG,tag+" BOX="+r.left+","+r.top+","+r.right+","+r.bottom+" TXT="+t.substring(0,Math.min(120,t.length())));
+                        }
+                } finally {bitmap.recycle();}
+            }
+        } catch (Exception ex) { Log.w(TAG,"HOLDOUT_GEOMETRY_UNAVAILABLE",ex); }
     }
     private static void reportHeldOut(String name, String engine, List<SyllabusEventParser.Event> events, long start) {
         int exact=0,undated=0,range=0;
