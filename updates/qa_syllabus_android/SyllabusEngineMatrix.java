@@ -67,9 +67,41 @@ public final class SyllabusEngineMatrix extends Activity {
             // The native alternative is an experiment. The gate is the existing
             // production Android reader on the pinned public-document corpus.
             if(baselineCorrect!=gold||baselineFalse!=0)throw new AssertionError("Production table/date regression");
+            runHeldOut();
             Log.i(TAG,"SYLLABUS_MATRIX_PASS");
         } catch(Throwable e){Log.e(TAG,"SYLLABUS_MATRIX_FAILED",e);}
         runOnUiThread(this::finish);
+    }
+    // Independent challenge set, scored separately from the 32 pinned exact dates.
+    private void runHeldOut() throws Exception {
+        for (String name : new String[]{"unfv","lasalle6746","lasalle6814","lasalle8016"}) {
+            File f = new File(getCacheDir(), name + ".pdf");
+            try(InputStream in=getAssets().open("qa_syllabus/"+name+".pdf");OutputStream out=new FileOutputStream(f)){
+                byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
+            }
+            long start=System.nanoTime();
+            reportHeldOut(name,"PDFBOX",SyllabusImportPipeline.extract(SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName())),start);
+            start=System.nanoTime();
+            try { reportHeldOut(name,"NATIVE",SyllabusImportPipeline.extract(nativeText(f)),start); }
+            catch(Exception ex){Log.w(TAG,"HOLDOUT_NATIVE_UNAVAILABLE "+name,ex);}
+        }
+    }
+    private static void reportHeldOut(String name, String engine, List<SyllabusEventParser.Event> events, long start) {
+        int exact=0,undated=0,range=0;
+        Set<String> anchors=new TreeSet<>();
+        for(SyllabusEventParser.Event e:events){
+            if(!"Examen".equals(e.type))continue;
+            if(e.date!=null)exact++;else undated++;
+            if(e.windowStart!=null && e.windowEnd!=null && !e.windowStart.equals(e.windowEnd))range++;
+            String t=e.title.toLowerCase(Locale.ROOT);
+            String kind=t.contains("sustit")?"sustitutorio":t.contains("aplaza")?"aplazados":
+                        t.contains("final")?"final":t.contains("parcial")?"parcial":"otro";
+            anchors.add(e.page+"|"+kind+"|"+e.week);
+            Log.i(TAG,"HOLDOUT_EVENT "+name+" "+engine+" P="+e.page+" W="+e.week+
+                " KIND="+kind+" DATE="+e.date+" START="+e.windowStart+" END="+e.windowEnd);
+        }
+        Log.i(TAG,"HOLDOUT "+name+" "+engine+" EXACT="+exact+" UNDATED="+undated+" RANGE="+range+
+                  " MS="+(System.nanoTime()-start)/1000000+" ANCHORS="+anchors);
     }
     private static void showSyntheticDiagnostics(String label, List<SyllabusEventParser.Page> pages, Set<String> expected) {
         for (SyllabusEventParser.Page p : pages)
