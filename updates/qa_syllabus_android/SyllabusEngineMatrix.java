@@ -150,18 +150,19 @@ public final class SyllabusEngineMatrix extends Activity {
         try(com.tom_roush.pdfbox.pdmodel.PDDocument doc=com.tom_roush.pdfbox.pdmodel.PDDocument.load(f);
             com.google.mlkit.vision.text.TextRecognizer reader=com.google.mlkit.vision.text.TextRecognition.getClient(
                 com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)){
-            var renderer=new com.tom_roush.pdfbox.rendering.PDFRenderer(doc);
+            com.tom_roush.pdfbox.rendering.PDFRenderer renderer=new com.tom_roush.pdfbox.rendering.PDFRenderer(doc);
             android.graphics.Bitmap bitmap=renderer.renderImageWithDPI(3,165);
             try{
-                var recognized=com.google.android.gms.tasks.Tasks.await(reader.process(
+                com.google.mlkit.vision.text.Text recognized=com.google.android.gms.tasks.Tasks.await(reader.process(
                     com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap,0)));
                 List<SyllabusScannedWeek.Box> lines=new ArrayList<>();
-                for(var block:recognized.getTextBlocks())for(var line:block.getLines()){
+                for(com.google.mlkit.vision.text.Text.TextBlock block:recognized.getTextBlocks())
+                    for(com.google.mlkit.vision.text.Text.Line line:block.getLines()){
                     android.graphics.Rect b=line.getBoundingBox();
                     if(b!=null)lines.add(new SyllabusScannedWeek.Box(line.getText(),b.left,b.top,b.right,b.bottom));
                 }
-                var events=SyllabusScannedWeek.find(4,bitmap.getWidth(),bitmap.getHeight(),lines);
-                var verified=weekSixteenExams(events,4);
+                List<SyllabusEventParser.Event> events=SyllabusScannedWeek.find(4,bitmap.getWidth(),bitmap.getHeight(),lines);
+                Set<String> verified=weekSixteenExams(events,4);
                 Set<String> allowed=new HashSet<>(Arrays.asList("examen final","examen sustitutorio","examen de aplazados"));
                 if(!allowed.containsAll(verified)||verified.size()!=events.size())
                     throw new AssertionError("Unexpected reserve exam rows: "+verified);
