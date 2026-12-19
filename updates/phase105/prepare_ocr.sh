@@ -19,3 +19,5 @@ fi
 printf '%s  %s\n' c11f4033da75e9c4d41c403ef356e89caa0a37a7d111b55461e7d5ba856bb6b6 "$tmp" | sha256sum -c -
 mv "$tmp" "$model"
 cp updates/phase105/NOTICE-Table-Transformer.txt "$asset/NOTICE-Table-Transformer.txt"
+# Apply the weekly schedule presentation after OCR reconstruction.
+python3 updates/phase107/apply_schedule.py
