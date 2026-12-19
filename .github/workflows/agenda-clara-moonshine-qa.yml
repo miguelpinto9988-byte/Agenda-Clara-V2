@@ -37,6 +37,7 @@ jobs:
           python3 updates/phase115/patch.py
           python3 updates/phase116/patch.py
           python3 updates/phase117/patch.py
+          python3 updates/phase118/patch.py
           python3 updates/phase109/bundle.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Probar el intérprete anterior y sus casos difíciles
@@ -44,7 +45,7 @@ jobs:
           set -euo pipefail
           p=AgendaClara/app/src/main/java/pe/agendaclara/app
           mkdir -p "$RUNNER_TEMP/voice-tests"
-          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java updates/phase109/HardVoiceTests.java updates/phase110/VoiceGeneralTests.java updates/phase111/ExplicitCorrectionTests.java updates/phase112/TimeWindowTests.java updates/phase113/DateWindowTests.java updates/phase114/AdjacentDatesTests.java updates/phase115/AlertDeadlineTests.java updates/phase116/TerminalCancelTests.java updates/phase117/SeparateTasksTests.java
+          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java updates/phase109/HardVoiceTests.java updates/phase110/VoiceGeneralTests.java updates/phase111/ExplicitCorrectionTests.java updates/phase112/TimeWindowTests.java updates/phase113/DateWindowTests.java updates/phase114/AdjacentDatesTests.java updates/phase115/AlertDeadlineTests.java updates/phase116/TerminalCancelTests.java updates/phase117/SeparateTasksTests.java updates/phase118/RelativeAlertPronounTests.java
           java -cp "$RUNNER_TEMP/voice-tests" VoiceQuickTaskParserTests
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ContextualVoiceTests
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.HardVoiceTests
@@ -56,6 +57,7 @@ jobs:
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.AlertDeadlineTests
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.TerminalCancelTests
           java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.SeparateTasksTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.RelativeAlertPronounTests
       - name: Compilar y añadir la prueba solo al APK debug
         run: |
           set -euo pipefail
