@@ -68,10 +68,35 @@ public final class SyllabusEngineMatrix extends Activity {
             // The native alternative is an experiment. The gate is the existing
             // production Android reader on the pinned public-document corpus.
             if(baselineCorrect!=gold||baselineFalse!=0)throw new AssertionError("Production table/date regression");
+            verifyNativeWeeks();
             runHeldOut();
             Log.i(TAG,"SYLLABUS_MATRIX_PASS");
         } catch(Throwable e){Log.e(TAG,"SYLLABUS_MATRIX_FAILED",e);}
         runOnUiThread(this::finish);
+    }
+
+    private void verifyNativeWeeks() throws Exception {
+        File f=new File(getCacheDir(),"transporte.pdf");
+        try(InputStream in=getAssets().open("qa_syllabus/transporte.pdf");OutputStream out=new FileOutputStream(f)){
+            byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
+        }
+        long start=System.nanoTime();
+        List<SyllabusEventParser.Page> pages=SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName());
+        List<SyllabusEventParser.Page> plain=new java.util.ArrayList<>();
+        for(SyllabusEventParser.Page p:pages)plain.add(new SyllabusEventParser.Page(p.number,p.text));
+        Set<String> before=new HashSet<>(),after=new HashSet<>();
+        for(SyllabusEventParser.Event e:SyllabusImportPipeline.extract(plain))
+            if(e.page==8 && "Examen".equals(e.type) && e.week>0)
+                before.add(e.title.toLowerCase(java.util.Locale.ROOT)+"|"+e.week);
+        for(SyllabusEventParser.Event e:SyllabusImportPipeline.extract(pages)) {
+            if(e.page!=8||!"Examen".equals(e.type))continue;
+            if(e.date!=null||e.windowStart!=null||e.windowEnd!=null)throw new AssertionError("Week converted into an exam date");
+            if(e.week>0)after.add(e.title.toLowerCase(java.util.Locale.ROOT)+"|"+e.week);
+        }
+        Set<String> expected=new HashSet<>(java.util.Arrays.asList("examen parcial|8","examen final|16"));
+        if(!before.isEmpty()||!after.equals(expected))throw new AssertionError("Unexpected UNAC evidence: "+before+" -> "+after);
+        Log.i(TAG,"SYLLABUS_WEEK_GEOMETRY_PASS UNAC_P8 BASE="+before.size()+" NEW="+after.size()
+            +" MS="+((System.nanoTime()-start)/1000000));
     }
     // Independent challenge set, scored separately from the 32 pinned exact dates.
     private void runHeldOut() throws Exception {
