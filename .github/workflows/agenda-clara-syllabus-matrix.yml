@@ -44,7 +44,7 @@ jobs:
           (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
       - name: Permitir aceleración del emulador
         run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-      - name: Comparar PDFBox y PdfRenderer sin conexión
+      - name: Comparar PDFBox y PdfRenderer sin conexión y diagnosticar OCR
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
