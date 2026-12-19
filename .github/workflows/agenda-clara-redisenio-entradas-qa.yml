@@ -95,4 +95,4 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS
+          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_task_note_flow.sh
