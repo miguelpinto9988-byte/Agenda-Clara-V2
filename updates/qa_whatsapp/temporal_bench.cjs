@@ -24,3 +24,16 @@ const ms=cases.map(([,msg])=>microsoft(msg));
 for(let i=0;i<cases.length;i++)console.log(i+1,cases[i][0],'AGENDA',agenda[i],'MS',ms[i]);
 console.log('TEMPORAL_BENCH_AGENDA',JSON.stringify(score(agenda)));
 console.log('TEMPORAL_BENCH_MICROSOFT',JSON.stringify(score(ms)));
+
+const chrono=require('chrono-node');
+function chronoEs(text){
+ const hits=chrono.es.parse(text,ref);
+ if(hits.length!==1||hits[0].end)return 'REV';
+ const c=hits[0].start;
+ if(!['month','day','hour'].every(k=>c.isCertain(k)))return 'REV';
+ const z=x=>String(x).padStart(2,'0');
+ return c.get('year')+'-'+z(c.get('month'))+'-'+z(c.get('day'))+' '+z(c.get('hour'))+':'+z(c.get('minute')??0);
+}
+const cr=cases.map(([,msg])=>chronoEs(msg));
+for(let i=0;i<cases.length;i++)console.log(i+1,cases[i][0],'CHRONO',cr[i]);
+console.log('TEMPORAL_BENCH_CHRONO',JSON.stringify(score(cr)));
