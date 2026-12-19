@@ -1,0 +1,118 @@
+package pe.agendaclara.app;
+
+import android.app.Activity;
+import android.graphics.RectF;
+import android.graphics.pdf.PdfRenderer;
+import android.graphics.pdf.content.PdfPageTextContent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
+import java.io.*;
+import java.util.*;
+
+public final class SyllabusEngineMatrix extends Activity {
+    private static final String TAG="AgendaSyllabusQA";
+    private static final String[][] SPECS={
+        {"metod","4","primer=2023-09-28","segundo=2023-11-09","tercer=2023-12-14"},
+        {"economia","6","primer=2023-10-02","segundo=2023-11-13","tercer=2023-12-18"},
+        {"salud","6","primer=2025-09-22","segundo=2025-10-27","tercer=2025-12-15"},
+        {"anest","5","primer=2025-11-14","segundo=2025-11-28","tercer=2025-12-15","cuarto=2025-12-29","final=2025-10-30"},
+        {"ingles","4","primer=2024-10-03","segundo=2024-11-14","tercer=2024-12-19"},
+        {"estadistica","5","primer=2022-05-24","segundo=2022-07-12","tercer=2022-08-23"},
+        {"economiapolitica","4","primer=2020-05-28","segundo=2020-07-02","tercer=2020-08-06"},
+        {"sinfechas","5"},
+        {"mixed","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
+        {"pure","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
+        {"digital","1","primer=2026-10-09","segundo=2026-11-13","tercer=2026-12-11"},
+        {"cover","1"},
+        {"small_logo","1"}
+    };
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);
+        new Thread(this::runMatrix,"agenda-syllabus-matrix").start();
+    }
+    private void runMatrix(){
+        try {
+            int gold=0,baselineCorrect=0,baselineFalse=0,nativeCorrect=0,nativeFalse=0;
+            for(String[] spec:SPECS){
+                String name=spec[0];File f=new File(getCacheDir(),name+".pdf");
+                try(InputStream in=getAssets().open("qa_syllabus/"+name+".pdf");OutputStream out=new FileOutputStream(f)){
+                    byte[] b=new byte[32768];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);
+                }
+                int page=Integer.parseInt(spec[1]); Set<String> expected=new HashSet<>();
+                for(int i=2;i<spec.length;i++)expected.add(page+"|"+spec[i]);
+                gold+=expected.size();
+                long before=System.nanoTime();
+                List<SyllabusEventParser.Page> p=SyllabusDocumentReader.read(this,Uri.fromFile(f),f.getName());
+                int[] a=score(SyllabusImportPipeline.extract(p),expected);
+                long baseMs=(System.nanoTime()-before)/1000000;
+                baselineCorrect+=a[0];baselineFalse+=a[1];
+                before=System.nanoTime();
+                int[] b;
+                try {b=score(SyllabusImportPipeline.extract(nativeText(f)),expected);}
+                catch(Exception candidateError){Log.w(TAG,"NATIVE_UNAVAILABLE="+candidateError.getClass().getSimpleName());b=new int[]{0,0,0};}
+                long nativeMs=(System.nanoTime()-before)/1000000;
+                nativeCorrect+=b[0];nativeFalse+=b[1];
+                Log.i(TAG,"CASE "+name+" GOLD="+expected.size()+" PDFBOX="+a[0]+" FALSE="+a[1]+" UNDATED="+a[2]+" MS="+baseMs+
+                    " NATIVE="+b[0]+" FALSE="+b[1]+" UNDATED="+b[2]+" MS="+nativeMs);
+            }
+            Log.i(TAG,"TOTAL GOLD="+gold+" PDFBOX="+baselineCorrect+" FALSE="+baselineFalse+" NATIVE="+nativeCorrect+" FALSE="+nativeFalse);
+            // The native alternative is an experiment. The gate is the existing
+            // production Android reader on the pinned public-document corpus.
+            if(baselineCorrect!=gold||baselineFalse!=0)throw new AssertionError("Production table/date regression");
+            Log.i(TAG,"SYLLABUS_MATRIX_PASS");
+        } catch(Throwable e){Log.e(TAG,"SYLLABUS_MATRIX_FAILED",e);}
+        runOnUiThread(this::finish);
+    }
+    private static int[] score(List<SyllabusEventParser.Event> events,Set<String> expected){
+        Set<String> hit=new HashSet<>();
+        int wrong=0,undated=0;
+        for(SyllabusEventParser.Event e:events){
+            if(!"Examen".equals(e.type))continue;
+            if(e.date==null){undated++;continue;}
+            String t=e.title.toLowerCase(Locale.ROOT);
+            String kind="";
+            for(String candidate:new String[]{"primer","segundo","tercer","cuarto","final"})
+                if(t.contains(candidate)){kind=candidate;break;}
+            String key=datePage(e)+"|"+kind+"="+e.date;
+            if(expected.contains(key)&&hit.add(key))continue;
+            wrong++;
+        }
+        return new int[]{hit.size(),wrong,undated};
+    }
+    private static int datePage(SyllabusEventParser.Event e){
+        // The event card may lead with the syllabus topic page; the row
+        // containing the actual date is in the provenance of dateEvidence.
+        String digits="0?"+e.date.getDayOfMonth()+"\\s*[/.-]\\s*0?"+e.date.getMonthValue()+
+            "\\s*[/.-]\\s*(?:"+e.date.getYear()+"|"+(e.date.getYear()%100)+")";
+        java.util.regex.Pattern literal=java.util.regex.Pattern.compile("(?<!\\d)"+digits+"(?!\\d)");
+        java.util.regex.Pattern label=java.util.regex.Pattern.compile("(?iu)p[áa]g\\.\\s*(\\d+)\\s*:");
+        for(String part:e.dateEvidence.split("\\|")){
+            java.util.regex.Matcher m=label.matcher(part);
+            if(m.find()&&literal.matcher(part.substring(m.end())).find())return Integer.parseInt(m.group(1));
+        }
+        return e.page;
+    }
+    static List<SyllabusEventParser.Page> nativeText(File f)throws IOException{
+        ArrayList<SyllabusEventParser.Page> out=new ArrayList<>();
+        try(ParcelFileDescriptor fd=ParcelFileDescriptor.open(f,ParcelFileDescriptor.MODE_READ_ONLY);
+            PdfRenderer renderer=new PdfRenderer(fd)){
+            for(int i=0;i<renderer.getPageCount();i++)
+                try(PdfRenderer.Page page=renderer.openPage(i)){
+                    StringBuilder b=new StringBuilder();RectF prev=null;
+                    for(PdfPageTextContent c:page.getTextContents()){
+                        if(c.getText().trim().isEmpty())continue;
+                        List<RectF> boxes=c.getBounds();
+                        RectF cur=boxes.isEmpty()?null:boxes.get(0);
+                        if(b.length()>0)b.append(prev!=null&&cur!=null&&Math.abs(cur.centerY()-prev.centerY())<=3.0f
+                            &&cur.left>=prev.right-2f?"   ":"\n");
+                        b.append(c.getText());
+                        prev=boxes.isEmpty()?null:boxes.get(boxes.size()-1);
+                    }
+                    out.add(new SyllabusEventParser.Page(i+1,b.toString()));
+                }
+        }
+        return out;
+    }
+}
