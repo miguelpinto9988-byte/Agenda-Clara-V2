@@ -104,7 +104,7 @@ java("StickyNotesUi",lambda s:multi(s,
         form.addView(iconButton);a.gap(form,14);'''),
     ('        form.addView(swatches);a.gap(form,13);',
      '''        form.addView(swatches);a.gap(form,13);
-        iconButton.setOnClickListener(v->AgendaSubjectIcons.pick(a,noteIcon[0],chosenKey->{
+        iconButton.setOnClickListener(v->TaskIconSheet.openNote(a,title.getText().toString(),noteIcon[0],chosenKey->{
             noteIcon[0]=ItemCatalogIcon.valid(chosenKey);
             ItemCatalogIcon.bind(iconButton,noteIcon[0],"sticky_note");
             refreshPreview[0].run();
@@ -187,7 +187,7 @@ final class ItemCatalogIcon {
 if not dry:
     (src/"ItemCatalogIcon.java").write_text(helper)
 
-# Keep the prototype limited to Tareas; the original picker remains for Notas and Cursos.
+# Share the same panel across tasks, notes and course editors.
 for source in ("TaskIconSearch.java", "TaskIconSheet.java"):
     value=Path(__file__).with_name(source).read_text(encoding="utf-8")
     if not dry:

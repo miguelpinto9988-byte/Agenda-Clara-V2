@@ -131,7 +131,8 @@ jobs:
           probe.write_text(s)
           PY
           cat > "$RUNNER_TEMP/qa_voice_schedule.py" <<'PY'
-          import re,subprocess,time,xml.etree.ElementTree as ET
+          import os,re,subprocess,time,xml.etree.ElementTree as ET
+          from pathlib import Path
           def adb(*args):
               return subprocess.check_output(("adb",*args),text=True)
           def snapshot(required):
@@ -158,22 +159,26 @@ jobs:
               e=candidates[0]
               x,y,r,b=map(int,re.findall(r"\d+",e.get("bounds","")))
               adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+          screens=Path(os.environ["RUNNER_TEMP"])/"task-picker-screens"
+          screens.mkdir(exist_ok=True)
+          def capture(name):
+              (screens/name).write_bytes(subprocess.check_output(("adb","exec-out","screencap","-p")))
           tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
+          snapshot(["Sugerido: Literatura","Usar sugerencia"])
+          capture("05-cursos-selector.png")
           tap_value(snapshot(["Categoría de íconos"]), "Categoría de íconos")
           tap_value(snapshot(["Estudio y aprendizaje"]), "Estudio y aprendizaje")
           tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
           adb("shell","input","text","Lectura%sactiva")
-          tap_value(snapshot(["Lectura activa","1 íconos"]), "Lectura activa")
+          tap_value(snapshot(["Lectura activa","1 ícono"]), "Lectura activa")
+          snapshot(["Usar Lectura activa","Lectura activa, seleccionado"])
+          capture("06-cursos-busqueda.png")
+          tap_value(snapshot(["Usar Lectura activa"]), "Usar Lectura activa")
           tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
           tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
           adb("shell","input","text","Lectura%sactiva")
           snapshot(["Lectura activa, seleccionado"])
-          # Back first dismisses the search keyboard if displayed, then close the picker.
-          try:
-              tap_value(snapshot(["Cancelar"]), "Cancelar")
-          except (AssertionError, StopIteration):
-              adb("shell","input","keyevent","KEYCODE_BACK")
-              tap_value(snapshot(["Cancelar"]), "Cancelar")
+          tap_value(snapshot(["Cerrar selector de íconos"]), "Cerrar selector de íconos")
           draft=snapshot(["Añadir clase","Desde 08:00","Hasta 10:00"])
           print("COURSE_PICKER_GENERAL_ICON_PASS")
           add=next(n for n in draft if n.get("text","").casefold()=="añadir clase")
@@ -203,7 +208,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: agenda-selector-tareas-capturas
+          name: agenda-selectores-catalogo-capturas
           path: ${{ runner.temp }}/task-picker-screens/*.png
           if-no-files-found: ignore
           retention-days: 3

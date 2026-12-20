@@ -62,15 +62,14 @@ if "return AgendaIconCatalogData.has(icon);" not in base:
     base = replace(base,
         'return "General";', 'String title=AgendaIconCatalogData.label(key);\n        return title==null?"General":title;')
 render = appearance.read_text(encoding="utf-8")
-if "AgendaSubjectIcons.pick" not in render:
+if "TaskIconSheet.openCourse" not in render:
     render = replace(render, 'int res=IconografiaFase26.drawable(c,"ic_subject_"+key);',
         "int res=AgendaSubjectIcons.drawable(c,key);\n"
         "        if(res==0)res=AgendaSubjectIcons.drawable(c,CourseIconPolicy.suggested(course));")
     render = render.split("        ScrollView scroll=new WindowLayout.DialogScroll(a);", 1)[0] + (
         "        String suggested=CourseIconPolicy.suggested(course);\n"
         "        String active=CourseIconPolicy.resolve(course,saved(a,scheduleId,course),draft);\n"
-        '        AgendaSubjectIcons.pick(a,"Ícono del curso",active,\n'
-        '            "Usar sugerencia · "+CourseIconPolicy.label(suggested),CourseIconPolicy.AUTO,selection);\n'
+        '        TaskIconSheet.openCourse(a,course,active,suggested,selection);\n'
         "    }\n"
         "}\n")
     render = re.sub(r"import android\.(app\.AlertDialog|view\.\w+|widget\.(GridLayout|LinearLayout|ScrollView|TextView));\n","",render)

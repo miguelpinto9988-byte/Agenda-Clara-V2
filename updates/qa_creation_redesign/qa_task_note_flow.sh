@@ -23,11 +23,11 @@ if query.startswith("!"):
     sys.exit(int(any(word.casefold() in (n.get("text","")+" "+n.get("content-desc","")).casefold() for n in nodes)))
 def labels(n):
     return tuple(n.get(k,"").casefold() for k in ("text","content-desc","hint"))
-if query in ("@title","@focused-title","@search","@focused-search"):
-    label = "buscar íconos" if query.endswith("search") else "nombre de la tarea"
+if query in ("@title","@focused-title","@note","@focused-note","@search","@focused-search"):
+    label = "buscar íconos" if query.endswith("search") else ("título de la nota" if query.endswith("note") else "nombre de la tarea")
     fields = [n for n in nodes if n.get("class") == "android.widget.EditText"]
     found = [n for n in fields if label in labels(n)]
-    if not found and query.endswith("title") and fields:
+    if not found and query.endswith(("title","note")) and fields:
         found = fields[:1]
     if query.startswith("@focused-"):
         found = [n for n in found if n.get("focused") == "true"]
@@ -66,16 +66,6 @@ tap() {
     adb shell input tap $xy
 }
 
-choose_catalog_icon() {
-    # Test the real selector from an editor, not a hard-coded database key.
-    tap "Elegir icono (opcional)"
-    tap "Categoría de íconos"
-    tap "$1"
-    tap "Buscar íconos"
-    adb shell input text "$2"
-    tap "$3"
-    wait_node "Cambiar icono" >/dev/null
-}
 adb shell am force-stop "$app"
 adb shell am start -W -n "$app/.MainActivity" -a tasks
 wait_node "Mis tareas" >/dev/null
@@ -134,7 +124,25 @@ tap "Crear una tarea o nota"
 tap "Nueva nota"
 wait_node "Dictar por voz" >/dev/null
 wait_node "Título de la nota" >/dev/null
-choose_catalog_icon "Materias" "Literatura" "Literatura"
+tap "@note"
+wait_node "@focused-note" >/dev/null
+adb shell input text 'Borrador%spara%sLiteratura'
+wait_node "Borrador para Literatura" >/dev/null
+if adb shell dumpsys input_method | grep -E 'mInputShown=true|mIsInputViewShown=true' >/dev/null; then
+    adb shell input keyevent KEYCODE_BACK
+    sleep 0.6
+fi
+tap "Elegir icono (opcional)"
+wait_node "Sugerido: Borrador" >/dev/null
+adb exec-out screencap -p > "$RUNNER_TEMP/task-picker-screens/03-notas-selector.png"
+tap "@search"
+wait_node "@focused-search" >/dev/null
+adb shell input text Literatura
+tap "Literatura"
+wait_node "Usar Literatura" >/dev/null
+adb exec-out screencap -p > "$RUNNER_TEMP/task-picker-screens/04-notas-busqueda.png"
+tap "Usar Literatura"
+wait_node "Cambiar icono" >/dev/null
 echo "NOTE_PICKER_SUBJECT_ICON_PASS"
 node "!Avisarme antes"
 node "!Recordatorio"

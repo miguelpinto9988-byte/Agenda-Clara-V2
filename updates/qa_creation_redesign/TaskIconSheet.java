@@ -29,13 +29,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.function.Consumer;
 
-/** Task-only picker. Choosing an icon affects the editor draft, never the database. */
+/** Shared catalog picker. Choosing an icon changes the editor draft through its callback. */
 final class TaskIconSheet {
     private static final int BLUE=0xff286bc9, PALE=0xffeaf4ff, EDGE=0xffdbe7f6;
     private static final int INK=0xff172b48, MUTED=0xff4e6683, WHITE=0xfffbfdff;
     private static final String ALL="Todos los íconos", SUBJECTS="Materias", TASKS="Tareas y plazos", NOTES="Notas y organización";
     private static final String[] QUICK={"entrega","vencimiento","prioridad","anotacion","pendientes","recordatorio","preparar","revisar"};
+    private static final String[] NOTE_QUICK={"nota_adhesiva","idea","borrador","referencia","anotacion","diario","recorte","etiqueta"};
     private final Activity a;
+    private final String[] quickKeys;
+    private final String resetKey;
     private final Dialog dialog;
     private final Consumer<String> result;
     private final ArrayList<Item> catalog=new ArrayList<>(), visible=new ArrayList<>();
@@ -50,14 +53,25 @@ final class TaskIconSheet {
     private final BaseAdapter adapter;
 
     static void open(Activity a,String title,String previous,Consumer<String> selection){
-        if(a.isFinishing()||a.isDestroyed()||selection==null)return;
-        new TaskIconSheet(a,title,previous,selection).show();
+        openFor(a,title,previous,"tarea",null,"","Usar predeterminado",selection);
     }
-    private TaskIconSheet(Activity a,String title,String previous,Consumer<String> selection){
-        this.a=a;result=selection;selected=previous==null?"":previous;
+    static void openNote(Activity a,String title,String previous,Consumer<String> selection){
+        openFor(a,title,previous,"nota",null,"","Usar predeterminado",selection);
+    }
+    static void openCourse(Activity a,String course,String previous,String suggested,Consumer<String> selection){
+        openFor(a,course,previous,"curso",suggested,CourseIconPolicy.AUTO,"Usar sugerencia",selection);
+    }
+    private static void openFor(Activity a,String title,String previous,String kind,String suggested,String reset,String resetLabel,Consumer<String> selection){
+        if(a.isFinishing()||a.isDestroyed()||selection==null)return;
+        new TaskIconSheet(a,title,previous,kind,suggested,reset,resetLabel,selection).show();
+    }
+    private TaskIconSheet(Activity a,String title,String previous,String kind,String forcedSuggestion,String reset,String resetLabel,Consumer<String> selection){
+        this.a=a;result=selection;selected=previous==null?"":previous;resetKey=reset;
+        boolean note="nota".equals(kind), course="curso".equals(kind);
+        quickKeys=note?NOTE_QUICK:course?java.util.Arrays.copyOfRange(CourseIconPolicy.OPTIONS,0,8):QUICK;
         for(int i=0;i<CourseIconPolicy.OPTIONS.length;i++)add(CourseIconPolicy.OPTIONS[i],CourseIconPolicy.LABELS[i],SUBJECTS);
         for(String[] row:AgendaIconCatalogData.ENTRIES)add(row[0],row[1],row[2]);
-        suggested=suggest(title);
+        suggested=forcedSuggestion!=null?forcedSuggestion:suggest(title,note);
         dialog=new Dialog(a);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout root=column();root.setPadding(dp(16),dp(9),dp(16),dp(12));
         root.setBackground(shape(WHITE,0,26));root.setFocusableInTouchMode(true);
@@ -89,7 +103,7 @@ final class TaskIconSheet {
         if(tip!=null){
             suggestion.addView(icon(tip),new LinearLayout.LayoutParams(dp(49),dp(49)));
             LinearLayout copy=column();copy.setPadding(dp(9),0,0,0);
-            copy.addView(label("Sugerido para esta tarea",11,BLUE,true));
+            copy.addView(label("Sugerido para "+(course?"este curso":"esta "+kind),11,BLUE,true));
             copy.addView(label(tip.label,16,INK,true));
             suggestion.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
             suggestion.setContentDescription("Sugerido: "+tip.label);suggestion.setFocusable(true);
@@ -130,9 +144,9 @@ final class TaskIconSheet {
         grid.setAdapter(adapter);
         root.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout footer=row();
-        TextView reset=label("Usar predeterminado",12,MUTED,true);
-        reset.setOnClickListener(v->apply(""));reset.setFocusable(true);
-        footer.addView(reset,new LinearLayout.LayoutParams(0,dp(46),1));
+        TextView resetButton=label(resetLabel,12,MUTED,true);
+        resetButton.setOnClickListener(v->apply(resetKey));resetButton.setFocusable(true);
+        footer.addView(resetButton,new LinearLayout.LayoutParams(0,dp(46),1));
         confirm=pill("Usar ícono",true);
         confirm.setOnClickListener(v->{String key=choice();if(!key.isEmpty())apply(key);});
         footer.addView(confirm,new LinearLayout.LayoutParams(-2,dp(46)));
@@ -172,7 +186,7 @@ final class TaskIconSheet {
         String q=TaskIconSearch.normalize(search.getText());
         boolean quick=q.isEmpty()&&ALL.equals(category)&&!openCatalog;
         visible.clear();
-        if(quick){for(String key:QUICK){Item i=find(key);if(i!=null)visible.add(i);}}
+        if(quick){for(String key:quickKeys){Item i=find(key);if(i!=null)visible.add(i);}}
         else{
             for(Item i:catalog)if((ALL.equals(category)||i.category.equals(category))&&(q.isEmpty()||rank(i,q)>0))visible.add(i);
             if(!q.isEmpty())visible.sort((x,y)->Integer.compare(rank(y,q),rank(x,q)));
@@ -202,16 +216,16 @@ final class TaskIconSheet {
         if(id!=0){catalog.add(new Item(key,title,category,id));categories.add(category);}
     }
     private Item find(String key){for(Item i:catalog)if(i.key.equals(key))return i;return null;}
-    private String suggest(String title){
+    private String suggest(String title,boolean note){
         if(TaskIconSearch.normalize(title).isEmpty())return "";
         Item best=null;int score=0;
         for(Item i:catalog){
             if(i.key.equals("general")||!TaskIconSearch.phrase(title,i.label))continue;
-            int n=TaskIconSearch.normalize(i.label).length()+(SUBJECTS.equals(i.category)?50:0);
+            int n=TaskIconSearch.normalize(i.label).length()+((note?NOTES:SUBJECTS).equals(i.category)?50:0);
             if(n>score){score=n;best=i;}
         }
         if(best!=null)return best.key;
-        if(TaskIconSearch.phrase(title,"entregar")&&find("entrega")!=null)return "entrega";
+        if(!note&&TaskIconSearch.phrase(title,"entregar")&&find("entrega")!=null)return "entrega";
         return "";
     }
     private int rank(Item i,String q){return TaskIconSearch.rank(i.key,i.label,i.category,q);}
