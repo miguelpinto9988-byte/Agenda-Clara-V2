@@ -1,0 +1,191 @@
+name: Agenda Clara · Iconos, widgets y WhatsApp (QA)
+on:
+  push:
+    branches: [qa/integracion-iconos-whatsapp]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Reconstruir la aplicación con Moonshine local
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase106/prepare_version.py
+          bash updates/apply_icons_whatsapp.sh --test
+          (cd AgendaClara/whatsapp-native && GOTOOLCHAIN=local GOPROXY=off go test -mod=vendor -buildvcs=false -v ./...)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          python3 AgendaClara/tools/build_whatsapp.py --go "$(command -v go)" --ndk "${ANDROID_HOME}/ndk/28.2.13676358"
+      - name: Probar el intérprete anterior y sus casos difíciles
+        run: |
+          set -euo pipefail
+          p=AgendaClara/app/src/main/java/pe/agendaclara/app
+          mkdir -p "$RUNNER_TEMP/voice-tests" "$RUNNER_TEMP/icon-tests"
+          javac -d "$RUNNER_TEMP/icon-tests" "$p/AgendaIconCatalogData.java" "$p/CourseIconPolicy.java" updates/qa_creation_redesign/CourseIconPolicyTests.java
+          java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.CourseIconPolicyTests
+          javac -d "$RUNNER_TEMP/icon-tests" "$p/TaskIconSearch.java" updates/qa_creation_redesign/TaskIconSearchChecks.java
+          java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.TaskIconSearchChecks
+          javac -d "$RUNNER_TEMP/icon-tests" "$p/ScheduleVoiceDraft.java" updates/qa_creation_redesign/ScheduleVoiceDraftChecks.java
+          java -cp "$RUNNER_TEMP/icon-tests" pe.agendaclara.app.ScheduleVoiceDraftChecks
+          javac -d "$RUNNER_TEMP/voice-tests" "$p/QuickTaskVoiceParser.java" "$p/GeneralCategoryScope.java" "$p/AcademicContextInterpreter.java" updates/phase43/VoiceQuickTaskParserTests.java updates/phase108/ContextualVoiceTests.java updates/phase109/HardVoiceTests.java updates/phase110/VoiceGeneralTests.java updates/phase111/ExplicitCorrectionTests.java updates/phase112/TimeWindowTests.java updates/phase113/DateWindowTests.java updates/phase114/AdjacentDatesTests.java updates/phase115/AlertDeadlineTests.java updates/phase116/TerminalCancelTests.java updates/phase117/SeparateTasksTests.java updates/phase118/RelativeAlertPronounTests.java updates/phase119/WeekdayLinkTests.java updates/phase120/ExplicitDateContrastTests.java updates/phase121/DateContrastAlertTests.java updates/phase122/DatedObligationsTests.java
+          java -cp "$RUNNER_TEMP/voice-tests" VoiceQuickTaskParserTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ContextualVoiceTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.HardVoiceTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.VoiceGeneralTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ExplicitCorrectionTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.TimeWindowTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.DateWindowTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.AdjacentDatesTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.AlertDeadlineTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.TerminalCancelTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.SeparateTasksTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.RelativeAlertPronounTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.WeekdayLinkTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.ExplicitDateContrastTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.DateContrastAlertTests
+          java -cp "$RUNNER_TEMP/voice-tests" pe.agendaclara.app.DatedObligationsTests
+      - name: Compilar y añadir la prueba solo al APK debug
+        run: |
+          set -euo pipefail
+          mkdir -p AgendaClara/app/src/debug/{assets,java/pe/agendaclara/app} AgendaClara/signing
+          base64 -d updates/phase109/fixture.base64 > "$RUNNER_TEMP/voice.opus"
+          python3 -m pip install --quiet 'imageio-ffmpeg==0.6.0'
+          ffmpeg_bin="$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          "$ffmpeg_bin" -v error -i "$RUNNER_TEMP/voice.opus" -ar 16000 -ac 1 -f s16le AgendaClara/app/src/debug/assets/qa_voice.pcm
+          cp updates/phase109/MoonVoiceProbe.java updates/qa_creation_redesign/SyllabusInsetsProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          python3 updates/qa_creation_redesign/prepare_photo_navigation_probe.py
+          python3 updates/qa_creation_redesign/prepare_weekly_draft_probe.py
+          cp updates/qa_creation_redesign/CourseIconStoreChecks.java updates/qa_creation_redesign/TaskNoteIconCatalogProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          sed -i '/Log.i(TAG,"PHOTO_NAVIGATION_PASS");/i\            CourseIconStoreChecks.run(this);' AgendaClara/app/src/debug/java/pe/agendaclara/app/SyllabusInsetsProbe.java
+          # Debug-only fixture: exercise the real transcript callback without microphone permission.
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path("AgendaClara/app/src")
+          schedule=root/"main/java/pe/agendaclara/app/ScheduleActivity.java"
+          s=schedule.read_text()
+          a=s.index('        VoiceQuickTask.captureText(this,"Dictar horario",')
+          b=s.index('\n    }',a)
+          block=s[a:b]
+          listener=block[block.index('heard->{'):].removesuffix(');')
+          assert listener.endswith('}'), block
+          s=s[:a]+('        java.util.function.Consumer<String> onTranscript='+listener+';\n'
+            '        String fixture=getIntent().getStringExtra("qa_schedule_transcript");\n'
+            '        if(fixture!=null){getIntent().removeExtra("qa_schedule_transcript");onTranscript.accept(fixture);return;}\n'
+            '        VoiceQuickTask.captureText(this,"Dictar horario",\n'
+            '            "Di una clase: curso, día y hora de inicio y fin. El aula es opcional.",onTranscript);')+s[b:]
+          schedule.write_text(s)
+          probe=root/"debug/java/pe/agendaclara/app/SyllabusInsetsProbe.java"
+          s=probe.read_text()
+          a='        super.onCreate(b);'
+          assert s.count(a)==1
+          s=s.replace(a,a+'''
+                  if(getIntent().getBooleanExtra("qa_schedule_transcript",false)){
+                      startActivity(new Intent(this,ScheduleActivity.class)
+                          .putExtra("new_manual",true).putExtra("new_schedule_voice",true)
+                          .putExtra("qa_schedule_transcript","Literatura el lunes de ocho a diez de la mañana, aula 204"));
+                      return;
+                  }''',1)
+          probe.write_text(s)
+          PY
+          cat > "$RUNNER_TEMP/qa_voice_schedule.py" <<'PY'
+          import os,re,subprocess,time,xml.etree.ElementTree as ET
+          from pathlib import Path
+          def adb(*args):
+              return subprocess.check_output(("adb",*args),text=True)
+          def snapshot(required):
+              for _ in range(8):
+                  try:
+                      adb("shell","uiautomator","dump","/sdcard/agenda-voice-draft.xml")
+                      root=ET.fromstring(adb("exec-out","cat","/sdcard/agenda-voice-draft.xml"))
+                      nodes=list(root.iter("node"))
+                      all_text=" ".join(n.get("text","")+" "+n.get("content-desc","") for n in nodes).casefold()
+                      if all(q.casefold() in all_text for q in required): return nodes
+                  except (subprocess.CalledProcessError,ET.ParseError):
+                      pass
+                  time.sleep(.5)
+              raise AssertionError("Pantalla de dictado sin los campos esperados: "+str(required)+"; último texto="+locals().get("all_text",""))
+          adb("shell","am","force-stop","pe.agendaclara.app")
+          adb("shell","am","start","-W","-n","pe.agendaclara.app/.SyllabusInsetsProbe","--ez","qa_schedule_transcript","true")
+          draft=snapshot(["Lo que dijiste:", "Literatura","Desde 08:00","Hasta 10:00","Añadir clase"])
+          def tap_value(nodes, value):
+              value=value.casefold()
+              candidates=[n for n in nodes if value in (n.get("text","").casefold(),n.get("content-desc","").casefold())]
+              candidates.sort(key=lambda n:(n.get("content-desc","").casefold()!=value,
+                  n.get("class","")=="android.widget.EditText" and not value.startswith("buscar"),
+                  n.get("clickable")!="true"))
+              e=candidates[0]
+              x,y,r,b=map(int,re.findall(r"\d+",e.get("bounds","")))
+              adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+          screens=Path(os.environ["RUNNER_TEMP"])/"task-picker-screens"
+          screens.mkdir(exist_ok=True)
+          def capture(name):
+              (screens/name).write_bytes(subprocess.check_output(("adb","exec-out","screencap","-p")))
+          tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
+          snapshot(["Sugerido: Literatura","Usar sugerencia"])
+          capture("05-cursos-selector.png")
+          tap_value(snapshot(["Categoría de íconos"]), "Categoría de íconos")
+          tap_value(snapshot(["Estudio y aprendizaje"]), "Estudio y aprendizaje")
+          tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
+          adb("shell","input","text","Lectura%sactiva")
+          tap_value(snapshot(["Lectura activa","1 ícono"]), "Lectura activa")
+          snapshot(["Usar Lectura activa","Lectura activa, seleccionado"])
+          capture("06-cursos-busqueda.png")
+          tap_value(snapshot(["Usar Lectura activa"]), "Usar Lectura activa")
+          tap_value(snapshot(["Cambiar icono del curso"]), "Cambiar icono del curso")
+          tap_value(snapshot(["Buscar íconos"]), "Buscar íconos")
+          adb("shell","input","text","Lectura%sactiva")
+          snapshot(["Lectura activa, seleccionado"])
+          tap_value(snapshot(["Cerrar selector de íconos"]), "Cerrar selector de íconos")
+          draft=snapshot(["Añadir clase","Desde 08:00","Hasta 10:00"])
+          print("COURSE_PICKER_GENERAL_ICON_PASS")
+          add=next(n for n in draft if n.get("text","").casefold()=="añadir clase")
+          x,y,r,b=map(int,re.findall(r"\d+",add.get("bounds","")))
+          adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+          snapshot(["Horario por voz","Literatura","Revisar y guardar horario"])
+          print("SCHEDULE_VOICE_TRANSCRIPT_TO_GRID_PASS")
+          adb("shell","am","force-stop","pe.agendaclara.app")
+          PY
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MoonVoiceProbe" android:exported="true"/><activity android:name=".SyllabusInsetsProbe" android:exported="true"/><activity android:name=".TaskNoteIconCatalogProbe" android:exported="true"/></application></manifest>' > AgendaClara/app/src/debug/AndroidManifest.xml
+          cp updates/qa_whatsapp/WhatsAppLinkUiProbe.java AgendaClara/app/src/debug/java/pe/agendaclara/app/
+          sed -i 's|</application>|<activity android:name=".WhatsAppLinkUiProbe" android:exported="true"/></application>|' AgendaClara/app/src/debug/AndroidManifest.xml
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname 'CN=Agenda Moonshine QA' -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+      - name: Permitir aceleración del emulador
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Validar la navegación, el horario y ambos editores en Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash updates/phase109/qa.sh && bash updates/qa_creation_redesign/qa_task_note_flow.sh && python3 "$RUNNER_TEMP/qa_voice_schedule.py" && bash updates/qa_creation_redesign/qa_insets.sh PHOTO_NAVIGATION_PASS && bash updates/qa_creation_redesign/qa_weekly_draft.sh && bash updates/qa_creation_redesign/qa_task_note_icon_store.sh && python3 updates/qa_whatsapp/qa_android_link.py
+      - name: Guardar capturas del selector en el emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agenda-selectores-catalogo-capturas
+          path: ${{ runner.temp }}/task-picker-screens/*.png
+          if-no-files-found: ignore
+          retention-days: 3

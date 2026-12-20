@@ -1,0 +1,1282 @@
+[
+  {
+    "key": "lectura_activa",
+    "title": "Lectura activa",
+    "category": "Estudio y aprendizaje",
+    "motif": "Libro abierto con marcador y subrayador",
+    "color": "azul cobalto",
+    "file": "ic_agenda_lectura_activa.png"
+  },
+  {
+    "key": "mapa_mental",
+    "title": "Mapa mental",
+    "category": "Estudio y aprendizaje",
+    "motif": "Tarjeta con nodos ramificados",
+    "color": "verde oliva",
+    "file": "ic_agenda_mapa_mental.png"
+  },
+  {
+    "key": "resumen",
+    "title": "Resumen",
+    "category": "Estudio y aprendizaje",
+    "motif": "Hoja con tres párrafos resumidos",
+    "color": "fucsia suave",
+    "file": "ic_agenda_resumen.png"
+  },
+  {
+    "key": "tarjetas_memoria",
+    "title": "Tarjetas de memoria",
+    "category": "Estudio y aprendizaje",
+    "motif": "Tarjetas superpuestas con esquinas redondas",
+    "color": "verde jade",
+    "file": "ic_agenda_tarjetas_memoria.png"
+  },
+  {
+    "key": "apuntes",
+    "title": "Apuntes",
+    "category": "Estudio y aprendizaje",
+    "motif": "Cuaderno de espiral con lápiz",
+    "color": "celeste",
+    "file": "ic_agenda_apuntes.png"
+  },
+  {
+    "key": "biblioteca",
+    "title": "Biblioteca",
+    "category": "Estudio y aprendizaje",
+    "motif": "Estante de volúmenes de pie",
+    "color": "verde bosque",
+    "file": "ic_agenda_biblioteca.png"
+  },
+  {
+    "key": "bibliografia",
+    "title": "Bibliografía",
+    "category": "Estudio y aprendizaje",
+    "motif": "Tres libros con separadores",
+    "color": "coral",
+    "file": "ic_agenda_bibliografia.png"
+  },
+  {
+    "key": "ficha_lectura",
+    "title": "Ficha de lectura",
+    "category": "Estudio y aprendizaje",
+    "motif": "Ficha perforada con libro miniatura",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_ficha_lectura.png"
+  },
+  {
+    "key": "tutoria",
+    "title": "Tutoría",
+    "category": "Estudio y aprendizaje",
+    "motif": "Dos personas frente a una libreta",
+    "color": "azul marino",
+    "file": "ic_agenda_tutoria.png"
+  },
+  {
+    "key": "grupo_estudio",
+    "title": "Grupo de estudio",
+    "category": "Estudio y aprendizaje",
+    "motif": "Tres estudiantes alrededor de una mesa",
+    "color": "ámbar",
+    "file": "ic_agenda_grupo_estudio.png"
+  },
+  {
+    "key": "exposicion",
+    "title": "Exposición",
+    "category": "Estudio y aprendizaje",
+    "motif": "Pizarra con atril",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_exposicion.png"
+  },
+  {
+    "key": "seminario",
+    "title": "Seminario",
+    "category": "Estudio y aprendizaje",
+    "motif": "Mesa circular con micrófono",
+    "color": "cobre",
+    "file": "ic_agenda_seminario.png"
+  },
+  {
+    "key": "laboratorio",
+    "title": "Laboratorio",
+    "category": "Estudio y aprendizaje",
+    "motif": "Gradilla de probetas",
+    "color": "turquesa",
+    "file": "ic_agenda_laboratorio.png"
+  },
+  {
+    "key": "practica_campo",
+    "title": "Práctica de campo",
+    "category": "Estudio y aprendizaje",
+    "motif": "Libreta con brújula",
+    "color": "azul petróleo",
+    "file": "ic_agenda_practica_campo.png"
+  },
+  {
+    "key": "portafolio",
+    "title": "Portafolio",
+    "category": "Estudio y aprendizaje",
+    "motif": "Carpeta anillada con pestañas",
+    "color": "azul hielo",
+    "file": "ic_agenda_portafolio.png"
+  },
+  {
+    "key": "proyecto_final",
+    "title": "Proyecto final",
+    "category": "Estudio y aprendizaje",
+    "motif": "Panel de presentación con sello",
+    "color": "terracota",
+    "file": "ic_agenda_proyecto_final.png"
+  },
+  {
+    "key": "intercambio",
+    "title": "Intercambio",
+    "category": "Estudio y aprendizaje",
+    "motif": "Dos maletas y flechas opuestas",
+    "color": "menta",
+    "file": "ic_agenda_intercambio.png"
+  },
+  {
+    "key": "idiomas",
+    "title": "Idiomas",
+    "category": "Estudio y aprendizaje",
+    "motif": "Dos bocadillos con alfabetos distintos",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_idiomas.png"
+  },
+  {
+    "key": "caligrafia",
+    "title": "Caligrafía",
+    "category": "Estudio y aprendizaje",
+    "motif": "Plumilla y trazo curvo",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_caligrafia.png"
+  },
+  {
+    "key": "lectura_critica",
+    "title": "Lectura crítica",
+    "category": "Estudio y aprendizaje",
+    "motif": "Lupa sobre un margen anotado",
+    "color": "melocotón",
+    "file": "ic_agenda_lectura_critica.png"
+  },
+  {
+    "key": "prioridad",
+    "title": "Prioridad",
+    "category": "Tareas y plazos",
+    "motif": "Bandera sobre un marcador de tarea",
+    "color": "ámbar",
+    "file": "ic_agenda_prioridad.png"
+  },
+  {
+    "key": "pendientes",
+    "title": "Pendientes",
+    "category": "Tareas y plazos",
+    "motif": "Bandeja vertical con hojas sin revisar",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_pendientes.png"
+  },
+  {
+    "key": "checklist",
+    "title": "Lista de control",
+    "category": "Tareas y plazos",
+    "motif": "Tres casillas con dos marcas",
+    "color": "cobre",
+    "file": "ic_agenda_checklist.png"
+  },
+  {
+    "key": "vencimiento",
+    "title": "Vencimiento",
+    "category": "Tareas y plazos",
+    "motif": "Hoja de calendario con reloj de arena",
+    "color": "turquesa",
+    "file": "ic_agenda_vencimiento.png"
+  },
+  {
+    "key": "entrega",
+    "title": "Entrega",
+    "category": "Tareas y plazos",
+    "motif": "Paquete con comprobante",
+    "color": "azul petróleo",
+    "file": "ic_agenda_entrega.png"
+  },
+  {
+    "key": "recordatorio",
+    "title": "Recordatorio",
+    "category": "Tareas y plazos",
+    "motif": "Campana con tarjeta de aviso",
+    "color": "azul hielo",
+    "file": "ic_agenda_recordatorio.png"
+  },
+  {
+    "key": "en_proceso",
+    "title": "En proceso",
+    "category": "Tareas y plazos",
+    "motif": "Círculo incompleto alrededor de documento",
+    "color": "terracota",
+    "file": "ic_agenda_en_proceso.png"
+  },
+  {
+    "key": "en_espera",
+    "title": "En espera",
+    "category": "Tareas y plazos",
+    "motif": "Reloj de arena junto a ficha",
+    "color": "menta",
+    "file": "ic_agenda_en_espera.png"
+  },
+  {
+    "key": "delegado",
+    "title": "Delegado",
+    "category": "Tareas y plazos",
+    "motif": "Mano entregando una ficha a otra",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_delegado.png"
+  },
+  {
+    "key": "revisar",
+    "title": "Revisar",
+    "category": "Tareas y plazos",
+    "motif": "Lupa y una marca sobre texto",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_revisar.png"
+  },
+  {
+    "key": "finalizado",
+    "title": "Finalizado",
+    "category": "Tareas y plazos",
+    "motif": "Sello de verificación sobre hoja",
+    "color": "melocotón",
+    "file": "ic_agenda_finalizado.png"
+  },
+  {
+    "key": "reprogramar",
+    "title": "Reprogramar",
+    "category": "Tareas y plazos",
+    "motif": "Calendario con flecha curva",
+    "color": "azul cobalto",
+    "file": "ic_agenda_reprogramar.png"
+  },
+  {
+    "key": "seguimiento",
+    "title": "Seguimiento",
+    "category": "Tareas y plazos",
+    "motif": "Ruta punteada con dos hitos",
+    "color": "verde oliva",
+    "file": "ic_agenda_seguimiento.png"
+  },
+  {
+    "key": "proxima_accion",
+    "title": "Próxima acción",
+    "category": "Tareas y plazos",
+    "motif": "Ficha con flecha al siguiente paso",
+    "color": "fucsia suave",
+    "file": "ic_agenda_proxima_accion.png"
+  },
+  {
+    "key": "bloqueo",
+    "title": "Bloqueo",
+    "category": "Tareas y plazos",
+    "motif": "Barrera encima de un bloque",
+    "color": "verde jade",
+    "file": "ic_agenda_bloqueo.png"
+  },
+  {
+    "key": "urgente",
+    "title": "Urgente",
+    "category": "Tareas y plazos",
+    "motif": "Triángulo de exclamación sobre ficha",
+    "color": "celeste",
+    "file": "ic_agenda_urgente.png"
+  },
+  {
+    "key": "hito",
+    "title": "Hito",
+    "category": "Tareas y plazos",
+    "motif": "Pequeña bandera en la cima",
+    "color": "verde bosque",
+    "file": "ic_agenda_hito.png"
+  },
+  {
+    "key": "rutina",
+    "title": "Rutina",
+    "category": "Tareas y plazos",
+    "motif": "Secuencia circular alrededor de marcas",
+    "color": "coral",
+    "file": "ic_agenda_rutina.png"
+  },
+  {
+    "key": "preparar",
+    "title": "Preparar",
+    "category": "Tareas y plazos",
+    "motif": "Caja abierta con materiales ordenados",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_preparar.png"
+  },
+  {
+    "key": "objetivo",
+    "title": "Objetivo",
+    "category": "Tareas y plazos",
+    "motif": "Diana y flecha clavada",
+    "color": "azul marino",
+    "file": "ic_agenda_objetivo.png"
+  },
+  {
+    "key": "nota_adhesiva",
+    "title": "Nota adhesiva",
+    "category": "Notas y organización",
+    "motif": "Papel cuadrado con esquina levantada",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_nota_adhesiva.png"
+  },
+  {
+    "key": "idea",
+    "title": "Idea",
+    "category": "Notas y organización",
+    "motif": "Bombilla iluminando una línea de texto",
+    "color": "melocotón",
+    "file": "ic_agenda_idea.png"
+  },
+  {
+    "key": "borrador",
+    "title": "Borrador",
+    "category": "Notas y organización",
+    "motif": "Papel rayado y borrador",
+    "color": "azul cobalto",
+    "file": "ic_agenda_borrador.png"
+  },
+  {
+    "key": "archivo",
+    "title": "Archivo",
+    "category": "Notas y organización",
+    "motif": "Caja archivadora con etiqueta",
+    "color": "verde oliva",
+    "file": "ic_agenda_archivo.png"
+  },
+  {
+    "key": "carpeta",
+    "title": "Carpeta",
+    "category": "Notas y organización",
+    "motif": "Carpeta con separadores sobresalientes",
+    "color": "fucsia suave",
+    "file": "ic_agenda_carpeta.png"
+  },
+  {
+    "key": "etiqueta",
+    "title": "Etiqueta",
+    "category": "Notas y organización",
+    "motif": "Etiqueta con perforación y cordón",
+    "color": "verde jade",
+    "file": "ic_agenda_etiqueta.png"
+  },
+  {
+    "key": "favorito",
+    "title": "Favorito",
+    "category": "Notas y organización",
+    "motif": "Estrella dentro de un marcador",
+    "color": "celeste",
+    "file": "ic_agenda_favorito.png"
+  },
+  {
+    "key": "diario",
+    "title": "Diario",
+    "category": "Notas y organización",
+    "motif": "Libreta cerrada con banda elástica",
+    "color": "verde bosque",
+    "file": "ic_agenda_diario.png"
+  },
+  {
+    "key": "bitacora",
+    "title": "Bitácora",
+    "category": "Notas y organización",
+    "motif": "Cuaderno con registro fechado y brújula",
+    "color": "coral",
+    "file": "ic_agenda_bitacora.png"
+  },
+  {
+    "key": "plantilla",
+    "title": "Plantilla",
+    "category": "Notas y organización",
+    "motif": "Dos hojas con estructura cuadriculada",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_plantilla.png"
+  },
+  {
+    "key": "referencia",
+    "title": "Referencia",
+    "category": "Notas y organización",
+    "motif": "Marcador sobresaliendo de un volumen",
+    "color": "azul marino",
+    "file": "ic_agenda_referencia.png"
+  },
+  {
+    "key": "cita_textual",
+    "title": "Cita textual",
+    "category": "Notas y organización",
+    "motif": "Comillas grandes sobre ficha",
+    "color": "ámbar",
+    "file": "ic_agenda_cita_textual.png"
+  },
+  {
+    "key": "enlace",
+    "title": "Enlace",
+    "category": "Notas y organización",
+    "motif": "Dos eslabones enlazados",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_enlace.png"
+  },
+  {
+    "key": "adjunto",
+    "title": "Adjunto",
+    "category": "Notas y organización",
+    "motif": "Clip sujetando un papel",
+    "color": "cobre",
+    "file": "ic_agenda_adjunto.png"
+  },
+  {
+    "key": "anotacion",
+    "title": "Anotación",
+    "category": "Notas y organización",
+    "motif": "Papel con marca en el margen",
+    "color": "turquesa",
+    "file": "ic_agenda_anotacion.png"
+  },
+  {
+    "key": "acta",
+    "title": "Acta",
+    "category": "Notas y organización",
+    "motif": "Documento con dos firmas",
+    "color": "azul petróleo",
+    "file": "ic_agenda_acta.png"
+  },
+  {
+    "key": "acta_reunion",
+    "title": "Acta de reunión",
+    "category": "Notas y organización",
+    "motif": "Mesa con documento central",
+    "color": "azul hielo",
+    "file": "ic_agenda_acta_reunion.png"
+  },
+  {
+    "key": "recorte",
+    "title": "Recorte",
+    "category": "Notas y organización",
+    "motif": "Tijeras junto a un recorte",
+    "color": "terracota",
+    "file": "ic_agenda_recorte.png"
+  },
+  {
+    "key": "clasificar",
+    "title": "Clasificar",
+    "category": "Notas y organización",
+    "motif": "Tres tarjetas entrando en cajones",
+    "color": "menta",
+    "file": "ic_agenda_clasificar.png"
+  },
+  {
+    "key": "archivo_personal",
+    "title": "Archivo personal",
+    "category": "Notas y organización",
+    "motif": "Archivador con silueta personal",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_archivo_personal.png"
+  },
+  {
+    "key": "semana",
+    "title": "Semana",
+    "category": "Tiempo y calendario",
+    "motif": "Calendario con una fila marcada",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_semana.png"
+  },
+  {
+    "key": "mes",
+    "title": "Mes",
+    "category": "Tiempo y calendario",
+    "motif": "Calendario mensual con cuadrícula completa",
+    "color": "azul marino",
+    "file": "ic_agenda_mes.png"
+  },
+  {
+    "key": "hoy",
+    "title": "Hoy",
+    "category": "Tiempo y calendario",
+    "motif": "Página de calendario con punto destacado",
+    "color": "ámbar",
+    "file": "ic_agenda_hoy.png"
+  },
+  {
+    "key": "plan_semanal",
+    "title": "Plan semanal",
+    "category": "Tiempo y calendario",
+    "motif": "Agenda abierta por columnas de día",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_plan_semanal.png"
+  },
+  {
+    "key": "bloque_horario",
+    "title": "Bloque horario",
+    "category": "Tiempo y calendario",
+    "motif": "Tres bloques coloreados en una columna",
+    "color": "cobre",
+    "file": "ic_agenda_bloque_horario.png"
+  },
+  {
+    "key": "temporizador",
+    "title": "Temporizador",
+    "category": "Tiempo y calendario",
+    "motif": "Temporizador de cocina con perilla",
+    "color": "turquesa",
+    "file": "ic_agenda_temporizador.png"
+  },
+  {
+    "key": "cronometro",
+    "title": "Cronómetro",
+    "category": "Tiempo y calendario",
+    "motif": "Cronómetro con botón superior",
+    "color": "azul petróleo",
+    "file": "ic_agenda_cronometro.png"
+  },
+  {
+    "key": "enfoque",
+    "title": "Enfoque",
+    "category": "Tiempo y calendario",
+    "motif": "Punto central en marco de cuatro esquinas",
+    "color": "azul hielo",
+    "file": "ic_agenda_enfoque.png"
+  },
+  {
+    "key": "pausa",
+    "title": "Pausa",
+    "category": "Tiempo y calendario",
+    "motif": "Dos barras de pausa y ondas suaves",
+    "color": "terracota",
+    "file": "ic_agenda_pausa.png"
+  },
+  {
+    "key": "descanso",
+    "title": "Descanso",
+    "category": "Tiempo y calendario",
+    "motif": "Taza y cojín",
+    "color": "menta",
+    "file": "ic_agenda_descanso.png"
+  },
+  {
+    "key": "cita",
+    "title": "Cita",
+    "category": "Tiempo y calendario",
+    "motif": "Calendario pequeño junto a bocadillo",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_cita.png"
+  },
+  {
+    "key": "reunion",
+    "title": "Reunión",
+    "category": "Tiempo y calendario",
+    "motif": "Dos sillas ante una mesa",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_reunion.png"
+  },
+  {
+    "key": "turno",
+    "title": "Turno",
+    "category": "Tiempo y calendario",
+    "motif": "Tarjeta de turno y reloj de pared",
+    "color": "melocotón",
+    "file": "ic_agenda_turno.png"
+  },
+  {
+    "key": "feriado",
+    "title": "Feriado",
+    "category": "Tiempo y calendario",
+    "motif": "Calendario con guirnalda",
+    "color": "azul cobalto",
+    "file": "ic_agenda_feriado.png"
+  },
+  {
+    "key": "fecha_importante",
+    "title": "Fecha importante",
+    "category": "Tiempo y calendario",
+    "motif": "Día señalado con una estrella",
+    "color": "verde oliva",
+    "file": "ic_agenda_fecha_importante.png"
+  },
+  {
+    "key": "aniversario",
+    "title": "Aniversario",
+    "category": "Tiempo y calendario",
+    "motif": "Página de calendario y cinta conmemorativa",
+    "color": "fucsia suave",
+    "file": "ic_agenda_aniversario.png"
+  },
+  {
+    "key": "cumpleanos",
+    "title": "Cumpleaños",
+    "category": "Tiempo y calendario",
+    "motif": "Pastel pequeño con vela encendida",
+    "color": "verde jade",
+    "file": "ic_agenda_cumpleanos.png"
+  },
+  {
+    "key": "alarma",
+    "title": "Alarma",
+    "category": "Tiempo y calendario",
+    "motif": "Despertador con dos campanas",
+    "color": "celeste",
+    "file": "ic_agenda_alarma.png"
+  },
+  {
+    "key": "inicio",
+    "title": "Inicio",
+    "category": "Tiempo y calendario",
+    "motif": "Flecha que sale de una línea de partida",
+    "color": "verde bosque",
+    "file": "ic_agenda_inicio.png"
+  },
+  {
+    "key": "fin",
+    "title": "Fin",
+    "category": "Tiempo y calendario",
+    "motif": "Bandera a cuadros al lado de una línea",
+    "color": "coral",
+    "file": "ic_agenda_fin.png"
+  },
+  {
+    "key": "compras",
+    "title": "Compras",
+    "category": "Vida diaria y bienestar",
+    "motif": "Bolsa con productos asomando",
+    "color": "menta",
+    "file": "ic_agenda_compras.png"
+  },
+  {
+    "key": "presupuesto",
+    "title": "Presupuesto",
+    "category": "Vida diaria y bienestar",
+    "motif": "Monedas junto a hoja de previsión",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_presupuesto.png"
+  },
+  {
+    "key": "pago",
+    "title": "Pago",
+    "category": "Vida diaria y bienestar",
+    "motif": "Recibo al lado de tarjeta",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_pago.png"
+  },
+  {
+    "key": "ahorro",
+    "title": "Ahorro",
+    "category": "Vida diaria y bienestar",
+    "motif": "Alcancía con moneda",
+    "color": "melocotón",
+    "file": "ic_agenda_ahorro.png"
+  },
+  {
+    "key": "casa",
+    "title": "Casa",
+    "category": "Vida diaria y bienestar",
+    "motif": "Hogar con puerta y planta exterior",
+    "color": "azul cobalto",
+    "file": "ic_agenda_casa.png"
+  },
+  {
+    "key": "limpieza",
+    "title": "Limpieza",
+    "category": "Vida diaria y bienestar",
+    "motif": "Escoba y destellos de limpieza",
+    "color": "verde oliva",
+    "file": "ic_agenda_limpieza.png"
+  },
+  {
+    "key": "alimentacion",
+    "title": "Alimentación",
+    "category": "Vida diaria y bienestar",
+    "motif": "Plato con porciones y cubiertos",
+    "color": "fucsia suave",
+    "file": "ic_agenda_alimentacion.png"
+  },
+  {
+    "key": "agua",
+    "title": "Agua",
+    "category": "Vida diaria y bienestar",
+    "motif": "Botella de agua con una gota",
+    "color": "verde jade",
+    "file": "ic_agenda_agua.png"
+  },
+  {
+    "key": "medicacion",
+    "title": "Medicación",
+    "category": "Vida diaria y bienestar",
+    "motif": "Blíster y pastilla separada",
+    "color": "celeste",
+    "file": "ic_agenda_medicacion.png"
+  },
+  {
+    "key": "cita_medica",
+    "title": "Cita médica",
+    "category": "Vida diaria y bienestar",
+    "motif": "Calendario y estetoscopio",
+    "color": "verde bosque",
+    "file": "ic_agenda_cita_medica.png"
+  },
+  {
+    "key": "sueno",
+    "title": "Sueño",
+    "category": "Vida diaria y bienestar",
+    "motif": "Media luna junto a una almohada",
+    "color": "coral",
+    "file": "ic_agenda_sueno.png"
+  },
+  {
+    "key": "bienestar",
+    "title": "Bienestar",
+    "category": "Vida diaria y bienestar",
+    "motif": "Manos rodeando una hoja",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_bienestar.png"
+  },
+  {
+    "key": "meditacion",
+    "title": "Meditación",
+    "category": "Vida diaria y bienestar",
+    "motif": "Persona sentada con círculos suaves",
+    "color": "azul marino",
+    "file": "ic_agenda_meditacion.png"
+  },
+  {
+    "key": "caminata",
+    "title": "Caminata",
+    "category": "Vida diaria y bienestar",
+    "motif": "Zapatilla sobre sendero curvo",
+    "color": "ámbar",
+    "file": "ic_agenda_caminata.png"
+  },
+  {
+    "key": "bicicleta",
+    "title": "Bicicleta",
+    "category": "Vida diaria y bienestar",
+    "motif": "Bicicleta de perfil",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_bicicleta.png"
+  },
+  {
+    "key": "mascota",
+    "title": "Mascota",
+    "category": "Vida diaria y bienestar",
+    "motif": "Pata y pequeño plato",
+    "color": "cobre",
+    "file": "ic_agenda_mascota.png"
+  },
+  {
+    "key": "familia",
+    "title": "Familia",
+    "category": "Vida diaria y bienestar",
+    "motif": "Grupo de varias edades",
+    "color": "turquesa",
+    "file": "ic_agenda_familia.png"
+  },
+  {
+    "key": "huerto",
+    "title": "Huerto",
+    "category": "Vida diaria y bienestar",
+    "motif": "Plantón en maceta con herramienta",
+    "color": "azul petróleo",
+    "file": "ic_agenda_huerto.png"
+  },
+  {
+    "key": "reciclaje",
+    "title": "Reciclaje",
+    "category": "Vida diaria y bienestar",
+    "motif": "Papel y botella con flechas",
+    "color": "azul hielo",
+    "file": "ic_agenda_reciclaje.png"
+  },
+  {
+    "key": "viaje",
+    "title": "Viaje",
+    "category": "Vida diaria y bienestar",
+    "motif": "Maleta de ruedas con etiqueta",
+    "color": "terracota",
+    "file": "ic_agenda_viaje.png"
+  },
+  {
+    "key": "correo",
+    "title": "Correo",
+    "category": "Trabajo y comunicación",
+    "motif": "Sobre abierto con hoja",
+    "color": "verde bosque",
+    "file": "ic_agenda_correo.png"
+  },
+  {
+    "key": "llamada",
+    "title": "Llamada",
+    "category": "Trabajo y comunicación",
+    "motif": "Auricular con ondas",
+    "color": "coral",
+    "file": "ic_agenda_llamada.png"
+  },
+  {
+    "key": "mensaje",
+    "title": "Mensaje",
+    "category": "Trabajo y comunicación",
+    "motif": "Bocadillo con tres puntos",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_mensaje.png"
+  },
+  {
+    "key": "videollamada",
+    "title": "Videollamada",
+    "category": "Trabajo y comunicación",
+    "motif": "Pantalla con rostro y cámara",
+    "color": "azul marino",
+    "file": "ic_agenda_videollamada.png"
+  },
+  {
+    "key": "equipo",
+    "title": "Equipo",
+    "category": "Trabajo y comunicación",
+    "motif": "Grupo alineado en semicírculo",
+    "color": "ámbar",
+    "file": "ic_agenda_equipo.png"
+  },
+  {
+    "key": "cliente",
+    "title": "Cliente",
+    "category": "Trabajo y comunicación",
+    "motif": "Persona con un apretón de manos",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_cliente.png"
+  },
+  {
+    "key": "contacto",
+    "title": "Contacto",
+    "category": "Trabajo y comunicación",
+    "motif": "Tarjeta personal con silueta",
+    "color": "cobre",
+    "file": "ic_agenda_contacto.png"
+  },
+  {
+    "key": "entrevista",
+    "title": "Entrevista",
+    "category": "Trabajo y comunicación",
+    "motif": "Dos sillas con micrófono intermedio",
+    "color": "turquesa",
+    "file": "ic_agenda_entrevista.png"
+  },
+  {
+    "key": "propuesta",
+    "title": "Propuesta",
+    "category": "Trabajo y comunicación",
+    "motif": "Documento con sello abierto",
+    "color": "azul petróleo",
+    "file": "ic_agenda_propuesta.png"
+  },
+  {
+    "key": "contrato",
+    "title": "Contrato",
+    "category": "Trabajo y comunicación",
+    "motif": "Documento con pluma y firma",
+    "color": "azul hielo",
+    "file": "ic_agenda_contrato.png"
+  },
+  {
+    "key": "factura",
+    "title": "Factura",
+    "category": "Trabajo y comunicación",
+    "motif": "Recibo con columnas y símbolo de cobro",
+    "color": "terracota",
+    "file": "ic_agenda_factura.png"
+  },
+  {
+    "key": "inventario",
+    "title": "Inventario",
+    "category": "Trabajo y comunicación",
+    "motif": "Estantería con cajas numeradas",
+    "color": "menta",
+    "file": "ic_agenda_inventario.png"
+  },
+  {
+    "key": "envio",
+    "title": "Envío",
+    "category": "Trabajo y comunicación",
+    "motif": "Camión con paquete",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_envio.png"
+  },
+  {
+    "key": "atencion",
+    "title": "Atención",
+    "category": "Trabajo y comunicación",
+    "motif": "Auriculares con micrófono",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_atencion.png"
+  },
+  {
+    "key": "ventas",
+    "title": "Ventas",
+    "category": "Trabajo y comunicación",
+    "motif": "Mostrador y bolsa etiquetada",
+    "color": "melocotón",
+    "file": "ic_agenda_ventas.png"
+  },
+  {
+    "key": "presentacion",
+    "title": "Presentación",
+    "category": "Trabajo y comunicación",
+    "motif": "Pantalla con gráfico de columnas",
+    "color": "azul cobalto",
+    "file": "ic_agenda_presentacion.png"
+  },
+  {
+    "key": "taller",
+    "title": "Taller",
+    "category": "Trabajo y comunicación",
+    "motif": "Mesa de trabajo con herramientas",
+    "color": "verde oliva",
+    "file": "ic_agenda_taller.png"
+  },
+  {
+    "key": "mantenimiento",
+    "title": "Mantenimiento",
+    "category": "Trabajo y comunicación",
+    "motif": "Llave fija y engranaje",
+    "color": "fucsia suave",
+    "file": "ic_agenda_mantenimiento.png"
+  },
+  {
+    "key": "credencial",
+    "title": "Credencial",
+    "category": "Trabajo y comunicación",
+    "motif": "Tarjeta con foto sobre cordón",
+    "color": "verde jade",
+    "file": "ic_agenda_credencial.png"
+  },
+  {
+    "key": "sede",
+    "title": "Sede",
+    "category": "Trabajo y comunicación",
+    "motif": "Edificio de oficinas con entrada señalada",
+    "color": "celeste",
+    "file": "ic_agenda_sede.png"
+  },
+  {
+    "key": "computadora",
+    "title": "Computadora",
+    "category": "Tecnología y creación",
+    "motif": "Portátil con pantalla encendida",
+    "color": "azul hielo",
+    "file": "ic_agenda_computadora.png"
+  },
+  {
+    "key": "codigo",
+    "title": "Código",
+    "category": "Tecnología y creación",
+    "motif": "Ventana con corchetes y cursor",
+    "color": "terracota",
+    "file": "ic_agenda_codigo.png"
+  },
+  {
+    "key": "datos",
+    "title": "Datos",
+    "category": "Tecnología y creación",
+    "motif": "Tabla con celdas seleccionadas",
+    "color": "menta",
+    "file": "ic_agenda_datos.png"
+  },
+  {
+    "key": "nube",
+    "title": "Nube",
+    "category": "Tecnología y creación",
+    "motif": "Nube con bandeja y flecha de subida",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_nube.png"
+  },
+  {
+    "key": "respaldo",
+    "title": "Respaldo",
+    "category": "Tecnología y creación",
+    "motif": "Dos discos conectados por flecha",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_respaldo.png"
+  },
+  {
+    "key": "privacidad",
+    "title": "Privacidad",
+    "category": "Tecnología y creación",
+    "motif": "Escudo con ojo cubierto",
+    "color": "melocotón",
+    "file": "ic_agenda_privacidad.png"
+  },
+  {
+    "key": "impresion",
+    "title": "Impresión",
+    "category": "Tecnología y creación",
+    "motif": "Impresora expulsando hoja",
+    "color": "azul cobalto",
+    "file": "ic_agenda_impresion.png"
+  },
+  {
+    "key": "escaneo",
+    "title": "Escaneo",
+    "category": "Tecnología y creación",
+    "motif": "Escáner con página y haz horizontal",
+    "color": "verde oliva",
+    "file": "ic_agenda_escaneo.png"
+  },
+  {
+    "key": "microfono",
+    "title": "Micrófono",
+    "category": "Tecnología y creación",
+    "motif": "Micrófono en pie con indicador",
+    "color": "fucsia suave",
+    "file": "ic_agenda_microfono.png"
+  },
+  {
+    "key": "audio",
+    "title": "Audio",
+    "category": "Tecnología y creación",
+    "motif": "Onda sobre controles de sonido",
+    "color": "verde jade",
+    "file": "ic_agenda_audio.png"
+  },
+  {
+    "key": "video",
+    "title": "Video",
+    "category": "Tecnología y creación",
+    "motif": "Claqueta con botón reproducir",
+    "color": "celeste",
+    "file": "ic_agenda_video.png"
+  },
+  {
+    "key": "edicion",
+    "title": "Edición",
+    "category": "Tecnología y creación",
+    "motif": "Línea de tiempo con cursor y corte",
+    "color": "verde bosque",
+    "file": "ic_agenda_edicion.png"
+  },
+  {
+    "key": "ilustracion",
+    "title": "Ilustración",
+    "category": "Tecnología y creación",
+    "motif": "Pincel junto a una figura dibujada",
+    "color": "coral",
+    "file": "ic_agenda_ilustracion.png"
+  },
+  {
+    "key": "paleta",
+    "title": "Paleta de colores",
+    "category": "Tecnología y creación",
+    "motif": "Paleta con cuatro muestras de pintura",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_paleta.png"
+  },
+  {
+    "key": "animacion",
+    "title": "Animación",
+    "category": "Tecnología y creación",
+    "motif": "Tres fotogramas de una figura en salto",
+    "color": "azul marino",
+    "file": "ic_agenda_animacion.png"
+  },
+  {
+    "key": "maqueta",
+    "title": "Maqueta",
+    "category": "Tecnología y creación",
+    "motif": "Pantalla pequeña con recuadros móviles",
+    "color": "ámbar",
+    "file": "ic_agenda_maqueta.png"
+  },
+  {
+    "key": "publicacion",
+    "title": "Publicación",
+    "category": "Tecnología y creación",
+    "motif": "Página gráfica al lado de megáfono",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_publicacion.png"
+  },
+  {
+    "key": "composicion",
+    "title": "Composición",
+    "category": "Tecnología y creación",
+    "motif": "Partitura con dos notas y lápiz",
+    "color": "cobre",
+    "file": "ic_agenda_composicion.png"
+  },
+  {
+    "key": "grabacion",
+    "title": "Grabación",
+    "category": "Tecnología y creación",
+    "motif": "Dispositivo de grabación con un punto rojo",
+    "color": "turquesa",
+    "file": "ic_agenda_grabacion.png"
+  },
+  {
+    "key": "herramientas",
+    "title": "Herramientas",
+    "category": "Tecnología y creación",
+    "motif": "Caja con destornillador y alicate",
+    "color": "azul petróleo",
+    "file": "ic_agenda_herramientas.png"
+  },
+  {
+    "key": "hipotesis",
+    "title": "Hipótesis",
+    "category": "Investigación y proyectos",
+    "motif": "Hoja con signo de interrogación y flecha de prueba",
+    "color": "verde jade",
+    "file": "ic_agenda_hipotesis.png"
+  },
+  {
+    "key": "metodologia",
+    "title": "Metodología",
+    "category": "Investigación y proyectos",
+    "motif": "Diagrama de pasos conectado",
+    "color": "celeste",
+    "file": "ic_agenda_metodologia.png"
+  },
+  {
+    "key": "encuesta",
+    "title": "Encuesta",
+    "category": "Investigación y proyectos",
+    "motif": "Cuestionario con círculos marcados",
+    "color": "verde bosque",
+    "file": "ic_agenda_encuesta.png"
+  },
+  {
+    "key": "entrevista_campo",
+    "title": "Entrevista de campo",
+    "category": "Investigación y proyectos",
+    "motif": "Grabadora junto a libreta de campo",
+    "color": "coral",
+    "file": "ic_agenda_entrevista_campo.png"
+  },
+  {
+    "key": "protocolo",
+    "title": "Protocolo",
+    "category": "Investigación y proyectos",
+    "motif": "Lista numerada bajo una carpeta",
+    "color": "rojo ladrillo",
+    "file": "ic_agenda_protocolo.png"
+  },
+  {
+    "key": "muestreo",
+    "title": "Muestreo",
+    "category": "Investigación y proyectos",
+    "motif": "Puntos seleccionados dentro de un conjunto",
+    "color": "azul marino",
+    "file": "ic_agenda_muestreo.png"
+  },
+  {
+    "key": "medicion",
+    "title": "Medición",
+    "category": "Investigación y proyectos",
+    "motif": "Regla junto a calibrador",
+    "color": "ámbar",
+    "file": "ic_agenda_medicion.png"
+  },
+  {
+    "key": "observacion",
+    "title": "Observación",
+    "category": "Investigación y proyectos",
+    "motif": "Ojo sobre una ficha pautada",
+    "color": "amarillo dorado",
+    "file": "ic_agenda_observacion.png"
+  },
+  {
+    "key": "analisis",
+    "title": "Análisis",
+    "category": "Investigación y proyectos",
+    "motif": "Lupa sobre gráfico de barras",
+    "color": "cobre",
+    "file": "ic_agenda_analisis.png"
+  },
+  {
+    "key": "experimento",
+    "title": "Experimento",
+    "category": "Investigación y proyectos",
+    "motif": "Dos vasos de precipitado y una pipeta",
+    "color": "turquesa",
+    "file": "ic_agenda_experimento.png"
+  },
+  {
+    "key": "resultados",
+    "title": "Resultados",
+    "category": "Investigación y proyectos",
+    "motif": "Hoja con gráfico ascendente y datos",
+    "color": "azul petróleo",
+    "file": "ic_agenda_resultados.png"
+  },
+  {
+    "key": "comparacion",
+    "title": "Comparación",
+    "category": "Investigación y proyectos",
+    "motif": "Dos gráficas lado a lado con una línea divisoria",
+    "color": "azul hielo",
+    "file": "ic_agenda_comparacion.png"
+  },
+  {
+    "key": "revision_pares",
+    "title": "Revisión por pares",
+    "category": "Investigación y proyectos",
+    "motif": "Dos documentos con marcas cruzadas",
+    "color": "terracota",
+    "file": "ic_agenda_revision_pares.png"
+  },
+  {
+    "key": "manuscrito",
+    "title": "Manuscrito",
+    "category": "Investigación y proyectos",
+    "motif": "Montón de páginas con correcciones a mano",
+    "color": "menta",
+    "file": "ic_agenda_manuscrito.png"
+  },
+  {
+    "key": "evidencia",
+    "title": "Evidencia",
+    "category": "Investigación y proyectos",
+    "motif": "Documento sujeto a una lente de aumento",
+    "color": "naranja mandarina",
+    "file": "ic_agenda_evidencia.png"
+  },
+  {
+    "key": "fuente_primaria",
+    "title": "Fuente primaria",
+    "category": "Investigación y proyectos",
+    "motif": "Pergamino con pequeño sello",
+    "color": "rosa frambuesa",
+    "file": "ic_agenda_fuente_primaria.png"
+  },
+  {
+    "key": "estadistica_aplicada",
+    "title": "Estadística aplicada",
+    "category": "Investigación y proyectos",
+    "motif": "Histograma con curva",
+    "color": "melocotón",
+    "file": "ic_agenda_estadistica_aplicada.png"
+  },
+  {
+    "key": "informe",
+    "title": "Informe",
+    "category": "Investigación y proyectos",
+    "motif": "Dossier con gráfico y pestañas",
+    "color": "azul cobalto",
+    "file": "ic_agenda_informe.png"
+  },
+  {
+    "key": "tesis",
+    "title": "Tesis",
+    "category": "Investigación y proyectos",
+    "motif": "Volumen encuadernado con birrete",
+    "color": "verde oliva",
+    "file": "ic_agenda_tesis.png"
+  },
+  {
+    "key": "congreso",
+    "title": "Congreso",
+    "category": "Investigación y proyectos",
+    "motif": "Auditorio con proyector",
+    "color": "fucsia suave",
+    "file": "ic_agenda_congreso.png"
+  }
+]
