@@ -38,11 +38,54 @@ public final class TaskNoteIconCatalogProbe extends Activity {
             }
         }
     }
-    private void visible(RemoteViews rows,int id,boolean wanted){
+    private void visible(RemoteViews rows,int id,int expected){
+        boolean wanted=expected!=0;
         View root=rows.apply(this,null);
         View image=root.findViewById(id);
         require(image!=null&&image.getVisibility()==(wanted?View.VISIBLE:View.GONE),"optional widget icon");
-        if(wanted)require(((android.widget.ImageView)image).getDrawable()!=null,"widget icon rendered");
+        if(wanted){
+            android.graphics.drawable.Drawable got=((android.widget.ImageView)image).getDrawable(), need=getDrawable(expected);
+            require(got instanceof android.graphics.drawable.BitmapDrawable&&need instanceof android.graphics.drawable.BitmapDrawable,
+                    "widget PNG rendered");
+            require(((android.graphics.drawable.BitmapDrawable)got).getBitmap().sameAs(
+                    ((android.graphics.drawable.BitmapDrawable)need).getBitmap()),"widget rendered the saved icon");
+        }
+    }
+    private void academic(Task saved,String token){
+        RemoteViews rows=new RemoteViews(getPackageName(),R.layout.widget_today_course);
+        int task=R.id.today_course_tasks_icon_1, exam=R.id.today_course_exams_icon_1;
+        java.time.LocalDate day=java.time.LocalDate.now();
+        java.util.List<Task> entries=java.util.Collections.singletonList(saved);
+        AcademicWeekWidget.showPending(this,rows,R.id.today_course_tasks,R.id.today_course_tasks_more,
+            new int[]{R.id.today_course_tasks_item_1},new int[]{R.id.today_course_tasks_title_1},
+            new int[]{R.id.today_course_tasks_date_1},new int[]{task},entries,1,false,day);
+        visible(rows,task,ItemCatalogIcon.drawable(this,saved.iconKey));
+        Task other=new Task();other.title=token;other.iconKey="compras";
+        require(ItemCatalogIcon.drawable(this,other.iconKey)!=0,"distinct exam icon");
+        java.util.List<Task> exams=java.util.Collections.singletonList(other);
+        AcademicWeekWidget.showPending(this,rows,R.id.today_course_exams,R.id.today_course_exams_more,
+            new int[]{R.id.today_course_exams_item_1},new int[]{R.id.today_course_exams_title_1},
+            new int[]{R.id.today_course_exams_date_1},new int[]{exam},exams,1,false,day);
+        visible(rows,exam,ItemCatalogIcon.drawable(this,other.iconKey));
+        AcademicWeekWidget.showPending(this,rows,R.id.today_course_exams,R.id.today_course_exams_more,
+            new int[]{R.id.today_course_exams_item_1},new int[]{R.id.today_course_exams_title_1},
+            new int[]{R.id.today_course_exams_date_1},new int[]{exam},exams,1,true,day);
+        visible(rows,exam,0);
+        ScheduleEntry entry=new ScheduleEntry();entry.scheduleId=token;entry.course="Literatura";entry.courseIcon="musica";
+        ScheduleDatabase db=ScheduleDatabase.get(this);
+        try{
+            require(db.save(entry),"save synthetic course");
+            CourseIconAppearance.renderWidget(rows,this,R.id.today_course_icon,entry,false);
+            visible(rows,R.id.today_course_icon,R.drawable.ic_subject_musica);
+            for(int layout:new int[]{R.layout.widget_academic_day,R.layout.widget_academic_day_compact}){
+                RemoteViews card=new RemoteViews(getPackageName(),layout);
+                CourseIconAppearance.renderWidget(card,this,R.id.academic_day_course_icon_1,entry,false);
+                visible(card,R.id.academic_day_course_icon_1,R.drawable.ic_subject_musica);
+                CourseIconAppearance.renderWidget(card,this,R.id.academic_day_course_icon_1,entry,true);
+                visible(card,R.id.academic_day_course_icon_1,R.drawable.ic_subject_general);
+            }
+        }finally{db.deleteProfile(token);}
+        Log.i(TAG,"ACADEMIC_WIDGET_SAVED_ICONS_PASS");
     }
     private void run() throws Exception {
         verifyMigration("tasks",true);verifyMigration("sticky_notes",false);
@@ -60,11 +103,12 @@ public final class TaskNoteIconCatalogProbe extends Activity {
             tasks.save(t);notes.save(n);
             require(key.equals(tasks.find(t.id).iconKey),"task icon persisted");
             require(key.equals(notes.find(n.id).iconKey),"note icon persisted");
-            visible(TaskWidget.row(this,tasks.find(t.id)),R.id.row_catalog_icon,true);
-            visible(StickyNotesWidget.row(this,notes.find(n.id),false),R.id.sticky_catalog_icon,true);
-            visible(StickyNotesWidget.row(this,notes.find(n.id),true),R.id.sticky_catalog_icon,true);
+            visible(TaskWidget.row(this,tasks.find(t.id)),R.id.row_catalog_icon,ItemCatalogIcon.drawable(this,key));
+            visible(StickyNotesWidget.row(this,notes.find(n.id),false),R.id.sticky_catalog_icon,ItemCatalogIcon.drawable(this,key));
+            visible(StickyNotesWidget.row(this,notes.find(n.id),true),R.id.sticky_catalog_icon,ItemCatalogIcon.drawable(this,key));
+            academic(tasks.find(t.id),token);
             n.iconKey="";notes.save(n);
-            visible(StickyNotesWidget.row(this,notes.find(n.id),true),R.id.sticky_catalog_icon,false);
+            visible(StickyNotesWidget.row(this,notes.find(n.id),true),R.id.sticky_catalog_icon,0);
             byte[] exported=TaskBackup.exportBytes(this);
             JSONArray rows=new JSONObject(new String(exported,StandardCharsets.UTF_8)).getJSONArray("tasks");
             boolean found=false;
@@ -86,7 +130,7 @@ public final class TaskNoteIconCatalogProbe extends Activity {
             for(Task item:tasks.all()){
                 if((token+" legacy").equals(item.title)){
                     legacy=item.iconKey.isEmpty();
-                    visible(TaskWidget.row(this,item),R.id.row_catalog_icon,false);
+                    visible(TaskWidget.row(this,item),R.id.row_catalog_icon,0);
                 }
                 if((token+" new").equals(item.title))modern=key.equals(item.iconKey);
             }

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Apply the validated app changes to reconstructed production sources.
 set -euo pipefail
+python3 updates/phase107/apply_schedule.py
+python3 updates/phase108/apply_voice.py
 python3 updates/phase109/apply.py
 python3 updates/phase110/apply.py
 python3 updates/phase111/patch.py
@@ -28,6 +30,7 @@ python3 updates/qa_creation_redesign/install_course_art.py
 cp updates/qa_creation_redesign/expanded_art/ic_agenda_*.png AgendaClara/app/src/main/res/drawable-nodpi/
 python3 updates/qa_creation_redesign/expanded_icon_catalog.py --require-assets "$@"
 python3 updates/qa_creation_redesign/task_note_icon_catalog.py
+python3 updates/apply_widget_catalog_icons.py
 python3 "updates/qa_whatsapp/apply_link_groups.py"
 python3 "updates/qa_whatsapp/apply_tasks.py"
 python3 "updates/qa_whatsapp/apply_whatsapp_iso.py"
