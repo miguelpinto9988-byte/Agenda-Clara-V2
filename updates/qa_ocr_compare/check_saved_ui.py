@@ -9,48 +9,83 @@ def pos(n):
     a=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
     return ((a[0]+a[2])//2,(a[1]+a[3])//2) if len(a)==4 and a[0]<a[2] and a[1]<a[3] else None
 def tapnode(n):
-    x,y=pos(n);adb("shell","input","tap",str(x),str(y));time.sleep(.75)
-def lookup(text):
+    x,y=pos(n);adb("shell","input","tap",str(x),str(y));time.sleep(.6)
+def lookup(text,exact=False):
     for n in root().iter("node"):
-        if text.casefold() in n.get("text","").casefold() and pos(n) and n.get("enabled")=="true":return n
+        value=n.get("text","")
+        if (value.casefold()==text.casefold() if exact else text.casefold() in value.casefold()) and pos(n) and n.get("enabled")=="true":return n
+def desc(text):
+    for n in root().iter("node"):
+        if text in n.get("content-desc","") and pos(n):return n
 def scroll(down=True):
-    adb("shell","input","swipe","410","1520" if down else "720","410","720" if down else "1520","450");time.sleep(.4)
-def tap(text):
+    adb("shell","input","swipe","410","1550" if down else "720","410","720" if down else "1550","450");time.sleep(.35)
+def top():
+    for _ in range(8):scroll(False)
+def tap(text,exact=False):
     for _ in range(18):
-        n=lookup(text)
+        n=lookup(text,exact)
         if n is not None:tapnode(n);return
         scroll()
     raise AssertionError("Missing "+text)
 def shot(name):
     with (out/name).open("wb") as f:subprocess.check_call(["adb","exec-out","screencap","-p"],stdout=f)
-def proposal(which):
-    for _ in range(18):
+def stays_in_window():
+    assert lookup("Verificación final de los cursos") is not None,"Course review window disappeared"
+    assert lookup("¿Son el mismo curso?") is None,"Secondary course dialog appeared"
+def proposal(which,action):
+    top()
+    for _ in range(20):
         tree=root()
         for node in tree.iter("node"):
             kids=list(node)
-            if any(which.casefold() in k.get("text","").casefold() and " / " in k.get("text","") for k in kids):
+            if any("Candidato:" in k.get("text","") and which.casefold() in k.get("text","").casefold() for k in kids):
                 for k in kids:
-                    if "Revisar coincidencia" in k.get("text","") and pos(k):
+                    if action in k.get("text","") and pos(k):
                         tapnode(k);return
         scroll()
-    raise AssertionError("No visible global proposal for "+which)
-shot("01-review.png")
-proposal("Tendencias");tap("Usar mismo nombre");shot("02-merge-proposed.png")
-# Search from beginning, then decline a different global match.
-for _ in range(8):scroll(False)
-proposal("Historia");tap("Mantener separados");shot("03-kept-separate.png")
-for _ in range(8):scroll(False)
-# Mark each unconfirmed card, incl. unselected courses, without changing chosen flags.
-for _ in range(26):
+    raise AssertionError("No visible inline proposal for "+which)
+def manual_link(source,target):
+    top()
+    for _ in range(20):
+        tree=root()
+        for node in tree.iter("node"):
+            kids=list(node)
+            if any(k.get("class","").endswith("EditText") and k.get("text","").casefold()==source.casefold() for k in kids):
+                for k in kids:
+                    if "Vincular con otro curso" in k.get("text","") and pos(k):
+                        tapnode(k)
+                        for _ in range(8):
+                            picker=desc("Elegir otro curso para "+source)
+                            if picker is not None:tapnode(picker);break
+                            scroll()
+                        else:raise AssertionError("Inline picker unavailable")
+                        shot("04-selector-inline.png")
+                        tap(target,exact=True)
+                        tap("Confirmar vínculo")
+                        return
+        scroll()
+    raise AssertionError("Manual link button not found for "+source)
+shot("01-revision-inline.png")
+proposal("Tendencias","Sí, es el mismo curso");stays_in_window();shot("02-unido-inline.png")
+proposal("Historia","No, son cursos distintos");stays_in_window();shot("03-separado-inline.png")
+proposal("Investigación","No, son cursos distintos");stays_in_window()
+manual_link("Historia","Tendencias educativas");stays_in_window();shot("05-vinculado-manual.png")
+# Reject attempts to bypass explicit confirmations, then check all remaining groups.
+tap("Confirmar todos");stays_in_window()
+assert "CONFIRMED_ALL" not in adb("logcat","-d","-s","BlockPhotoQA"),"Unchecked groups skipped"
+top()
+marked=0
+for _ in range(28):
+    if marked==4:break
     checks=[n for n in root().iter("node") if n.get("class","").endswith("CheckBox")
             and "Nombre y agrupación correctos" in n.get("text","") and n.get("checked")=="false" and pos(n)]
     if checks:
-        tapnode(checks[0]);continue
+        tapnode(checks[0]);marked+=1;continue
     scroll()
-    # positive button stays in the dialog. We will assert the next screen opens.
+assert marked==4,"Expected 4 remaining course groups, including 2 excluded from saving"
 tap("Confirmar todos")
-assert lookup("Sí, unir explícitamente") is not None,"Final merge approval missing or unchecked fields remain"
-shot("04-final-merge.png");tap("Sí, unir explícitamente")
+assert lookup("¿Unir estos cursos?") is None,"Second merge dialog appeared"
 tap("Continuar para guardar");tap("Sí, usar ese nombre")
-time.sleep(3);shot("05-saved.png")
-assert "CONFIRMED_ALL" in adb("logcat","-d","-s","BlockPhotoQA"),"No explicit final confirmation"
+time.sleep(3);shot("06-horario-guardado.png")
+assert "CONFIRMED_ALL" in adb("logcat","-d","-s","BlockPhotoQA"),"No explicit global confirmation"
+print("PASS: same window for automatic yes/no, manual unrelated link, confirmation and save")

@@ -20,97 +20,171 @@ p=root/"ScheduleActivity.java"; s=p.read_text()
 a=s.index("    private void confirmPhotoGroupSummary(")
 b=s.index("    /** Old incorrectly separated course groups",a)
 s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> approved,Runnable proceed){
-        // Include every detected name, not just selected or uncertain sessions.
-        ArrayList<ScheduleEntry> all=new ArrayList<>();
-        all.addAll(approved);
-        if(detected!=null)for(int i=0;i<detected.candidates.size();i++){
-            // Approved entries are copies already reconciled by the earlier pair
-            // review. Do not display the original selected entries a second time.
-            if(i>=chosen.size()||!chosen.get(i))all.add(detected.candidates.get(i));
+        new InlinePhotoCourseReview(approved,proceed).open();
+    }
+    private static final class PhotoCourseDraft {
+        final int id;
+        final ArrayList<ScheduleEntry> entries=new ArrayList<>();
+        final LinkedHashSet<String> aliases=new LinkedHashSet<>();
+        final HashSet<Integer> members=new HashSet<>();
+        String name;
+        boolean confirmed;
+        PhotoCourseDraft(int id,List<ScheduleEntry> sessions){
+            this.id=id;entries.addAll(sessions);name=sessions.get(0).course;
+            aliases.add(name);members.add(id);
         }
-        Map<String,List<ScheduleEntry>> groups=ScheduleCourseColors.groups(all);
-        LinearLayout panel=col();panel.setPadding(dp(16),dp(10),dp(16),dp(12));
-        ArrayList<String> originalNames=new ArrayList<>();
-        for(List<ScheduleEntry> course:groups.values())originalNames.add(course.get(0).course);
-        List<int[]> proposed=ScheduleBlockReread.proposeNames(originalNames);
-        panel.addView(txt(groups.size()+" nombres detectados · "+approved.size()+" sesiones seleccionadas",15,INK,true));
-        if(!proposed.isEmpty())panel.addView(txt((groups.size()-proposed.size())+
-            " cursos posibles tras revisar "+proposed.size()+" coincidencias",13,BLUE,true));
-         panel.addView(txt("Comprueba TODOS los nombres. Corrige el nombre de cada curso; para unir dos lecturas, escribe el mismo nombre en ambas. No cambia el horario ni selecciona clases adicionales.",12,MUTED,false));space(panel,12);
-        ArrayList<LinearLayout> cards=new ArrayList<>();
-        ArrayList<EditText> fields=new ArrayList<>();
-        ArrayList<CheckBox> confirmations=new ArrayList<>();
-        ArrayList<List<ScheduleEntry>> entries=new ArrayList<>();
-        for(List<ScheduleEntry> course:groups.values()){
-            ScheduleEntry first=course.get(0);
-            LinearLayout item=col();UiDesign.card(item);item.setPadding(dp(12),dp(8),dp(12),dp(8));
-            EditText name=new EditText(this);name.setText(first.course);name.setSingleLine(true);
-            name.setTextColor(INK);name.setTextSize(14);UiDesign.input(name);
-            name.setContentDescription("Nombre de "+first.course);item.addView(name);
-            CheckBox confirmed=new CheckBox(this);confirmed.setText("Nombre y agrupación correctos");
-            confirmed.setTextColor(INK);confirmed.setChecked(false);
-            name.addTextChangedListener(new android.text.TextWatcher(){
-                public void beforeTextChanged(CharSequence v,int a,int b,int c){}
-                public void onTextChanged(CharSequence v,int a,int b,int c){confirmed.setChecked(false);}
-                public void afterTextChanged(android.text.Editable v){}
-            });
-            item.addView(confirmed);confirmations.add(confirmed);
-            int selected=0;
-            for(ScheduleEntry e:course)if(approved.contains(e))selected++;
-            item.addView(txt(course.size()+(course.size()==1?" sesión detectada":" sesiones detectadas")+
-                " · "+selected+(selected==1?" seleccionada":" seleccionadas"),12,MUTED,false));
-            for(ScheduleEntry e:course)item.addView(txt(ScheduleEntry.dayName(e.day)+" · "+ScheduleEntry.clock(e.start)+"–"+ScheduleEntry.clock(e.end)+(e.room.isEmpty()?"":" · "+e.room),12,MUTED,false));
-            panel.addView(item);space(panel,8);fields.add(name);entries.add(course);cards.add(item);
+    }
+    private final class InlinePhotoCourseReview {
+        final ArrayList<ScheduleEntry> approved,all=new ArrayList<>();
+        final Runnable proceed;
+        final ArrayList<PhotoCourseDraft> groups=new ArrayList<>();
+        final Set<String> rejected=new HashSet<>();
+        final ArrayList<String[]> decisions=new ArrayList<>();
+        final LinearLayout panel=col();
+        final ScrollView scroll=new ScrollView(ScheduleActivity.this);
+        final int originalCount;
+        AlertDialog dialog;
+        InlinePhotoCourseReview(ArrayList<ScheduleEntry> selected,Runnable next){
+            approved=selected;proceed=next;
+            all.addAll(approved);
+            if(detected!=null)for(int i=0;i<detected.candidates.size();i++)
+                if(i>=chosen.size()||!chosen.get(i))all.add(detected.candidates.get(i));
+            int id=0;
+            for(List<ScheduleEntry> course:ScheduleCourseColors.groups(all).values())
+                groups.add(new PhotoCourseDraft(id++,course));
+            originalCount=groups.size();
+            panel.setPadding(dp(16),dp(10),dp(16),dp(12));
+            scroll.setFillViewport(true);scroll.addView(panel);
         }
-        for(int[] pair:proposed){
-            int a=pair[0],b=pair[1];
-            String left=originalNames.get(a),right=originalNames.get(b);
-            String canonical=ScheduleCourseRecognition.preferred(left,right);
-            LinearLayout suggestion=col();UiDesign.card(suggestion);suggestion.setPadding(dp(12),dp(8),dp(12),dp(8));
-            suggestion.addView(txt("Posible mismo curso",13,BLUE,true));
-            suggestion.addView(txt(left+" / "+right,13,INK,false));
-            suggestion.addView(btn("Revisar coincidencia",()->scheduleDialog().setTitle("¿Son el mismo curso?")
-                .setMessage("La foto contiene «"+left+"» y «"+right+"». ¿Deseas utilizar el nombre «"+canonical+"»? No cambia días, horas ni aulas.")
-                .setNegativeButton("Mantener separados",null)
-                .setPositiveButton("Usar mismo nombre",(d,w)->{
-                    fields.get(a).setText(canonical);fields.get(b).setText(canonical);
-                    toast("Comprueba los dos nombres; confirma las casillas.");
-                }).show(),false));
-            cards.get(a).addView(suggestion);space(cards.get(a),6);
+        String pairKey(int a,int b){return Math.min(a,b)+":"+Math.max(a,b);}
+        boolean rejected(PhotoCourseDraft a,PhotoCourseDraft b){
+            for(int x:a.members)for(int y:b.members)if(rejected.contains(pairKey(x,y)))return true;
+            return false;
         }
-        for(String alert:ScheduleCourseSemanticGuard.audit(approved))panel.addView(txt(alert,12,MUTED,false));
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(panel);
-        AlertDialog dialog=scheduleDialog().setTitle("Verificación final de los cursos")
-            .setView(scroll).setNegativeButton("Volver a la foto",(d,w)->show(5))
-            .setPositiveButton("Confirmar todos",null).create();
-        dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(button->{
+        void reject(PhotoCourseDraft a,PhotoCourseDraft b){
+            for(int x:a.members)for(int y:b.members)rejected.add(pairKey(x,y));
+            decisions.add(new String[]{a.name,b.name,"no",""});
+            a.confirmed=false;b.confirmed=false;
+            render(true);
+        }
+        List<int[]> suggestions(){
             ArrayList<String> names=new ArrayList<>();
-            for(int i=0;i<fields.size();i++){
-                EditText field=fields.get(i);
-                String value=field.getText().toString().trim();
-                if(!confirmations.get(i).isChecked()){
-                    confirmations.get(i).requestFocus();toast("Confirma primero cada nombre y agrupación.");return;
+            for(PhotoCourseDraft g:groups)names.add(g.name);
+            List<int[]> out=ScheduleBlockReread.proposeNames(names);
+            out.removeIf(p->rejected(groups.get(p[0]),groups.get(p[1])));
+            return out;
+        }
+        void merge(PhotoCourseDraft a,PhotoCourseDraft b,String name){
+            if(a==b||!groups.contains(a)||!groups.contains(b))return;
+            decisions.add(new String[]{a.name,b.name,"yes",name});
+            a.entries.addAll(b.entries);a.aliases.add(a.name);a.aliases.add(b.name);a.aliases.addAll(b.aliases);a.members.addAll(b.members);
+            a.name=name;a.confirmed=false;groups.remove(b);
+            render(true);
+        }
+        void open(){
+            render(false);
+            dialog=scheduleDialog().setTitle("Verificación final de los cursos")
+                .setView(scroll).setNegativeButton("Volver a la foto",(d,w)->show(5))
+                .setPositiveButton("Confirmar todos",null).create();
+            dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(button->finish()));
+            dialog.show();
+        }
+        void render(boolean keepPosition){
+            int oldY=keepPosition?scroll.getScrollY():0;
+            panel.removeAllViews();
+            List<int[]> proposed=suggestions();
+            panel.addView(txt(originalCount+" nombres detectados · "+approved.size()+" sesiones seleccionadas",15,INK,true));
+            String count=groups.size()+(groups.size()==1?" curso":" cursos")+" por confirmar";
+            if(!proposed.isEmpty())count+=" · "+(groups.size()-proposed.size())+" posibles después de revisar coincidencias";
+            panel.addView(txt(count,13,BLUE,true));
+            panel.addView(txt("Comprueba todos los nombres. Vincula coincidencias o elige otro curso manualmente. No se cambian días, horas, aulas ni selección de sesiones.",12,MUTED,false));
+            space(panel,10);
+            for(int i=0;i<groups.size();i++){
+                PhotoCourseDraft g=groups.get(i);
+                LinearLayout item=col();UiDesign.card(item);item.setPadding(dp(12),dp(8),dp(12),dp(8));
+                EditText name=new EditText(ScheduleActivity.this);name.setText(g.name);name.setSingleLine(true);
+                name.setTextColor(INK);name.setTextSize(14);UiDesign.input(name);
+                name.setContentDescription("Nombre de "+g.name);item.addView(name);
+                CheckBox confirmed=new CheckBox(ScheduleActivity.this);
+                confirmed.setText("Nombre y agrupación correctos");confirmed.setTextColor(INK);
+                confirmed.setChecked(g.confirmed);confirmed.setOnCheckedChangeListener((view,checked)->g.confirmed=checked);
+                name.addTextChangedListener(new android.text.TextWatcher(){
+                    public void beforeTextChanged(CharSequence v,int a,int b,int c){}
+                    public void onTextChanged(CharSequence v,int a,int b,int c){g.name=v.toString().trim();confirmed.setChecked(false);g.confirmed=false;}
+                    public void afterTextChanged(android.text.Editable v){}
+                });
+                item.addView(confirmed);
+                int selected=0;for(ScheduleEntry e:g.entries)if(approved.contains(e))selected++;
+                item.addView(txt(g.entries.size()+(g.entries.size()==1?" sesión detectada":" sesiones detectadas")+
+                    " · "+selected+(selected==1?" seleccionada":" seleccionadas"),12,MUTED,false));
+                if(g.aliases.size()>1)item.addView(txt("Nombres vinculados: "+android.text.TextUtils.join(" / ",g.aliases),12,BLUE,true));
+                for(ScheduleEntry e:g.entries)item.addView(txt(ScheduleEntry.dayName(e.day)+" · "+ScheduleEntry.clock(e.start)+"–"+ScheduleEntry.clock(e.end)+(e.room.isEmpty()?"":" · "+e.room),12,MUTED,false));
+                for(int[] p:proposed)if(p[0]==i){
+                    PhotoCourseDraft other=groups.get(p[1]);
+                    LinearLayout suggestion=col();UiDesign.card(suggestion);suggestion.setPadding(dp(10),dp(8),dp(10),dp(8));
+                    suggestion.addView(txt("Coincidencia probable",13,BLUE,true));
+                    suggestion.addView(txt("Candidato: "+other.name,13,INK,true));
+                    suggestion.addView(btn("Sí, es el mismo curso",()->merge(g,other,
+                        ScheduleCourseRecognition.preferred(g.name,other.name)),true));
+                    suggestion.addView(btn("No, son cursos distintos",()->reject(g,other),false));
+                    item.addView(suggestion);space(item,6);
                 }
-                if(value.length()<2||value.length()>120){field.setError("Nombre inválido");return;}
-                names.add(value);
+                for(PhotoCourseDraft other:groups)if(other.id>g.id&&rejected(g,other))
+                    item.addView(txt("Se mantienen separados: "+other.name,12,MUTED,false));
+                if(groups.size()>1){
+                    LinearLayout selector=col();selector.setVisibility(View.GONE);
+                    ArrayList<PhotoCourseDraft> options=new ArrayList<>();
+                    ArrayList<String> labels=new ArrayList<>();labels.add("Elegir curso de la lista");
+                    for(PhotoCourseDraft other:groups)if(other!=g){options.add(other);labels.add(other.name);}
+                    Spinner picker=new Spinner(ScheduleActivity.this,Spinner.MODE_DROPDOWN);
+                    picker.setContentDescription("Elegir otro curso para "+g.name);
+                    ArrayAdapter<String> adapter=new ArrayAdapter<>(ScheduleActivity.this,android.R.layout.simple_spinner_item,labels);
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);picker.setAdapter(adapter);
+                    Button link=btn("Vincular con otro curso",()->{
+                        if(selector.getVisibility()==View.VISIBLE){selector.setVisibility(View.GONE);return;}
+                        labels.clear();labels.add("Elegir curso de la lista");options.clear();
+                        for(PhotoCourseDraft other:groups)if(other!=g){options.add(other);labels.add(other.name);}
+                        adapter.notifyDataSetChanged();picker.setSelection(0);
+                        selector.setVisibility(View.VISIBLE);
+                    },false);
+                    item.addView(link);
+                    selector.addView(picker,new LinearLayout.LayoutParams(-1,-2));
+                    selector.addView(txt("La unión conserva todas las sesiones. Se utilizará el nombre del curso elegido.",12,MUTED,false));
+                    selector.addView(btn("Confirmar vínculo",()->{
+                        int chosenIndex=picker.getSelectedItemPosition()-1;
+                        if(chosenIndex<0||chosenIndex>=options.size()){toast("Elige un curso primero.");return;}
+                        PhotoCourseDraft other=options.get(chosenIndex);
+                        merge(g,other,other.name);
+                    },true));
+                    selector.addView(btn("Cancelar vínculo",()->selector.setVisibility(View.GONE),false));
+                    item.addView(selector);
+                }
+                panel.addView(item);space(panel,8);
             }
-            Runnable apply=()->{
-                // Apply all explicit edits atomically after validation.
-                for(int i=0;i<entries.size();i++)for(ScheduleEntry e:entries.get(i))e.course=names.get(i);
-                ScheduleCourseColors.align(all,ScheduleDatabase.get(this).all(profileId));
-                dialog.dismiss();proceed.run();
-            };
-            ArrayList<String> joins=new ArrayList<>();
-            for(int i=0;i<names.size();i++)for(int j=0;j<i;j++)
-                if(ScheduleCourseColors.same(names.get(i),names.get(j)))
-                    joins.add(entries.get(j).get(0).course+" + "+entries.get(i).get(0).course+" → "+names.get(i));
-            if(joins.isEmpty()){apply.run();return;}
-            scheduleDialog().setTitle("¿Unir estos cursos?")
-                .setMessage(android.text.TextUtils.join("\n",joins)+"\nSolo se unirá el nombre de curso; las sesiones conservarán días, horas y aulas.")
-                .setNegativeButton("Volver a corregir",null)
-                .setPositiveButton("Sí, unir explícitamente",(d,w)->apply.run()).show();
-        }));
-        dialog.show();
+            for(String alert:ScheduleCourseSemanticGuard.audit(approved))panel.addView(txt(alert,12,MUTED,false));
+            if(keepPosition)scroll.post(()->scroll.scrollTo(0,oldY));
+        }
+        void finish(){
+            if(!suggestions().isEmpty()){toast("Responde Sí o No a las coincidencias pendientes.");render(true);return;}
+            for(int i=0;i<groups.size();i++){
+                PhotoCourseDraft g=groups.get(i);
+                if(g.name.length()<2||g.name.length()>120){toast("Revisa los nombres de curso.");return;}
+                if(!g.confirmed){toast("Confirma primero todos los nombres y agrupaciones.");return;}
+                for(int j=0;j<i;j++)if(ScheduleCourseColors.same(g.name,groups.get(j).name)){
+                    toast("Hay nombres iguales. Vincula los cursos explícitamente o corrígelos.");return;
+                }
+            }
+            // No academic record changes until explicit global confirmation.
+            for(PhotoCourseDraft g:groups)for(ScheduleEntry e:g.entries)e.course=g.name;
+            for(String[] d:decisions){
+                PhotoCourseDraft together=null;
+                for(PhotoCourseDraft g:groups)if(g.aliases.contains(d[0])&&g.aliases.contains(d[1])){together=g;break;}
+                if(together!=null&&d[2].equals("yes"))rememberAfterSave(d[0],d[1],true,together.name);
+                else if(together==null&&d[2].equals("no"))rememberAfterSave(d[0],d[1],false,"");
+            }
+            ScheduleCourseColors.align(all,ScheduleDatabase.get(ScheduleActivity.this).all(profileId));
+            dialog.dismiss();proceed.run();
+        }
     }
 ''' + s[b:]
 p.write_text(s)
@@ -205,4 +279,38 @@ s=s.replace(a,"                    if(!represented)")
 # without changing any geometric acceptance predicates.
 import re
 s=re.sub(r'if\s*\(\s*output\.size\(\)\s*>=\s*\d+\s*\)\s*break\s*;', '', s)
+p.write_text(s)
+
+# Course-name decisions now occur in one inline review window. Keep the
+# existing duplicate block, conflict, anomaly and schedule-name checks,
+# but run them AFTER the user's global review rather than pair popups.
+p=root/"ScheduleActivity.java"; s=p.read_text()
+a='''            confirmPhotoPairs(approved,new HashSet<Integer>(),
+                new HashSet<String>(),()->{'''
+assert s.count(a)==1
+s=s.replace(a,'''            confirmPhotoGroupSummary(approved,()->{''')
+a='''                    confirmPhotoWarnings(approved,()->
+                        confirmPhotoGroupSummary(approved,()->
+                            showSchedulePreview(approved)));'''
+assert s.count(a)==1
+s=s.replace(a,'''                    confirmPhotoWarnings(approved,()->showSchedulePreview(approved));''')
+# Explicit cancellation prevents stale callbacks even if OCR completed in
+# the same frame as the user's tap.
+a="    private AlertDialog individualProgress;"
+assert s.count(a)==1
+s=s.replace(a,a+"\n    private volatile boolean photoReadCancelled;")
+a="recognizing=true;startIndividualProgress();"
+assert s.count(a)==1
+s=s.replace(a,"recognizing=true;photoReadCancelled=false;startIndividualProgress();")
+a='''            .setNegativeButton("Cancelar lectura",(d,w)->{io.shutdownNow();finish();})'''
+assert s.count(a)==1
+s=s.replace(a,'''            .setNegativeButton("Cancelar lectura",(d,w)->{
+                photoReadCancelled=true;recognizing=false;io.shutdownNow();closeIndividualProgress();finish();
+            })''')
+begin=s.index("    private void recognize(Uri uri)");end=s.index("    private void startIndividualProgress()",begin)
+chunk=s[begin:end]
+chunk=chunk.replace("if(!recognizing||isFinishing()","if(photoReadCancelled||!recognizing||isFinishing()")
+chunk=chunk.replace("if(isFinishing()||isDestroyed())","if(photoReadCancelled||isFinishing()||isDestroyed())")
+chunk=chunk.replace("if(!isFinishing()&&!isDestroyed())","if(!photoReadCancelled&&!isFinishing()&&!isDestroyed())")
+s=s[:begin]+chunk+s[end:]
 p.write_text(s)

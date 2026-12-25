@@ -25,16 +25,18 @@ edit('''                Method m=ScheduleActivity.class.getDeclaredMethod("confi
                 m.setAccessible(true);preview.setAccessible(true);
                 m.invoke(activity,approved,(Runnable)()->{
                     try{
-                        java.util.HashSet<String> tendencias=new java.util.HashSet<>(),historia=new java.util.HashSet<>();
+                        int tendencias=0,historia=0;
                         org.json.JSONArray expected=new org.json.JSONArray();
                         for(ScheduleEntry e:approved){
                             String n=ScheduleParser.fold(e.course);
-                            if(n.contains("tendencias"))tendencias.add(n);
-                            if(n.contains("historia"))historia.add(n);
+                            if(n.contains("tendencias"))tendencias++;
+                            if(n.contains("historia"))historia++;
                             if(n.contains("investigacion"))throw new AssertionError("Unchecked session leaked");
                             expected.put(row(e));
                         }
-                        if(tendencias.size()!=1||historia.size()!=2)throw new AssertionError("Explicit merge/keep-separate outcomes not reflected");
+                        if(tendencias!=3||historia!=1)throw new AssertionError("Automatic yes/no and manual unrelated merge were not persisted in draft");
+                        if(ScheduleCourseRecognition.compare("Historia","Tendencias educativas")!=ScheduleCourseRecognition.Relation.DIFFERENT)
+                            throw new AssertionError("Manual test subjects unexpectedly similar");
                         java.nio.file.Files.write(new java.io.File(getFilesDir(),"qa-save-expected.json").toPath(),
                             expected.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                         Log.i(TAG,"CONFIRMED_ALL");
@@ -57,7 +59,7 @@ edit('''    public void onActivityCreated(Activity a,Bundle b){}''','''    priva
             for(ScheduleEntry e:ScheduleDatabase.get(this).all(profile.id))got.add(row(e));
             java.util.Collections.sort(want);java.util.Collections.sort(got);
             if(want.size()!=4||!want.equals(got))throw new AssertionError("Saved course/day/start/end/room mismatch");
-            Log.i(TAG,"REOPEN_PASS 4 included, 2 excluded, 3 distinct course names, exact fields after process restart");
+            Log.i(TAG,"REOPEN_PASS 4 included, 2 excluded, 2 distinct course names after inline and manual decisions, exact fields after process restart");
         }catch(Throwable t){Log.e(TAG,"FAIL",t);}
         finish();
     }
