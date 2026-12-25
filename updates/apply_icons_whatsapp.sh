@@ -45,3 +45,5 @@ python3 "updates/qa_whatsapp/apply_cycle2.py"
 python3 "updates/qa_whatsapp/apply_five_day_review.py"
 python3 "updates/qa_whatsapp/apply_confirm_history_request.py"
 python3 updates/phase109/bundle.py
+
+python3 updates/qa_ocr_blocks/apply.py
