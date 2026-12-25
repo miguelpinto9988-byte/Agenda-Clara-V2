@@ -113,13 +113,17 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     LinearLayout suggestion=col();UiDesign.card(suggestion);suggestion.setPadding(dp(8),dp(4),dp(8),dp(4));
                     suggestion.addView(txt("¿Es el mismo curso que "+other.name+"?",13,INK,true));
                     LinearLayout actions=new LinearLayout(ScheduleActivity.this);actions.setOrientation(LinearLayout.HORIZONTAL);
-                    Button yes=btn("Sí, mismo curso",()->merge(g,other,
+                    Button yes=btn("Sí",()->merge(g,other,
                         ScheduleCourseRecognition.preferred(g.name,other.name)),true);
                     yes.setContentDescription("Sí, es el mismo curso: "+g.name+" / "+other.name);
-                    yes.setTextSize(12);actions.addView(yes,new LinearLayout.LayoutParams(0,-2,1));
-                    Button no=btn("No, distinto",()->reject(g,other),false);
+                    yes.setTextSize(14);yes.setSingleLine(true);yes.setCompoundDrawablesRelative(null,null,null,null);
+                    yes.setPadding(dp(8),0,dp(8),0);yes.setGravity(android.view.Gravity.CENTER);
+                    actions.addView(yes,new LinearLayout.LayoutParams(0,dp(48),1));
+                    Button no=btn("No",()->reject(g,other),false);
                     no.setContentDescription("No, son cursos distintos: "+g.name+" / "+other.name);
-                    no.setTextSize(12);actions.addView(no,new LinearLayout.LayoutParams(0,-2,1));
+                    no.setTextSize(14);no.setSingleLine(true);no.setCompoundDrawablesRelative(null,null,null,null);
+                    no.setPadding(dp(8),0,dp(8),0);no.setGravity(android.view.Gravity.CENTER);
+                    actions.addView(no,new LinearLayout.LayoutParams(0,dp(48),1));
                     suggestion.addView(actions);
                     item.addView(suggestion);space(item,6);
                 }
