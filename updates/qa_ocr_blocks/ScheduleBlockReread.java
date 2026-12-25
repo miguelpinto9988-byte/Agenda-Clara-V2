@@ -136,6 +136,30 @@ final class ScheduleBlockReread {
     private static int length(List<ScheduleGridInterpreter.Line> lines){
         int n=0;for(ScheduleGridInterpreter.Line l:lines)n+=l.text.replaceAll("\\s+","").length();return n;
     }
+    /** Global mutually unique suggestions. No course is renamed here.
+     * Shared-start suggestions require a complete-word prefix, and never
+     * permit different explicit levels. User must explicitly confirm. */
+    static List<int[]> proposeNames(List<String> names){
+        int n=names.size();int[] preferred=new int[n];Arrays.fill(preferred,-1);
+        for(int i=0;i<n;i++){
+            int count=0;
+            for(int j=0;j<n;j++)if(i!=j){
+                ScheduleCourseRecognition.Relation rel=ScheduleCourseRecognition.compare(names.get(i),names.get(j));
+                String a=ScheduleParser.fold(names.get(i)).trim().replaceAll("\\s+"," ");
+                String b=ScheduleParser.fold(names.get(j)).trim().replaceAll("\\s+"," ");
+                boolean prefix=Math.min(a.length(),b.length())>=6&&(a.startsWith(b+" ")||b.startsWith(a+" "));
+                if(rel==ScheduleCourseRecognition.Relation.TRUNCATED||
+                   rel==ScheduleCourseRecognition.Relation.OCR_VARIANT||
+                   (rel==ScheduleCourseRecognition.Relation.SHARED_START&&prefix)){
+                    preferred[i]=j;count++;
+                }
+            }
+            if(count!=1)preferred[i]=-1;
+        }
+        ArrayList<int[]> pairs=new ArrayList<>();
+        for(int i=0;i<n;i++)if(preferred[i]>i&&preferred[preferred[i]]==i)pairs.add(new int[]{i,preferred[i]});
+        return pairs;
+    }
     /** Keep the baseline layout and all its sessions. Block-derived proposals
      * are only added when a time slot doesn't conflict, or a verified longer
      * course title corresponds to the identical day/time. Never silently accept. */

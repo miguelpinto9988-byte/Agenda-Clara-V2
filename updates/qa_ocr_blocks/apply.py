@@ -31,8 +31,14 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
         }
         Map<String,List<ScheduleEntry>> groups=ScheduleCourseColors.groups(all);
         LinearLayout panel=col();panel.setPadding(dp(16),dp(10),dp(16),dp(12));
-        panel.addView(txt(groups.size()+" cursos detectados · "+approved.size()+" sesiones seleccionadas",15,INK,true));
-        panel.addView(txt("Comprueba TODOS los nombres. Corrige el nombre de cada curso; para unir dos lecturas, escribe el mismo nombre en ambas. No cambia el horario ni selecciona clases adicionales.",12,MUTED,false));space(panel,12);
+        ArrayList<String> originalNames=new ArrayList<>();
+        for(List<ScheduleEntry> course:groups.values())originalNames.add(course.get(0).course);
+        List<int[]> proposed=ScheduleBlockReread.proposeNames(originalNames);
+        panel.addView(txt(groups.size()+" nombres detectados · "+approved.size()+" sesiones seleccionadas",15,INK,true));
+        if(!proposed.isEmpty())panel.addView(txt((groups.size()-proposed.size())+
+            " cursos posibles tras revisar "+proposed.size()+" coincidencias",13,BLUE,true));
+         panel.addView(txt("Comprueba TODOS los nombres. Corrige el nombre de cada curso; para unir dos lecturas, escribe el mismo nombre en ambas. No cambia el horario ni selecciona clases adicionales.",12,MUTED,false));space(panel,12);
+        ArrayList<LinearLayout> cards=new ArrayList<>();
         ArrayList<EditText> fields=new ArrayList<>();
         ArrayList<CheckBox> confirmations=new ArrayList<>();
         ArrayList<List<ScheduleEntry>> entries=new ArrayList<>();
@@ -52,15 +58,32 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
             item.addView(confirmed);confirmations.add(confirmed);
             int selected=0;
             for(ScheduleEntry e:course)if(approved.contains(e))selected++;
-            item.addView(txt(course.size()+" sesiones detectadas · "+selected+" seleccionadas",12,MUTED,false));
+            item.addView(txt(course.size()+(course.size()==1?" sesión detectada":" sesiones detectadas")+
+                " · "+selected+(selected==1?" seleccionada":" seleccionadas"),12,MUTED,false));
             for(ScheduleEntry e:course)item.addView(txt(ScheduleEntry.dayName(e.day)+" · "+ScheduleEntry.clock(e.start)+"–"+ScheduleEntry.clock(e.end)+(e.room.isEmpty()?"":" · "+e.room),12,MUTED,false));
-            panel.addView(item);space(panel,8);fields.add(name);entries.add(course);
+            panel.addView(item);space(panel,8);fields.add(name);entries.add(course);cards.add(item);
+        }
+        for(int[] pair:proposed){
+            int a=pair[0],b=pair[1];
+            String left=originalNames.get(a),right=originalNames.get(b);
+            String canonical=ScheduleCourseRecognition.preferred(left,right);
+            LinearLayout suggestion=col();UiDesign.card(suggestion);suggestion.setPadding(dp(12),dp(8),dp(12),dp(8));
+            suggestion.addView(txt("Posible mismo curso",13,BLUE,true));
+            suggestion.addView(txt(left+" / "+right,13,INK,false));
+            suggestion.addView(btn("Revisar coincidencia",()->scheduleDialog().setTitle("¿Son el mismo curso?")
+                .setMessage("La foto contiene «"+left+"» y «"+right+"». ¿Deseas utilizar el nombre «"+canonical+"»? No cambia días, horas ni aulas.")
+                .setNegativeButton("Mantener separados",null)
+                .setPositiveButton("Usar mismo nombre",(d,w)->{
+                    fields.get(a).setText(canonical);fields.get(b).setText(canonical);
+                    toast("Comprueba los dos nombres; confirma las casillas.");
+                }).show(),false));
+            cards.get(a).addView(suggestion);space(cards.get(a),6);
         }
         for(String alert:ScheduleCourseSemanticGuard.audit(approved))panel.addView(txt(alert,12,MUTED,false));
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(panel);
         AlertDialog dialog=scheduleDialog().setTitle("Verificación final de los cursos")
-            .setView(scroll).setNegativeButton("Volver a la fotografía",(d,w)->show(5))
-            .setPositiveButton("Confirmar todos los nombres",null).create();
+            .setView(scroll).setNegativeButton("Volver a la foto",(d,w)->show(5))
+            .setPositiveButton("Confirmar todos",null).create();
         dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(button->{
             ArrayList<String> names=new ArrayList<>();
             for(int i=0;i<fields.size();i++){
