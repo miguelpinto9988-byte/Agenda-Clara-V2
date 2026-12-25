@@ -12,9 +12,8 @@ s=s.replace(a,'''        List<Integer> rules=ScheduleHorizontalRules.find(bitmap
             ScheduleParser.Result local=analyzeGeometry(recognized,tiles,bitmap.getWidth(),bitmap.getHeight(),blocks.lines,
                 java.util.Collections.emptyList(),rules);
             normal=ScheduleBlockReread.compare(normal,local);
-            normal.uncertain.add("Se leyeron "+blocks.read+" recuadros individualmente y se contrastaron con la foto completa.");
         }
-        if(blocks.incomplete)normal.uncertain.add("Algunos recuadros no pudieron releerse. Comprueba las propuestas con la foto.");
+        ScheduleBlockReread.record(normal,blocks);
         return normal;''')
 p.write_text(s)
 p=root/"ScheduleActivity.java"; s=p.read_text()
@@ -114,4 +113,96 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
         dialog.show();
     }
 ''' + s[b:]
+p.write_text(s)
+
+# Preserve independent-read status across existing tiny-print, merged-cell and
+# Table Transformer recovery paths. The final review must never hide pending crops.
+p=root/"ScheduleParser.java"; s=p.read_text()
+a="public final ArrayList<ScheduleTableCells.Panel> photoPanels=new ArrayList<>();"
+assert s.count(a)==1
+s=s.replace(a,a+''' public int individualRectsPlanned,individualRectsRead,individualRectRequests;
+    public final ArrayList<String> individualRectPending=new ArrayList<>();
+    public final ArrayList<java.util.List<String>> individualRectEvidence=new ArrayList<>();''')
+p.write_text(s)
+p=root/"SchedulePhotoRecognition.java";s=p.read_text()
+a="            ScheduleParser.Result output=ScheduleOcr.analyzePhoto(text,tiles,p,scanner);"
+assert s.count(a)==1
+s=s.replace(a,a+"\n            ScheduleParser.Result individualStatus=output;")
+a='''            ScheduleParser.Result hybrid=ScheduleHybridRecognition.run(context,scanner,p,text);
+            output=ScheduleHybridRecognition.combine(output,hybrid);
+            ScheduleSplitClock.markTextUnclear(output);'''
+b='''            ScheduleBlockReread.transfer(individualStatus,output);
+            ScheduleParser.Result sourceOfStatus=output;
+            ScheduleParser.Result hybrid=ScheduleHybridRecognition.run(context,scanner,p,text,output);
+            output=ScheduleHybridRecognition.combine(output,hybrid);
+            ScheduleBlockReread.transfer(sourceOfStatus,output);
+            ScheduleSplitClock.markTextUnclear(output);
+            ScheduleBlockReread.finishReview(output);'''
+assert s.count(a)==1
+p.write_text(s.replace(a,b))
+p=root/"ScheduleActivity.java";s=p.read_text()
+a="    private final ArrayList<Boolean> chosen=new ArrayList<>();"
+assert s.count(a)==1
+s=s.replace(a,a+"\n    private AlertDialog individualProgress;")
+begin=s.index("    private void recognize(Uri uri)")
+end=s.index("    private void applyDetectedPhoto(",begin)
+chunk=s[begin:end]
+a="recognizing=true;"
+assert chunk.count(a)==1
+chunk=chunk.replace(a,a+"startIndividualProgress();")
+a="                try(SchedulePhotoRecognition.Scan scan=SchedulePhotoRecognition.process(getApplicationContext(),photo.bitmap,scanner)){"
+assert chunk.count(a)==1
+chunk=chunk.replace(a,'''                ScheduleBlockReread.setProgress((done,total,pending)->runOnUiThread(()->{
+                    if(!recognizing||isFinishing()||isDestroyed()||individualProgress==null)return;
+                    individualProgress.setMessage(total==0?"Comprobando la estructura de la tabla…":
+                        "Recuadros revisados: "+done+" / "+total+
+                        (pending>0?" · Pendientes: "+pending:"")+
+                        "\\nCada recuadro se lee por separado. Puedes cancelar sin guardar.");
+                }));
+'''+a)
+a="                    scanner.close();"
+assert chunk.count(a)==1
+chunk=chunk.replace(a,"                    ScheduleBlockReread.clearProgress();scanner.close();")
+assert chunk.count("recognizing=false;")>=1
+chunk=chunk.replace("recognizing=false;","recognizing=false;closeIndividualProgress();")
+s=s[:begin]+chunk+s[end:]
+helper='''    private void startIndividualProgress(){
+        closeIndividualProgress();
+        individualProgress=scheduleDialog().setTitle("Reconociendo el horario")
+            .setMessage("Analizando la fotografía y su estructura…")
+            .setNegativeButton("Cancelar lectura",(d,w)->{io.shutdownNow();finish();})
+            .setCancelable(false).create();
+        individualProgress.show();
+    }
+    private void closeIndividualProgress(){
+        if(individualProgress!=null){individualProgress.dismiss();individualProgress=null;}
+    }
+'''
+anchor="    private void applyDetectedPhoto("
+assert s.count(anchor)==1
+s=s.replace(anchor,helper+anchor)
+a="        io.shutdownNow();"
+# The existing lifecycle handler interrupts the worker when the user leaves.
+assert s.count(a)==1
+s=s.replace(a,"        closeIndividualProgress();\n"+a)
+p.write_text(s)
+
+# The legacy color detector's fixed maximum can silently omit actual rectangles
+# before the independent reader sees them. Preserve dimensional/overlap filters
+# and bounded bitmap sizes; remove only the fixed result-count stops.
+p=root/"ScheduleColorTileDetector.java";s=p.read_text()
+a="            if(result.size()>=100)break;"
+assert s.count(a)==1
+p.write_text(s.replace(a,""))
+p=root/"ScheduleImageBlocks.java";s=p.read_text()
+a="            if(output.size()<100)\n                for(ScheduleGridInterpreter.Tile candidate:"
+assert s.count(a)==1
+s=s.replace(a,"            for(ScheduleGridInterpreter.Tile candidate:")
+a="                    if(!represented&&output.size()<100)"
+assert s.count(a)==1
+s=s.replace(a,"                    if(!represented)")
+# The white detector may have its own cap; remove exact fixed output guards
+# without changing any geometric acceptance predicates.
+import re
+s=re.sub(r'if\s*\(\s*output\.size\(\)\s*>=\s*\d+\s*\)\s*break\s*;', '', s)
 p.write_text(s)
