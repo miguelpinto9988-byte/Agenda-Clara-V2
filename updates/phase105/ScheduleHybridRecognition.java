@@ -49,6 +49,10 @@ final class ScheduleHybridRecognition {
     }
     static ScheduleParser.Result run(Context c,TextRecognizer scanner,Bitmap image,Text recognized)
             throws InterruptedException {
+        return run(c,scanner,image,recognized,null);
+    }
+    static ScheduleParser.Result run(Context c,TextRecognizer scanner,Bitmap image,Text recognized,ScheduleParser.Result global)
+            throws InterruptedException {
         final long began=SystemClock.elapsedRealtime();int n=0;String stage="gated";
         ScheduleParser.Result empty=new ScheduleParser.Result();
         try{
@@ -57,6 +61,24 @@ final class ScheduleHybridRecognition {
             attempts.incrementAndGet();
             List<Box> boxes=detect(c,image);
             completions.incrementAndGet();
+            // Reuse this existing model inference if the first physical/colour
+            // reader could not isolate any rectangle. No second model call.
+            if(global!=null&&global.individualRectsPlanned==0){
+                List<Rect> colsForCrop=new ArrayList<>(),rowsForCrop=new ArrayList<>();
+                for(Box box:boxes){
+                    if(box.score<.78)continue;
+                    if(box.id==1)colsForCrop.add(box.r);
+                    if(box.id==2)rowsForCrop.add(box.r);
+                }
+                List<ScheduleGridInterpreter.Line> linesForCrop=ScheduleOcr.geometry(recognized);
+                List<Rect> cells=ScheduleBlockReread.modelRegions(rowsForCrop,colsForCrop,linesForCrop,global,w,h);
+                if(!cells.isEmpty()){
+                    ScheduleBlockReread.Result block=ScheduleBlockReread.runRegions(scanner,image,linesForCrop,cells);
+                    ScheduleBlockReread.record(global,block);
+                    ScheduleParser.Result independent=ScheduleOcr.analyzeStrips(recognized,Collections.emptyList(),image,block.lines);
+                    ScheduleBlockReread.compare(global,independent);
+                }
+            }
             // The validated merged-title reader is conservative about which results it can add.
             // Unsupported layouts still retain the normal ML Kit interpretation.
             if(w<650||h<150||w*1.0/h<2.2){stage="keep_general";return empty;}
@@ -205,7 +227,7 @@ final class ScheduleHybridRecognition {
                 for(int i=0;i<logits.length;i++){
                     float[] a=logits[i];int k=0;
                     for(int j=1;j<a.length-1;j++)if(a[j]>a[k])k=j;
-                    if(k!=1&&k!=5)continue;
+                    if(k!=1&&k!=2&&k!=5)continue;
                     double sum=0;for(float v:a)sum+=Math.exp(v-a[k]);
                     double score=1/sum;if(score<.50)continue;
                     float[] b=bounds[i];
