@@ -1,7 +1,7 @@
 name: Agenda Clara · verificación inline de cursos
 on:
   push:
-    branches: [qa/ocr-verificacion-inline-31512]
+    branches: [qa/ocr-verificacion-simple-31512]
 permissions:
   contents: read
 jobs:
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: agenda-verificacion-inline-sintetica
+          name: agenda-verificacion-simple-sintetica
           path: ocr-comparison/synthetic/
           retention-days: 7
           if-no-files-found: ignore

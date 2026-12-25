@@ -76,23 +76,18 @@ def manual_link(source,target):
         scroll()
     raise AssertionError("Manual link button not found for "+source)
 shot("01-revision-inline.png")
+tap("Confirmar todos");stays_in_window()
+assert "CONFIRMED_ALL" not in adb("logcat","-d","-s","BlockPhotoQA"),"Unresolved suggestions skipped"
+top()
 proposal("Tendencias","Sí, es el mismo curso");stays_in_window();shot("02-unido-inline.png")
 proposal("Historia","No, son cursos distintos");stays_in_window();shot("03-separado-inline.png")
 proposal("Investigación","No, son cursos distintos");stays_in_window()
 manual_link("Historia","Tendencias educativas");stays_in_window();shot("05-vinculado-manual.png")
-# Reject attempts to bypass explicit confirmations, then check all remaining groups.
-tap("Confirmar todos");stays_in_window()
-assert "CONFIRMED_ALL" not in adb("logcat","-d","-s","BlockPhotoQA"),"Unchecked groups skipped"
+# Check compact review contains no per-course confirmation and blocks unresolved suggestions.
 top()
-marked=0
-for _ in range(28):
-    if marked==4:break
-    checks=[n for n in root().iter("node") if n.get("class","").endswith("CheckBox")
-            and "Nombre y agrupación correctos" in n.get("text","") and n.get("checked")=="false" and pos(n)]
-    if checks:
-        tapnode(checks[0]);marked+=1;continue
+for _ in range(6):
+    assert not any("Nombre y agrupación correctos" in n.get("text","") for n in root().iter("node"))
     scroll()
-assert marked==4,"Expected 4 remaining course groups, including 2 excluded from saving"
 tap("Confirmar todos")
 assert lookup("¿Unir estos cursos?") is None,"Second merge dialog appeared"
 tap("Continuar para guardar");tap("Sí, usar ese nombre")
