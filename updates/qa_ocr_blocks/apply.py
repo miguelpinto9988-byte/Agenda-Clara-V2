@@ -88,6 +88,9 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                 .setPositiveButton("Confirmar todos",null).create();
             dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(button->finish()));
             dialog.show();
+            panel.setFocusableInTouchMode(true);panel.requestFocus();
+            if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         }
         void render(boolean keepPosition){
             int oldY=keepPosition?scroll.getScrollY():0;
@@ -124,9 +127,13 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     LinearLayout suggestion=col();UiDesign.card(suggestion);suggestion.setPadding(dp(10),dp(8),dp(10),dp(8));
                     suggestion.addView(txt("Coincidencia probable",13,BLUE,true));
                     suggestion.addView(txt("Candidato: "+other.name,13,INK,true));
-                    suggestion.addView(btn("Sí, es el mismo curso",()->merge(g,other,
-                        ScheduleCourseRecognition.preferred(g.name,other.name)),true));
-                    suggestion.addView(btn("No, son cursos distintos",()->reject(g,other),false));
+                    Button yes=btn("Sí, es el mismo curso",()->merge(g,other,
+                        ScheduleCourseRecognition.preferred(g.name,other.name)),true);
+                    yes.setContentDescription("Sí, es el mismo curso: "+g.name+" / "+other.name);
+                    suggestion.addView(yes);
+                    Button no=btn("No, son cursos distintos",()->reject(g,other),false);
+                    no.setContentDescription("No, son cursos distintos: "+g.name+" / "+other.name);
+                    suggestion.addView(no);
                     item.addView(suggestion);space(item,6);
                 }
                 for(PhotoCourseDraft other:groups)if(other.id>g.id&&rejected(g,other))
@@ -147,6 +154,7 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                         adapter.notifyDataSetChanged();picker.setSelection(0);
                         selector.setVisibility(View.VISIBLE);
                     },false);
+                    link.setContentDescription("Vincular con otro curso: "+g.name);
                     item.addView(link);
                     selector.addView(picker,new LinearLayout.LayoutParams(-1,-2));
                     selector.addView(txt("La unión conserva todas las sesiones. Se utilizará el nombre del curso elegido.",12,MUTED,false));

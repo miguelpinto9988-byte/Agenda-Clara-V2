@@ -3,8 +3,19 @@ from pathlib import Path
 out=Path("ocr-comparison/synthetic")
 def adb(*args):return subprocess.check_output(["adb",*args],text=True,timeout=50)
 def root():
-    adb("shell","uiautomator","dump","/sdcard/groupqa.xml")
-    return ET.fromstring(adb("shell","cat","/sdcard/groupqa.xml"))
+    for _ in range(4):
+        adb("shell","uiautomator","dump","/sdcard/groupqa.xml")
+        tree=ET.fromstring(adb("shell","cat","/sdcard/groupqa.xml"))
+        labels=[n.get("text","") for n in tree.iter("node")]
+        if not any("Quickstep" in label and ("respond" in label or "responde" in label) for label in labels):
+            return tree
+        for n in tree.iter("node"):
+            if n.get("text","") in ("Close app","Cerrar aplicación"):
+                xy=pos(n)
+                if xy:adb("shell","input","tap",str(xy[0]),str(xy[1]))
+        adb("shell","am","force-stop","com.android.launcher3")
+        time.sleep(.6)
+    raise AssertionError("Emulator system launcher ANR blocked Agenda UI")
 def pos(n):
     a=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
     return ((a[0]+a[2])//2,(a[1]+a[3])//2) if len(a)==4 and a[0]<a[2] and a[1]<a[3] else None
@@ -28,41 +39,40 @@ def tap(text,exact=False):
         scroll()
     raise AssertionError("Missing "+text)
 def shot(name):
+    root() # dismiss only synthetic emulator launcher ANR before capture
     with (out/name).open("wb") as f:subprocess.check_call(["adb","exec-out","screencap","-p"],stdout=f)
 def stays_in_window():
     assert lookup("Verificación final de los cursos") is not None,"Course review window disappeared"
     assert lookup("¿Son el mismo curso?") is None,"Secondary course dialog appeared"
 def proposal(which,action):
     top()
-    for _ in range(20):
-        tree=root()
-        for node in tree.iter("node"):
-            kids=list(node)
-            if any("Candidato:" in k.get("text","") and which.casefold() in k.get("text","").casefold() for k in kids):
-                for k in kids:
-                    if action in k.get("text","") and pos(k):
-                        tapnode(k);return
+    for _ in range(25):
+        for n in root().iter("node"):
+            label=n.get("content-desc","")
+            if action in label and which.casefold() in label.casefold() and pos(n):
+                tapnode(n);return
         scroll()
+    print([(n.get("text",""),n.get("content-desc","")) for n in root().iter("node") if n.get("text") or n.get("content-desc")])
     raise AssertionError("No visible inline proposal for "+which)
 def manual_link(source,target):
     top()
-    for _ in range(20):
-        tree=root()
-        for node in tree.iter("node"):
-            kids=list(node)
-            if any(k.get("class","").endswith("EditText") and k.get("text","").casefold()==source.casefold() for k in kids):
-                for k in kids:
-                    if "Vincular con otro curso" in k.get("text","") and pos(k):
-                        tapnode(k)
-                        for _ in range(8):
-                            picker=desc("Elegir otro curso para "+source)
-                            if picker is not None:tapnode(picker);break
-                            scroll()
-                        else:raise AssertionError("Inline picker unavailable")
-                        shot("04-selector-inline.png")
-                        tap(target,exact=True)
-                        tap("Confirmar vínculo")
-                        return
+    for _ in range(25):
+        n=next((x for x in root().iter("node") if x.get("content-desc","")=="Vincular con otro curso: "+source and pos(x)),None)
+        if n is not None and n.get("content-desc","")=="Vincular con otro curso: "+source:
+            tapnode(n)
+            for _ in range(12):
+                picker=desc("Elegir otro curso para "+source)
+                if picker is not None:tapnode(picker);break
+                scroll()
+            else:raise AssertionError("Inline picker unavailable")
+            shot("04-selector-inline.png")
+            for _ in range(12):
+                match=[x for x in root().iter("node") if x.get("text","").casefold()==target.casefold()
+                       and x.get("class","").endswith("TextView") and pos(x)]
+                if match:tapnode(match[0]);break
+                time.sleep(.3)
+            else:raise AssertionError("Target course missing from selector")
+            tap("Confirmar vínculo");return
         scroll()
     raise AssertionError("Manual link button not found for "+source)
 shot("01-revision-inline.png")

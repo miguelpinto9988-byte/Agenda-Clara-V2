@@ -3,6 +3,8 @@ set -euo pipefail
 adb install -r "$RUNNER_TEMP/agenda-candidate.apk"
 adb shell svc wifi disable
 adb shell svc data disable
+adb shell am force-stop com.android.launcher3 || true
+adb shell settings put global anr_show_background 0
 mkdir -p ocr-comparison/synthetic
 adb shell pm clear pe.agendaclara.app
 adb logcat -c
@@ -27,6 +29,7 @@ adb shell am start -W -n pe.agendaclara.app/.BlockPhotoProbe --ez checkCancel tr
 sleep 2
 adb logcat -d -s BlockPhotoQA | grep -q 'CANCEL_PASS'
 adb shell pm clear pe.agendaclara.app
+adb shell am force-stop com.android.launcher3 || true
 adb logcat -c
 adb shell am start -W -n pe.agendaclara.app/.BlockPhotoProbe
 for i in $(seq 1 80); do
