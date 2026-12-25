@@ -23,6 +23,17 @@ public class BlockCompareTest {
         check(a.course.equals("Literatura Hispanoamericana Contemporánea"),"recover fuller wording");
         check(a.room.equals("A101"),"original room remains");
         check(baseline.reviewOnlyKeys.contains(ScheduleOcrFusion.key(a)),"renamed proposal unselected");
+        ScheduleEntry wed=entry("Literatvra Hispanoamericana II",3,600,660,"B201");
+        baseline.candidates.add(wed);
+        check(ScheduleCourseRecognition.compare(b.course,wed.course)!=ScheduleCourseRecognition.Relation.DIFFERENT,
+            "Global course matcher recognizes spelling variant on another day");
+        check(!b.course.equals(wed.course),"Never merge spelling variant without explicit user");
+        check(ScheduleCourseRecognition.compare("Literatura Hispanoamericana I","Literatura Hispanoamericana II")
+            ==ScheduleCourseRecognition.Relation.DIFFERENT,"Protect distinct levels");
+        int[] pixels=new int[100*120];java.util.Arrays.fill(pixels,255);
+        for(int y=0;y<120;y++)for(int x=0;x<100;x++)if(x==10||x==50||x==90||y==10||y==55||y==100)pixels[y*100+x]=0;
+        check(ScheduleBlockReread.rails(pixels,100,120,true).size()==3,"monochrome row rails");
+        check(ScheduleBlockReread.rails(pixels,100,120,false).size()==3,"monochrome column rails");
         System.out.println("PASS: block name reconciliation, boundaries, levels and room preservation");
     }
 }

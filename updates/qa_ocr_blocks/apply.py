@@ -23,20 +23,33 @@ b=s.index("    /** Old incorrectly separated course groups",a)
 s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> approved,Runnable proceed){
         // Include every detected name, not just selected or uncertain sessions.
         ArrayList<ScheduleEntry> all=new ArrayList<>();
-        if(detected!=null)all.addAll(detected.candidates);
-        for(ScheduleEntry e:approved)if(!all.contains(e))all.add(e);
+        all.addAll(approved);
+        if(detected!=null)for(int i=0;i<detected.candidates.size();i++){
+            // Approved entries are copies already reconciled by the earlier pair
+            // review. Do not display the original selected entries a second time.
+            if(i>=chosen.size()||!chosen.get(i))all.add(detected.candidates.get(i));
+        }
         Map<String,List<ScheduleEntry>> groups=ScheduleCourseColors.groups(all);
         LinearLayout panel=col();panel.setPadding(dp(16),dp(10),dp(16),dp(12));
         panel.addView(txt(groups.size()+" cursos detectados · "+approved.size()+" sesiones seleccionadas",15,INK,true));
         panel.addView(txt("Comprueba TODOS los nombres. Corrige el nombre de cada curso; para unir dos lecturas, escribe el mismo nombre en ambas. No cambia el horario ni selecciona clases adicionales.",12,MUTED,false));space(panel,12);
         ArrayList<EditText> fields=new ArrayList<>();
+        ArrayList<CheckBox> confirmations=new ArrayList<>();
         ArrayList<List<ScheduleEntry>> entries=new ArrayList<>();
         for(List<ScheduleEntry> course:groups.values()){
             ScheduleEntry first=course.get(0);
             LinearLayout item=col();UiDesign.card(item);item.setPadding(dp(12),dp(8),dp(12),dp(8));
             EditText name=new EditText(this);name.setText(first.course);name.setSingleLine(true);
             name.setTextColor(INK);name.setTextSize(14);UiDesign.input(name);
-            name.setContentDescription("Confirmar nombre de "+first.course);item.addView(name);
+            name.setContentDescription("Nombre de "+first.course);item.addView(name);
+            CheckBox confirmed=new CheckBox(this);confirmed.setText("Nombre y agrupación correctos");
+            confirmed.setTextColor(INK);confirmed.setChecked(false);
+            name.addTextChangedListener(new android.text.TextWatcher(){
+                public void beforeTextChanged(CharSequence v,int a,int b,int c){}
+                public void onTextChanged(CharSequence v,int a,int b,int c){confirmed.setChecked(false);}
+                public void afterTextChanged(android.text.Editable v){}
+            });
+            item.addView(confirmed);confirmations.add(confirmed);
             int selected=0;
             for(ScheduleEntry e:course)if(approved.contains(e))selected++;
             item.addView(txt(course.size()+" sesiones detectadas · "+selected+" seleccionadas",12,MUTED,false));
@@ -50,15 +63,30 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
             .setPositiveButton("Confirmar todos los nombres",null).create();
         dialog.setOnShowListener(v->dialog.getButton(-1).setOnClickListener(button->{
             ArrayList<String> names=new ArrayList<>();
-            for(EditText field:fields){
+            for(int i=0;i<fields.size();i++){
+                EditText field=fields.get(i);
                 String value=field.getText().toString().trim();
+                if(!confirmations.get(i).isChecked()){
+                    confirmations.get(i).requestFocus();toast("Confirma primero cada nombre y agrupación.");return;
+                }
                 if(value.length()<2||value.length()>120){field.setError("Nombre inválido");return;}
                 names.add(value);
             }
-            // Apply all explicit edits atomically after validation.
-            for(int i=0;i<entries.size();i++)for(ScheduleEntry e:entries.get(i))e.course=names.get(i);
-            ScheduleCourseColors.align(all,ScheduleDatabase.get(this).all(profileId));
-            dialog.dismiss();proceed.run();
+            Runnable apply=()->{
+                // Apply all explicit edits atomically after validation.
+                for(int i=0;i<entries.size();i++)for(ScheduleEntry e:entries.get(i))e.course=names.get(i);
+                ScheduleCourseColors.align(all,ScheduleDatabase.get(this).all(profileId));
+                dialog.dismiss();proceed.run();
+            };
+            ArrayList<String> joins=new ArrayList<>();
+            for(int i=0;i<names.size();i++)for(int j=0;j<i;j++)
+                if(ScheduleCourseColors.same(names.get(i),names.get(j)))
+                    joins.add(entries.get(j).get(0).course+" + "+entries.get(i).get(0).course+" → "+names.get(i));
+            if(joins.isEmpty()){apply.run();return;}
+            scheduleDialog().setTitle("¿Unir estos cursos?")
+                .setMessage(android.text.TextUtils.join("\n",joins)+"\nSolo se unirá el nombre de curso; las sesiones conservarán días, horas y aulas.")
+                .setNegativeButton("Volver a corregir",null)
+                .setPositiveButton("Sí, unir explícitamente",(d,w)->apply.run()).show();
         }));
         dialog.show();
     }

@@ -24,15 +24,27 @@ final class ScheduleBlockReread {
         Result out=new Result(base);
         int w=image.getWidth(),h=image.getHeight();
         long deadline=SystemClock.elapsedRealtime()+45000;
-        for(ScheduleGridInterpreter.Tile tile:tiles){
+        List<Rect> regions=new ArrayList<>();
+        for(ScheduleGridInterpreter.Tile tile:tiles)regions.add(new Rect(tile.left,tile.top,tile.right,tile.bottom));
+        // Independent physical rails: also handle colorless ruled timetables.
+        for(Rect rule:ruledRects(image)){
+            boolean overlaps=false;
+            for(Rect existing:regions){
+                Rect common=new Rect(existing);
+                if(common.intersect(rule)&&common.width()*common.height()>Math.min(
+                    existing.width()*existing.height(),rule.width()*rule.height())*.12){overlaps=true;break;}
+            }
+            if(!overlaps)regions.add(rule);
+        }
+        for(Rect tile:regions){
             Rect bounds=new Rect(Math.max(0,tile.left+2),Math.max(0,tile.top+2),
                     Math.min(w,tile.right-2),Math.min(h,tile.bottom-2));
             if(bounds.width()<15||bounds.height()<10||
                bounds.width()>w*.85||bounds.height()>h*.85)continue;
             // Nested or materially overlapping detections do not have unique ownership.
             boolean unique=true;
-            for(ScheduleGridInterpreter.Tile other:tiles)if(other!=tile){
-                Rect r=new Rect(other.left,other.top,other.right,other.bottom);
+            for(Rect other:regions)if(other!=tile){
+                Rect r=new Rect(other);
                 if(r.intersect(bounds)&&r.width()*r.height()>bounds.width()*bounds.height()*.12){
                     unique=false;break;
                 }
@@ -75,6 +87,51 @@ final class ScheduleBlockReread {
             }
         }
         return out;
+    }
+    // Infer rectangles only where four actual ruled edges exist. A merged
+    // cell needs the complete outer rectangle; missing internal rules are
+    // not synthesized. Explicit merged-subject reader and TATR remain active.
+    static List<Rect> ruledRects(Bitmap bitmap){
+        int w=bitmap.getWidth(),h=bitmap.getHeight();
+        if(w<100||h<100||((long)w*h)>6000000)return Collections.emptyList();
+        int[] ink=new int[w*h];bitmap.getPixels(ink,0,w,0,0,w,h);
+        for(int i=0;i<ink.length;i++){
+            int p=ink[i];ink[i]=(Color.red(p)*54+Color.green(p)*183+Color.blue(p)*19)>>8;
+        }
+        List<Integer> xs=rails(ink,w,h,false),ys=rails(ink,w,h,true);
+        if(xs.size()<3||ys.size()<3||xs.size()>28||ys.size()>42)return Collections.emptyList();
+        List<Rect> out=new ArrayList<>();
+        for(int j=1;j<ys.size();j++)for(int i=1;i<xs.size();i++){
+            Rect r=new Rect(xs.get(i-1),ys.get(j-1),xs.get(i),ys.get(j));
+            if(r.width()<18||r.height()<12)continue;
+            if(edge(ink,w,h,r.left,r.top,r.right,true)<.75||
+               edge(ink,w,h,r.left,r.bottom,r.right,true)<.75||
+               edge(ink,w,h,r.top,r.left,r.bottom,false)<.75||
+               edge(ink,w,h,r.top,r.right,r.bottom,false)<.75)continue;
+            out.add(r);
+        }
+        return out;
+    }
+    static List<Integer> rails(int[] ink,int w,int h,boolean horizontal){
+        ArrayList<Integer> out=new ArrayList<>();int extent=horizontal?h:w, span=horizontal?w:h,begin=-1;
+        for(int pos=0;pos<=extent;pos++){
+            double support=pos==extent?0:edge(ink,w,h,0,pos,span-1,horizontal);
+            if(support>=.60){if(begin<0)begin=pos;continue;}
+            if(begin>=0){if(pos-begin<=7)out.add((begin+pos-1)/2);begin=-1;}
+        }
+        return out;
+    }
+    private static double edge(int[] ink,int w,int h,int start,int position,int end,boolean horizontal){
+        int hit=0,n=0;
+        for(int k=start;k<=end;k++){
+            boolean dark=false;
+            for(int delta=-1;delta<=1;delta++){
+                int x=horizontal?k:position+delta,y=horizontal?position+delta:k;
+                if(x>=0&&x<w&&y>=0&&y<h&&ink[y*w+x]<155)dark=true;
+            }
+            if(dark)hit++;n++;
+        }
+        return hit/(double)Math.max(1,n);
     }
     private static int length(List<ScheduleGridInterpreter.Line> lines){
         int n=0;for(ScheduleGridInterpreter.Line l:lines)n+=l.text.replaceAll("\\s+","").length();return n;

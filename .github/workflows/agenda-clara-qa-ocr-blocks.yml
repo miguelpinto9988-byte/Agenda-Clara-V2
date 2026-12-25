@@ -35,6 +35,8 @@ jobs:
           python3 AgendaClara/tools/build_whatsapp.py --go "$(command -v go)" --ndk "${ANDROID_HOME}/ndk/28.2.13676358"
           mkdir -p AgendaClara/signing
           keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname "CN=QA" -keyalg RSA -validity 3650 -storetype JKS
+          python3 updates/phase77/generate_ocr_fixture.py
+          python3 updates/qa_ocr_blocks/probe.py
           chmod +x AgendaClara/gradlew
           (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
       - name: Contraste global de sesiones
@@ -60,7 +62,24 @@ jobs:
             adb install -r AgendaClara/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n pe.agendaclara.app/.MainActivity
             sleep 7
-            python3 updates/phase75/qa_emulator_creation.py
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am start -n pe.agendaclara.app/.BlockPhotoProbe
+            mkdir -p screenshots
+            for i in $(seq 1 65); do
+              adb logcat -d -s BlockPhotoQA > screenshots/photo.log
+              if grep -q 'SUMMARY_OPEN' screenshots/photo.log; then break; fi
+              if grep -q 'FAIL' screenshots/photo.log; then cat screenshots/photo.log; exit 1; fi
+              sleep 2
+            done
+            grep -q 'PHOTO_PASS' screenshots/photo.log
+            grep -q 'SUMMARY_OPEN' screenshots/photo.log
+            sleep 2
+            adb exec-out screencap -p > screenshots/verificacion-final.png
+            adb shell uiautomator dump /sdcard/ocrsummary.xml
+            adb pull /sdcard/ocrsummary.xml screenshots/ocrsummary.xml
+            grep -q 'Verificación final de los cursos' screenshots/ocrsummary.xml
+            grep -q 'Nombre y agrupación correctos' screenshots/ocrsummary.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
