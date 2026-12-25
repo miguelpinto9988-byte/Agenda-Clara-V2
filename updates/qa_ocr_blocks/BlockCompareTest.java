@@ -34,6 +34,12 @@ public class BlockCompareTest {
         for(int y=0;y<120;y++)for(int x=0;x<100;x++)if(x==10||x==50||x==90||y==10||y==55||y==100)pixels[y*100+x]=0;
         check(ScheduleBlockReread.rails(pixels,100,120,true).size()==3,"monochrome row rails");
         check(ScheduleBlockReread.rails(pixels,100,120,false).size()==3,"monochrome column rails");
+        java.util.List<int[]> proposals=ScheduleBlockReread.proposeNames(java.util.Arrays.asList(
+            "Tendencias educativas","Tendencias","Historia","Historia de la educación",
+            "Investigación","Investigación educativa","Literatura I","Literatura II"));
+        check(proposals.size()==3,"Global photo name suggestions, without distinct levels");
+        check(ScheduleBlockReread.proposeNames(java.util.Arrays.asList("Tendencias","Tendencias educativas",
+            "Tendencias pedagógicas")).isEmpty(),"Ambiguous prefix must not propose unique merge");
         System.out.println("PASS: block name reconciliation, boundaries, levels and room preservation");
     }
 }

@@ -21,3 +21,7 @@ adb shell uiautomator dump /sdcard/ocrsummary.xml
 adb pull /sdcard/ocrsummary.xml screenshots/ocrsummary.xml
 grep -q 'Verificación final de los cursos' screenshots/ocrsummary.xml
 grep -q 'Nombre y agrupación correctos' screenshots/ocrsummary.xml
+
+grep -q 'nombres detectados' screenshots/ocrsummary.xml
+grep -q 'cursos posibles tras revisar' screenshots/ocrsummary.xml
+python3 updates/qa_ocr_blocks/check_confirmation_ui.py
