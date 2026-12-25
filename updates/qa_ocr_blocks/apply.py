@@ -12,7 +12,7 @@ s=s.replace(a,'''        List<Integer> rules=ScheduleHorizontalRules.find(bitmap
             ScheduleParser.Result local=analyzeGeometry(recognized,tiles,bitmap.getWidth(),bitmap.getHeight(),blocks.lines,
                 java.util.Collections.emptyList(),rules);
             normal=ScheduleBlockReread.compare(normal,local);
-            normal.uncertain.add("Se leyeron "+blocks.read+" recuadros individualmente y se contrastaron con la foto completa.");
+            normal.uncertain.add("Se leyeron "+blocks.read+" de "+blocks.planned+" recuadros individualmente y se contrastaron con la foto completa.");
         }
         if(blocks.incomplete)normal.uncertain.add("Algunos recuadros no pudieron releerse. Comprueba las propuestas con la foto.");
         return normal;''')

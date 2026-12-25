@@ -1,0 +1,49 @@
+name: Agenda Clara · rendimiento OCR por recuadros
+on:
+  push:
+    branches: [qa/ocr-bloques-rendimiento-31512]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Preparar y reconstruir exactamente ambas bases
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          bash updates/qa_ocr_compare/build.sh
+      - name: Habilitar KVM
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Comparar las siete imágenes en Android sin red y guardar horario sintético
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/qa_ocr_compare/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-rendimiento-ocr-agregado
+          path: |
+            ocr-comparison/summary.json
+            ocr-comparison/synthetic/
+          if-no-files-found: ignore
+          retention-days: 7
