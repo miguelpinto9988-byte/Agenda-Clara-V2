@@ -90,7 +90,8 @@ for _ in range(6):
     scroll()
 tap("Confirmar todos")
 assert lookup("¿Unir estos cursos?") is None,"Second merge dialog appeared"
-tap("Continuar para guardar");tap("Sí, usar ese nombre")
+shot("07-referencia-vista-previa-original.png")
+tap("Continuar para guardar");shot("08-referencia-nombre-original.png");tap("Sí, usar ese nombre")
 time.sleep(3);shot("06-horario-guardado.png")
 assert "CONFIRMED_ALL" in adb("logcat","-d","-s","BlockPhotoQA"),"No explicit global confirmation"
 print("PASS: same window for automatic yes/no, manual unrelated link, confirmation and save")
