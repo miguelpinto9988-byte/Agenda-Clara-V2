@@ -42,6 +42,7 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
         final LinearLayout panel=col();
         final ScrollView scroll=new WindowLayout.DialogScroll(ScheduleActivity.this);
         AlertDialog dialog;
+        final TextView reviewSummary=txt("",12,MUTED,false);
         InlinePhotoCourseReview(ArrayList<ScheduleEntry> selected,Runnable next){
             approved=selected;proceed=next;
             all.addAll(approved);
@@ -50,7 +51,7 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
             int id=0;
             for(List<ScheduleEntry> course:ScheduleCourseColors.groups(all).values())
                 groups.add(new PhotoCourseDraft(id++,course));
-            panel.setPadding(dp(12),dp(6),dp(12),dp(6));
+            panel.setPadding(dp(12),dp(8),dp(12),dp(8));
             scroll.setFillViewport(true);scroll.addView(panel);
         }
         String pairKey(int a,int b){return Math.min(a,b)+":"+Math.max(a,b);}
@@ -79,8 +80,24 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
         }
         void open(){
             render(false);
-            dialog=scheduleDialog().setTitle("Verificación final de los cursos")
-                .setIcon(AgendaIconography.dialogIcon(ScheduleActivity.this,"events"))
+            LinearLayout header=col();header.setPadding(dp(18),dp(16),dp(18),dp(8));
+            LinearLayout title=row();title.setGravity(Gravity.CENTER_VERTICAL);
+            ImageView badge=new ImageView(ScheduleActivity.this);
+            int badgeId=getResources().getIdentifier("ic_agenda_revisar","drawable",getPackageName());
+            if(badgeId!=0)badge.setImageResource(badgeId);
+            else badge.setImageDrawable(AgendaIconography.dialogIcon(ScheduleActivity.this,"events"));
+            badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            title.addView(badge,new LinearLayout.LayoutParams(dp(44),dp(44)));
+            LinearLayout caption=col();
+            TextView heading=txt("Verificación final de los cursos",19,INK,true);
+            caption.addView(heading);caption.addView(reviewSummary);
+            LinearLayout.LayoutParams captionWidth=new LinearLayout.LayoutParams(0,-2,1);
+            captionWidth.setMarginStart(dp(10));title.addView(caption,captionWidth);
+            header.addView(title);space(header,10);
+            View divider=new View(ScheduleActivity.this);divider.setBackgroundColor(UiDesign.BORDER);
+            header.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+            dialog=scheduleDialog().setCustomTitle(header)
                 .setView(scroll).setNegativeButton("Volver a la foto",(d,w)->show(5))
                 .setPositiveButton("Confirmar todos",null).create();
             dialog.setOnShowListener(v->{
@@ -89,6 +106,20 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                 UiDesign.button(confirm,true);UiDesign.button(back,false);
                 confirm.setTextSize(13);back.setTextSize(13);
                 confirm.setPadding(dp(8),dp(6),dp(8),dp(6));back.setPadding(dp(8),dp(6),dp(8),dp(6));
+                if(confirm.getParent()==back.getParent() && confirm.getParent() instanceof LinearLayout){
+                    LinearLayout bar=(LinearLayout)confirm.getParent();
+                    if(bar.getOrientation()==LinearLayout.HORIZONTAL){
+                        for(int i=0;i<bar.getChildCount();i++){
+                            View child=bar.getChildAt(i);
+                            if(child==confirm||child==back){
+                                LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,-2,1);
+                                size.setMarginStart(dp(4));size.setMarginEnd(dp(4));child.setLayoutParams(size);
+                            }else if(child.getVisibility()!=View.VISIBLE){
+                                child.setLayoutParams(new LinearLayout.LayoutParams(0,0));
+                            }
+                        }
+                    }
+                }
                 confirm.setOnClickListener(button->finish());
             });
             dialog.show();
@@ -100,15 +131,20 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
             int oldY=keepPosition?scroll.getScrollY():0;
             panel.removeAllViews();
             List<int[]> proposed=suggestions();
-            panel.addView(txt(groups.size()+(groups.size()==1?" curso":" cursos")+" · "+approved.size()+(approved.size()==1?" sesión seleccionada":" sesiones seleccionadas"),13,MUTED,false));
-            space(panel,6);
+            reviewSummary.setText(groups.size()+(groups.size()==1?" curso":" cursos")+" · "+approved.size()+(approved.size()==1?" sesión seleccionada":" sesiones seleccionadas"));
             for(int i=0;i<groups.size();i++){
                 PhotoCourseDraft g=groups.get(i);
-                LinearLayout item=col();UiDesign.card(item);
-                item.setBackground(UiDesign.tintedBackground(ScheduleActivity.this,g.entries.get(0).color,20,14));
-                item.setPadding(dp(10),dp(6),dp(10),dp(6));
-                EditText name=new EditText(ScheduleActivity.this);name.setText(g.name);name.setSingleLine(true);
-                name.setTextColor(INK);name.setTextSize(14);UiDesign.input(name);
+                final int courseColor=g.entries.get(0).color;
+                LinearLayout item=col();
+                item.setBackground(UiDesign.tintedBackground(ScheduleActivity.this,courseColor,18,11));
+                item.setPadding(dp(12),dp(10),dp(12),dp(9));
+                EditText name=new EditText(ScheduleActivity.this);name.setText(g.name);name.setSingleLine(false);
+                name.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                name.setMaxLines(3);name.setHorizontallyScrolling(false);
+                name.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+                name.setTextColor(INK);name.setTextSize(15);UiDesign.text(name,true);
+                name.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+                name.setPadding(0,0,0,0);name.setMinHeight(dp(25));
                 name.setContentDescription("Nombre de "+g.name);
                 LinearLayout titleRow=row();titleRow.setGravity(Gravity.CENTER_VERTICAL);
                 ImageView mark=new ImageView(ScheduleActivity.this);
@@ -118,7 +154,21 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                 LinearLayout nameMeta=col();
                 nameMeta.addView(name);
                 LinearLayout.LayoutParams nameWidth=new LinearLayout.LayoutParams(0,-2,1);
-                nameWidth.setMarginStart(dp(7));titleRow.addView(nameMeta,nameWidth);
+                nameWidth.setMarginStart(dp(9));titleRow.addView(nameMeta,nameWidth);
+                android.widget.ImageButton edit=new android.widget.ImageButton(ScheduleActivity.this);
+                edit.setImageDrawable(new UiDesign.OutlineIcon("edit",UiDesign.accentInk(courseColor)));
+                edit.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x223b5ff1),
+                    UiDesign.shape(ScheduleActivity.this,UiDesign.SURFACE,10,UiDesign.blend(UiDesign.BORDER,courseColor,0.34f)),null));
+                edit.setPadding(dp(10),dp(10),dp(10),dp(10));edit.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                edit.setContentDescription("Editar nombre de "+g.name);
+                edit.setOnClickListener(v->{
+                    name.requestFocus();name.setSelection(name.length());
+                    android.view.inputmethod.InputMethodManager ime=(android.view.inputmethod.InputMethodManager)getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+                    if(ime!=null)name.post(()->ime.showSoftInput(name,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT));
+                });
+                LinearLayout.LayoutParams editSize=new LinearLayout.LayoutParams(dp(44),dp(44));editSize.setMarginStart(dp(6));
+                titleRow.addView(edit,editSize);
                 item.addView(titleRow);
                 name.addTextChangedListener(new android.text.TextWatcher(){
                     public void beforeTextChanged(CharSequence v,int a,int b,int c){}
@@ -130,8 +180,12 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     (selected==g.entries.size()?"": " · "+selected+" seleccionadas"),12,MUTED,false));
                 for(int[] p:proposed)if(p[0]==i){
                     PhotoCourseDraft other=groups.get(p[1]);
-                    LinearLayout suggestion=col();suggestion.setBackground(UiDesign.shape(ScheduleActivity.this,UiDesign.SURFACE,16,UiDesign.BORDER));suggestion.setPadding(dp(8),dp(4),dp(8),dp(4));
+                    LinearLayout suggestion=col();
+                    space(item,8);View rule=new View(ScheduleActivity.this);
+                    rule.setBackgroundColor(UiDesign.blend(UiDesign.BORDER,courseColor,0.34f));
+                    item.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));space(item,7);
                     suggestion.addView(txt("¿Es el mismo curso que "+other.name+"?",13,INK,true));
+                    space(suggestion,6);
                     LinearLayout actions=new LinearLayout(ScheduleActivity.this);actions.setOrientation(LinearLayout.HORIZONTAL);
                     Button yes=btn("Sí",()->merge(g,other,
                         ScheduleCourseRecognition.preferred(g.name,other.name)),true);
@@ -143,6 +197,9 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     no.setContentDescription("No, son cursos distintos: "+g.name+" / "+other.name);
                     no.setTextSize(14);no.setSingleLine(true);no.setCompoundDrawablesRelative(null,null,null,null);
                     no.setPadding(dp(8),0,dp(8),0);no.setGravity(android.view.Gravity.CENTER);
+                    no.setBackground(new android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf(0x183b5ff1),
+                        UiDesign.shape(ScheduleActivity.this,UiDesign.SURFACE,14,UiDesign.BORDER),null));
                     LinearLayout.LayoutParams noSize=new LinearLayout.LayoutParams(0,dp(48),1);noSize.setMarginStart(dp(4));actions.addView(no,noSize);
                     suggestion.addView(actions);
                     item.addView(suggestion);space(item,6);
@@ -158,6 +215,13 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);picker.setAdapter(adapter);
                     TextView link=txt("Vincular con otro curso",12,BLUE,true);
                     link.setMinHeight(dp(36));link.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                    link.setClickable(true);
+                    int linkId=getResources().getIdentifier("ic_agenda_enlace","drawable",getPackageName());
+                    android.graphics.drawable.Drawable linkIcon=linkId==0?new UiDesign.OutlineIcon("link",BLUE):getDrawable(linkId);
+                    if(linkIcon!=null){
+                        linkIcon.setBounds(0,0,dp(18),dp(18));
+                        link.setCompoundDrawablesRelative(linkIcon,null,null,null);link.setCompoundDrawablePadding(dp(6));
+                    }
                     link.setOnClickListener(v->{
                         if(selector.getVisibility()==View.VISIBLE){selector.setVisibility(View.GONE);return;}
                         labels.clear();labels.add("Elegir curso de la lista");options.clear();
@@ -177,7 +241,7 @@ s=s[:a]+r'''    private void confirmPhotoGroupSummary(ArrayList<ScheduleEntry> a
                     selector.addView(btn("Cancelar vínculo",()->selector.setVisibility(View.GONE),false));
                     item.addView(selector);
                 }
-                panel.addView(item);space(panel,5);
+                panel.addView(item);space(panel,9);
             }
             for(String alert:ScheduleCourseSemanticGuard.audit(approved))panel.addView(txt(alert,12,MUTED,false));
             if(keepPosition)scroll.post(()->scroll.scrollTo(0,oldY));
