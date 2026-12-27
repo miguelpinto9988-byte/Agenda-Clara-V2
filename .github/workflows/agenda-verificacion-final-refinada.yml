@@ -1,0 +1,63 @@
+name: Agenda Clara · revisión final refinada
+on:
+  push:
+    branches: [qa/verificacion-final-refinada-31513]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Reconstruir y compilar solamente la app candidata
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet 'Pillow==11.3.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          bash updates/phase92/reconstruct_31510.sh
+          bash updates/phase94/apply_design.sh
+          bash updates/phase105/prepare_ocr.sh
+          python3 updates/phase43/install_vosk_es.py
+          python3 updates/phase106/prepare_version.py
+          bash updates/apply_icons_whatsapp.sh
+          python3 updates/release31512/prepare_version.py
+          python3 AgendaClara/tools/build_whatsapp.py --go "$(command -v go)" --ndk "${ANDROID_HOME}/ndk/28.2.13676358"
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks -storepass android -keypass android -alias agendaclara -dname "CN=QA Agenda" -keyalg RSA -validity 30 -storetype JKS
+          chmod +x AgendaClara/gradlew
+          python3 updates/phase77/generate_ocr_fixture.py
+          python3 updates/qa_ocr_blocks/probe.py
+          python3 updates/qa_ocr_compare/synthetic_probe.py
+          python3 updates/qa_ocr_compare/progress_probe.py
+          (cd AgendaClara && ./gradlew --no-daemon :app:assembleDebug)
+          cp AgendaClara/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/agenda-candidate.apk"
+      - name: Habilitar KVM
+        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+      - name: Revisar edición, coincidencias, vínculo y guardado en Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash updates/qa_ocr_compare/run_ui_only.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agenda-verificacion-refinada
+          path: ocr-comparison/synthetic/
+          retention-days: 7
+          if-no-files-found: ignore
