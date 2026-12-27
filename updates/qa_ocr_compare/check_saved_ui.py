@@ -81,8 +81,10 @@ assert edit is not None,"Pencil edit action not available"
 tapnode(edit)
 name=desc("Nombre de Tendencias educativas")
 assert name is not None and name.get("focused")=="true","Pencil did not focus name"
-adb("shell","input","keyevent","4")
-time.sleep(.5)
+shot("01b-edicion-nombre.png")
+if "mInputShown=true" in adb("shell","dumpsys","input_method") or "mIsInputViewShown=true" in adb("shell","dumpsys","input_method"):
+    adb("shell","input","keyevent","4")
+    time.sleep(.5)
 stays_in_window()
 tap("Confirmar todos");stays_in_window()
 assert "CONFIRMED_ALL" not in adb("logcat","-d","-s","BlockPhotoQA"),"Unresolved suggestions skipped"
