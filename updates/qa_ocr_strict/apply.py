@@ -27,6 +27,13 @@ s=s[:a]+'''    static ScheduleParser.Result parseStrictGeometry(List<ScheduleGri
         if(out.candidates.isEmpty()){
             ScheduleParser.Result structured=SchedulePortableLayouts.parse(axes.lines,w,h,rules);
             if(!structured.candidates.isEmpty())out=structured;
+            else{
+                ScheduleParser.Result positional=ScheduleVirtualGrid.parse(axes.lines,w,h);
+                if(!positional.candidates.isEmpty()){
+                    out=positional;
+                    SchedulePortableLayouts.requireReview(out,"Revisa día y horas de los recuadros cuyos contornos son aproximados.");
+                }
+            }
         }
         if(axes.reconstructed)ScheduleSplitClock.separateCourseType(out);
         if(out.candidates.isEmpty())out.uncertain.add("No se reconocieron clases completas dentro de los recuadros. Revisa la foto o añade una clase.");

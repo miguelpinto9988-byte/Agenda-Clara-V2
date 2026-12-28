@@ -25,6 +25,7 @@ assert all(x['planned']>0 and x['requests']==x['planned'] for x in rows)
 json.dump(rows,open('strict-qa/aggregate.json','w'),indent=2)
 print('ORIGINAL_FIXTURES_COMPLETED',sum(x['sessions'] for x in rows),sum(x['read'] for x in rows),'/',sum(x['planned'] for x in rows))
 PY
+python3 updates/qa_ocr_strict/compare_truth.py "$RUNNER_TEMP/strict-raw.json"
 adb shell pm clear pe.agendaclara.app
 adb logcat -c
 adb shell am start -W -n pe.agendaclara.app/.StrictReviewProbe

@@ -52,7 +52,11 @@ public final class StrictReviewProbe extends Activity implements Application.Act
                         if(key.contains("falso")||key.contains("intruso"))throw new AssertionError("Text outside rectangles was admitted");
                         t|=key.contains("tendencias educativas");h|=key.contains("historia de la educacion");
                     }
-                    if(!t||!h||all.size()<5)throw new AssertionError("Synthetic valid cells missing: "+all.size());
+                    if(!t||!h||all.size()<5){
+                        for(ScheduleEntry e:all)Log.e(TAG,"Synthetic proposal "+e.course+" "+e.day+" "+e.start+" "+e.end);
+                        for(String v:scan.result.uncertain)Log.e(TAG,"Synthetic warning "+v);
+                        throw new AssertionError("Synthetic valid cells missing: "+all.size());
+                    }
                     Log.i(TAG,"OCR_PASS "+all.size()+" cells="+scan.result.individualRectsRead+"/"+scan.result.individualRectsPlanned);
                 }finally{photo.recycle();}
                 runOnUiThread(()->startActivity(new Intent(this,ScheduleActivity.class).putExtra("new_from_photo",true)));

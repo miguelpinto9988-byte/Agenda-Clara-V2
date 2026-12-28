@@ -17,12 +17,46 @@ final class ScheduleStrictBlockRecognition {
     static boolean axis(String raw){
         String n=ScheduleParser.fold(raw).trim();
         return n.matches("(lunes|martes|miercoles|jueves|viernes|sabado|domingo|lun|mar|mie|jue|vie|sab|dom)\\.?") ||
-               n.matches("hora(?:s| dia| inicio| fin)?|horario(?: dia)?|asignatura|materia|curso|ciclo|semestre|docente|profesor|aula|turno|grupo|seccion|codigo|plan|clave") ||
+               n.matches("hora(?:s|[ /-]+dia| inicio| fin)?|horario(?:[ /-]+dia)?|inicio|fin|dia|asignatura|materia|curso|nombre del curso|ciclo|semestre|docente|profesor|aula|turno|grupo|seccion|codigo|plan|clave|creditos|hrs") ||
                (n.matches("[0-9: .–—/|apmh-]+")&&(n.contains(":")||n.contains(".")));
     }
     static List<ScheduleGridInterpreter.Line> axes(List<ScheduleGridInterpreter.Line> all){
         List<ScheduleGridInterpreter.Line> out=new ArrayList<>();
         for(ScheduleGridInterpreter.Line l:all)if(axis(l.text))out.add(l);
+        return out;
+    }
+    static int weekday(String raw){
+        String n=ScheduleParser.fold(raw).trim().replace(".","");
+        if(!n.matches("lunes|martes|miercoles|jueves|viernes|sabado|domingo|lun|mar|mie|jue|vie|sab|dom"))return 0;
+        return ScheduleParser.day(n);
+    }
+    static List<ScheduleGridInterpreter.Line> coherentAxes(List<ScheduleGridInterpreter.Line> lines,int w,int h){
+        List<ScheduleGridInterpreter.Line> days=new ArrayList<>();
+        for(ScheduleGridInterpreter.Line l:lines)if(weekday(l.text)>0)days.add(l);
+        Set<ScheduleGridInterpreter.Line> allowed=Collections.newSetFromMap(new IdentityHashMap<>());
+        int horizontalTolerance=Math.max(7,h/55),verticalTolerance=Math.max(7,w/55);
+        for(ScheduleGridInterpreter.Line center:days){
+            Set<Integer> row=new HashSet<>();
+            for(ScheduleGridInterpreter.Line l:days)if(Math.abs(l.y()-center.y())<=horizontalTolerance)row.add(weekday(l.text));
+            if(row.size()>=2)for(ScheduleGridInterpreter.Line l:days)if(Math.abs(l.y()-center.y())<=horizontalTolerance)allowed.add(l);
+        }
+        if(allowed.isEmpty()){
+            // Some real timetables list the day vertically. Only accept a
+            // coherent column, not a lone unrelated note underneath a table.
+            for(ScheduleGridInterpreter.Line center:days){
+                Set<Integer> col=new HashSet<>();
+                for(ScheduleGridInterpreter.Line l:days)if(Math.abs(l.x()-center.x())<=verticalTolerance)col.add(weekday(l.text));
+                if(col.size()>=2)for(ScheduleGridInterpreter.Line l:days)if(Math.abs(l.x()-center.x())<=verticalTolerance)allowed.add(l);
+            }
+        }
+        List<ScheduleGridInterpreter.Line> out=new ArrayList<>();
+        for(ScheduleGridInterpreter.Line l:lines){
+            if(weekday(l.text)>0&&!allowed.isEmpty()&&!allowed.contains(l))continue;
+            if(axis(l.text)&&out.stream().anyMatch(old->
+                ScheduleCourseColors.key(old.text).equals(ScheduleCourseColors.key(l.text))&&
+                Math.abs(old.x()-l.x())<=Math.max(4,w/130)&&Math.abs(old.y()-l.y())<=Math.max(4,h/130)))continue;
+            out.add(l);
+        }
         return out;
     }
     static boolean overlaps(Rect a,Rect b){
@@ -73,12 +107,15 @@ final class ScheduleStrictBlockRecognition {
         for(Text.TextBlock b:global.getTextBlocks())for(Text.Line l:b.getLines())
             for(Text.Element element:l.getElements()){
                 Rect r=element.getBoundingBox();String s=element.getText();
+                // Do not split a complete time range into individual clock
+                // tokens, since that duplicates/invalidates the row anchors.
+                if(axis(l.getText())&&weekday(l.getText())==0)continue;
                 if(r!=null&&axis(s)&&headers.stream().noneMatch(hd->
                     ScheduleCourseColors.key(hd.text).equals(ScheduleCourseColors.key(s))&&
                     Math.abs(hd.x()-r.centerX())<=3&&Math.abs(hd.y()-r.centerY())<=3))
                     headers.add(new ScheduleGridInterpreter.Line(s,r.left,r.top,r.right,r.bottom));
             }
-        headers=ScheduleAxisReread.recover(scanner,bitmap,headers);
+        headers=ScheduleAxisReread.recover(scanner,bitmap,coherentAxes(headers,w,h));
         List<Rect> regions=new ArrayList<>(),physical=new ArrayList<>();
         for(ScheduleGridInterpreter.Tile t:tiles)physical.add(new Rect(t.left,t.top,t.right,t.bottom));
         // Physical colored/white class shapes take precedence over row subdivisions.
@@ -90,6 +127,7 @@ final class ScheduleStrictBlockRecognition {
         List<ScheduleGridInterpreter.Line> lines=new ArrayList<>(headers);
         // Only isolated crop lines carry text that can become a course.
         lines.addAll(read.lines);
+        lines=coherentAxes(lines,w,h);
         List<ScheduleGridInterpreter.Tile> verified=new ArrayList<>();
         for(Rect r:regions)verified.add(new ScheduleGridInterpreter.Tile(r.left,r.top,r.right,r.bottom));
         ScheduleParser.Result result=ScheduleOcr.parseStrictGeometry(lines,verified,w,h,ScheduleHorizontalRules.find(bitmap));
