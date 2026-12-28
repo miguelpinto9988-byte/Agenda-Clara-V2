@@ -3,9 +3,20 @@ from pathlib import Path
 out=Path("strict-qa/synthetic");out.mkdir(parents=True,exist_ok=True)
 def adb(*args):return subprocess.check_output(["adb",*args],stderr=subprocess.STDOUT)
 def dump():
- adb("shell","uiautomator","dump","/sdcard/strict-review.xml")
- xml=adb("exec-out","cat","/sdcard/strict-review.xml")
- return ET.fromstring(xml)
+ for attempt in range(4):
+  adb("shell","uiautomator","dump","/sdcard/strict-review.xml")
+  xml=adb("exec-out","cat","/sdcard/strict-review.xml")
+  root=ET.fromstring(xml)
+  # System launcher ANRs can cover the test application. Dismiss only
+  # the emulator's unrelated Quickstep dialog, never an Agenda Clara ANR.
+  quick=any("quickstep isn't responding" in n.get("text","").casefold() and n.get("package")=="android" for n in root.iter("node"))
+  if not quick:return root
+  label="wait" if attempt<2 else "close app"
+  node=next((n for n in root.iter("node") if n.get("text","").casefold()==label),None)
+  if node is None:return root
+  x1,y1,x2,y2=map(int,re.findall(r"\d+",node.get("bounds","")))
+  adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2));time.sleep(2)
+ return root
 def match(root,s,desc=False,contains=False):
  for node in root.iter("node"):
   v=node.get("content-desc" if desc else "text","")
@@ -17,10 +28,11 @@ def center(node):
 def tap(node):
  x,y=center(node);adb("shell","input","tap",str(x),str(y));time.sleep(.9)
 def find(s,desc=False,contains=False,scroll=True):
- for i in range(12 if scroll else 2):
+ for i in range(12 if scroll else 5):
   root=dump();node=match(root,s,desc,contains)
   if node is not None:return node
   if scroll:adb("shell","input","swipe","450","1550","450","550","450");time.sleep(.7)
+  else:time.sleep(.7)
  raise AssertionError("Missing "+s)
 def screenshot(name): (out/name).write_bytes(adb("exec-out","screencap","-p"))
 def failure(kind,value,trace):
