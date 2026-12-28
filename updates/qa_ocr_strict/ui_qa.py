@@ -1,4 +1,4 @@
-import subprocess,time,re,xml.etree.ElementTree as ET
+import subprocess,time,re,sys,xml.etree.ElementTree as ET
 from pathlib import Path
 out=Path("strict-qa/synthetic");out.mkdir(parents=True,exist_ok=True)
 def adb(*args):return subprocess.check_output(["adb",*args],stderr=subprocess.STDOUT)
@@ -23,6 +23,13 @@ def find(s,desc=False,contains=False,scroll=True):
   if scroll:adb("shell","input","swipe","450","1550","450","550","450");time.sleep(.7)
  raise AssertionError("Missing "+s)
 def screenshot(name): (out/name).write_bytes(adb("exec-out","screencap","-p"))
+def failure(kind,value,trace):
+ try:
+  screenshot("failure.png")
+  (out/"failure.xml").write_bytes(adb("exec-out","cat","/sdcard/strict-review.xml"))
+ except Exception:pass
+ sys.__excepthook__(kind,value,trace)
+sys.excepthook=failure
 find("Horario detectado",scroll=False);find("Confirmar horario",scroll=False)
 find("Duplicado de día y hora",scroll=False)
 screenshot("01-duplicado.png")
@@ -44,7 +51,7 @@ screenshot("02-revision.png")
 tap(find("Vincular con otro curso: Historia de la educación",desc=True))
 tap(find("Elegir otro curso para Historia de la educación",desc=True,scroll=False))
 tap(find("Historia",scroll=False))
-tap(find("Vincular",scroll=False))
+tap(find("Vincular"))
 find("Confirmar horario",scroll=False)
 screenshot("02b-vinculo-manual.png")
 tap(find("Confirmar horario",scroll=False))

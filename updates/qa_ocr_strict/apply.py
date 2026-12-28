@@ -131,3 +131,10 @@ f=p/"ScheduleBlockReread.java";s=f.read_text()
 s=s.replace('" recuadros individualmente y se contrastaron con la foto completa."',
             '" recuadros individualmente. Los cursos proceden de los recuadros, no de la lectura global."')
 f.write_text(s)
+
+f=p/"ScheduleSplitClock.java";s=f.read_text()
+a='(tail.matches("[Il1]{1,4}") && (tail.contains("l")||tail.contains("1")))){'
+assert s.count(a)==1
+s=s.replace(a,'''(tail.matches("[IlL1]{1,4}") && (tail.contains("l")||tail.contains("L")||tail.contains("1"))) ||
+                    ((e.course.chars().filter(ch->ch=='(').count()!=e.course.chars().filter(ch->ch==')').count()))){''')
+f.write_text(s)

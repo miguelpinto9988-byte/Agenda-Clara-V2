@@ -47,7 +47,8 @@ final class ScheduleMultiAxisCrops {
         return 60*hour+Integer.parseInt(m);
     }
     private static Slot slot(ScheduleGridInterpreter.Line l){
-        String s=ScheduleTableCells.restoreClockSeparator(ScheduleParser.fold(l.text).trim());
+        String s=ScheduleTableCells.restoreClockSeparator(ScheduleParser.fold(l.text).trim()
+            .replaceAll("\\s*([:.])\\s*","$1").replaceAll("\\s+"," "));
         Matcher m=CLOCK.matcher(s);
         if(!m.matches())return null;
         String a=m.group(3),b=m.group(6);
@@ -113,7 +114,22 @@ final class ScheduleMultiAxisCrops {
             // same row centers. Otherwise use the other crop-only parser.
             List<List<Slot>> timeAxes=new ArrayList<>(rows.values());
             int expectedRows=timeAxes.stream().mapToInt(List::size).max().orElse(0);
-            if(timeAxes.stream().anyMatch(a->a.size()!=expectedRows))continue;
+            if(timeAxes.stream().anyMatch(a->a.size()!=expectedRows)){
+                if(bands.size()>1)continue;
+                // On a single regular grid, locate the missing row from
+                // the independent axis on the same printed table. Its name
+                // is still read from the cell. No clock is guessed.
+                List<Slot> fullest=timeAxes.stream().max(Comparator.comparingInt(List::size)).orElse(Collections.emptyList());
+                List<Slot> reference=new ArrayList<>(fullest);
+                for(List<Slot> axis:timeAxes){
+                    if(axis.size()==expectedRows)continue;
+                    for(Slot row:reference){
+                        if(axis.stream().noneMatch(x->Math.abs(x.y-row.y)<=Math.max(6,h/55)))
+                            axis.add(new Slot(row.y,-1,-1,true));
+                    }
+                    axis.sort(Comparator.comparingInt(x->x.y));
+                }
+            }
             PanelPlan panel=new PanelPlan("Tabla "+(k+1));
             boolean complete=true;
             for(int c=1;c<band.size();c++){
@@ -158,6 +174,11 @@ final class ScheduleMultiAxisCrops {
                 if(name.isEmpty())continue;
                 if(name.length()>120||name.length()<3||!name.matches(".*[\\p{L}].*")){
                     result.uncertain.add("Confirma el nombre de "+ScheduleEntry.dayName(cell.day)+" "+ScheduleEntry.clock(cell.start)+".");continue;
+                }
+                if(cell.start<0||cell.end<=cell.start){
+                    result.uncertain.add(ScheduleEntry.dayName(cell.day)+" · «"+name+
+                        "»: se leyó el bloque, pero la hora no es legible. Corrige o añade la sesión desde la foto.");
+                    continue;
                 }
                 ScheduleEntry e=new ScheduleEntry();e.course=name;e.day=cell.day;e.start=cell.start;e.end=cell.end;
                 e.color=ScheduleCourseColors.deterministic(name);result.candidates.add(e);
