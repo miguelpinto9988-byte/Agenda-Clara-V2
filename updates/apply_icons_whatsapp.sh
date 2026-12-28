@@ -51,3 +51,5 @@ python3 updates/qa_home_two_actions/apply.py
 
 python3 updates/qa_habit_icons/apply.py
 python3 updates/qa_habits/apply.py
+
+python3 updates/qa_listados/apply.py
