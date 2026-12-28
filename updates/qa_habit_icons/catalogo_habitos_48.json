@@ -1,0 +1,529 @@
+[
+  {
+    "key": "tender_cama",
+    "title": "Tender la cama",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_tender_cama.png",
+    "aliases": [
+      "hacer la cama",
+      "ordenar cama"
+    ],
+    "sha256": "d90aa626b307a240d975eb47b328cd2345a2d6ac936767f41c114dd5ce9b00e2"
+  },
+  {
+    "key": "cepillado_dental",
+    "title": "Cepillarse los dientes",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_cepillado_dental.png",
+    "aliases": [
+      "lavarse los dientes",
+      "cepillar dientes",
+      "cepillado"
+    ],
+    "sha256": "cf9c360f6502cb2ee3fb0b8da781da54d5f4cf1d54e358e284fb2f1d51fe87df"
+  },
+  {
+    "key": "ducha",
+    "title": "Ducharse",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_ducha.png",
+    "aliases": [
+      "bañarse",
+      "tomar ducha"
+    ],
+    "sha256": "521c9f25bb93995d4ea6794c25302b4e38958f75f219acd996735404638826a1"
+  },
+  {
+    "key": "lavado_manos",
+    "title": "Lavarse las manos",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_lavado_manos.png",
+    "aliases": [
+      "lavar manos",
+      "higiene manos"
+    ],
+    "sha256": "ccb6514cf79d64e771e60a85c5d6a598a781a84e006c58a84de75b696c906176"
+  },
+  {
+    "key": "peinado",
+    "title": "Peinarse",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_peinado.png",
+    "aliases": [
+      "cepillarse el pelo",
+      "peinar cabello"
+    ],
+    "sha256": "7880a6dfb22b45c08ec2e053d1a39f761e5676c9fc0c08148ca948a047844b87"
+  },
+  {
+    "key": "cuidado_piel",
+    "title": "Cuidar la piel",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_cuidado_piel.png",
+    "aliases": [
+      "rutina facial",
+      "skincare",
+      "crema facial"
+    ],
+    "sha256": "55d9806373c85b99c00a9a64b51200d70f0a270defbe6eee5217ae1bc59c887c"
+  },
+  {
+    "key": "afeitado",
+    "title": "Afeitarse",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_afeitado.png",
+    "aliases": [
+      "rasurarse",
+      "afeitar barba"
+    ],
+    "sha256": "062246a410d9a444307ef0a67752c5c2651f467951b106647261d1409a6b15d4"
+  },
+  {
+    "key": "hilo_dental",
+    "title": "Usar hilo dental",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_hilo_dental.png",
+    "aliases": [
+      "limpieza interdental"
+    ],
+    "sha256": "171a7bb9b308bcc315263e3d16082f94c08f214e545d5e390c038d33913c8838"
+  },
+  {
+    "key": "doblar_ropa",
+    "title": "Doblar la ropa",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_doblar_ropa.png",
+    "aliases": [
+      "doblar prendas"
+    ],
+    "sha256": "0ee577dada0d4e945edd5bbecab3679764b3922dbd22f67fe40a2563933961ae"
+  },
+  {
+    "key": "lavar_ropa",
+    "title": "Lavar la ropa",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_lavar_ropa.png",
+    "aliases": [
+      "lavandería",
+      "lavadora"
+    ],
+    "sha256": "17c77e324536d73babc8c3d0ac0be4f8a345d80964d5c93f63f616478e2ec3ed"
+  },
+  {
+    "key": "lavar_platos",
+    "title": "Lavar los platos",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_lavar_platos.png",
+    "aliases": [
+      "fregar platos",
+      "lavar vajilla"
+    ],
+    "sha256": "c9e8e8cdbce6690d6bf58103322749b9230a62823c51d7aa9581d854dc5ebbc5"
+  },
+  {
+    "key": "cocinar",
+    "title": "Cocinar",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_cocinar.png",
+    "aliases": [
+      "preparar comida",
+      "hacer almuerzo"
+    ],
+    "sha256": "9c3b6d093b395545c468fe843efaae90420b8832adfaad423d4ae49f41016464"
+  },
+  {
+    "key": "mercado",
+    "title": "Hacer el mercado",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_mercado.png",
+    "aliases": [
+      "comprar verduras",
+      "comprar alimentos"
+    ],
+    "sha256": "c774f1a18debcdfe182213d976b4f6a9fc9941acde37a5de92e75319094c9260"
+  },
+  {
+    "key": "ordenar_armario",
+    "title": "Ordenar el armario",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_ordenar_armario.png",
+    "aliases": [
+      "organizar ropero",
+      "ordenar closet"
+    ],
+    "sha256": "d4ff53c2b49c67f9d64300f9cc0ff7a8d99876d181d728118714e053fc70399c"
+  },
+  {
+    "key": "planchar",
+    "title": "Planchar ropa",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_planchar.png",
+    "aliases": [
+      "planchar prendas"
+    ],
+    "sha256": "f8f228abbfa46ff7836cb49b3b34a89caa5467a0fd96842e21b7ba3c81d6761d"
+  },
+  {
+    "key": "regar_plantas",
+    "title": "Regar plantas",
+    "category": "Higiene y hogar",
+    "file": "ic_habit_regar_plantas.png",
+    "aliases": [
+      "regar macetas",
+      "cuidar plantas"
+    ],
+    "sha256": "3aa69a6c03e7b73cad9b1a7fcce32f41edc6a0a8512236caa390b7c681cd0f63"
+  },
+  {
+    "key": "pesas",
+    "title": "Entrenar con pesas",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_pesas.png",
+    "aliases": [
+      "mancuernas",
+      "gimnasio",
+      "fuerza"
+    ],
+    "sha256": "99f3136ce3fca1f435bd0859fb965b53b1ba524284064d8f53ceeb220cb9a3e7"
+  },
+  {
+    "key": "correr",
+    "title": "Salir a correr",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_correr.png",
+    "aliases": [
+      "trotar",
+      "running"
+    ],
+    "sha256": "6113ad4a21c177554d834dcbc82a161a16bfa47933067454440197518099872a"
+  },
+  {
+    "key": "yoga",
+    "title": "Practicar yoga",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_yoga.png",
+    "aliases": [
+      "hacer yoga",
+      "posturas yoga"
+    ],
+    "sha256": "3c5fb4ccb017472cac7f7c6be5f74a3840dffa2e43e4b84fd6b6bae33fd3b23b"
+  },
+  {
+    "key": "cuerda",
+    "title": "Saltar la cuerda",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_cuerda.png",
+    "aliases": [
+      "brincar cuerda",
+      "soga"
+    ],
+    "sha256": "dc67b39673b19d50ed7d9b4497b881cf8fbf42c84d5b374e1c6ae59a80e0b920"
+  },
+  {
+    "key": "nadar",
+    "title": "Nadar",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_nadar.png",
+    "aliases": [
+      "natación",
+      "piscina"
+    ],
+    "sha256": "bed2f310808308d0d1545c8c4c9fc412ac95a281b1a040a4bc388db08d2c393c"
+  },
+  {
+    "key": "banda_elastica",
+    "title": "Entrenar con banda",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_banda_elastica.png",
+    "aliases": [
+      "ejercicio con liga",
+      "bandas resistencia"
+    ],
+    "sha256": "15c87edd9ae4182c6f05d2e4fdd0780a28efd669c0829613ea72a2520f47295d"
+  },
+  {
+    "key": "estirar",
+    "title": "Estirarse",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_estirar.png",
+    "aliases": [
+      "estiramientos",
+      "movilidad"
+    ],
+    "sha256": "157e14a311821b2e8409b2ad6ff7785ce2a495f3bf777307f49bd18c7dc153bc"
+  },
+  {
+    "key": "senderismo",
+    "title": "Hacer senderismo",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_senderismo.png",
+    "aliases": [
+      "trekking",
+      "caminar cerro"
+    ],
+    "sha256": "d03d78b492752f9b14760f51a5bda833276657f1f12b1971c863df5065644954"
+  },
+  {
+    "key": "nutricion",
+    "title": "Registrar alimentación",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_nutricion.png",
+    "aliases": [
+      "control nutricional",
+      "registrar comida"
+    ],
+    "sha256": "0ac887c416f529a713908fb62399ff090748639e1e0f00bc9db5ba3d0d6f3a87"
+  },
+  {
+    "key": "preparar_lonchera",
+    "title": "Preparar lonchera",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_preparar_lonchera.png",
+    "aliases": [
+      "meal prep",
+      "preparar vianda"
+    ],
+    "sha256": "b1ed914535e9450f43f6c89c3767c6e7a2d4d82fa7d5b610e20281d5f7acedc2"
+  },
+  {
+    "key": "ensalada",
+    "title": "Comer verduras",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_ensalada.png",
+    "aliases": [
+      "comer ensalada",
+      "vegetales"
+    ],
+    "sha256": "cfc4b37550db9f74756031d9038f03ba1b59d7719fb2b50308202bcdd91ce68c"
+  },
+  {
+    "key": "batido",
+    "title": "Preparar batido",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_batido.png",
+    "aliases": [
+      "smoothie",
+      "licuado"
+    ],
+    "sha256": "9cb8f020be3efd39a9e5401311231c428b3c2c9269a6ba2052236c594113bb30"
+  },
+  {
+    "key": "vitaminas",
+    "title": "Tomar vitaminas",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_vitaminas.png",
+    "aliases": [
+      "suplementos",
+      "vitamina"
+    ],
+    "sha256": "9f2323c81b9b8a22fe71c53a7bd78856f921ec786b8df73d4da707afa9b25e8d"
+  },
+  {
+    "key": "protector_solar",
+    "title": "Usar protector solar",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_protector_solar.png",
+    "aliases": [
+      "bloqueador",
+      "crema solar"
+    ],
+    "sha256": "202d7ec981d836afe1929170042ea9ff3c1cbf5e707ca74784889fbf5dda2b39"
+  },
+  {
+    "key": "temperatura",
+    "title": "Tomar temperatura",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_temperatura.png",
+    "aliases": [
+      "medir temperatura",
+      "termómetro"
+    ],
+    "sha256": "ffa3390a6a840027aadb8f47a1ffed91d73b9e1bd9151d492251bed03868896f"
+  },
+  {
+    "key": "presion_arterial",
+    "title": "Medir presión arterial",
+    "category": "Ejercicio, nutrición y salud",
+    "file": "ic_habit_presion_arterial.png",
+    "aliases": [
+      "tomar presión",
+      "tensiómetro"
+    ],
+    "sha256": "b7218ecaa246f489308f9007e4882cf45e9699f5715439c4a1481bb23d1ba3c5"
+  },
+  {
+    "key": "leer_libro",
+    "title": "Leer un libro",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_leer_libro.png",
+    "aliases": [
+      "leer páginas",
+      "lectura recreativa"
+    ],
+    "sha256": "734e78149cb45707778056974f05f8be04e8855264315b92f32dfb3ebc09268e"
+  },
+  {
+    "key": "practicar_musica",
+    "title": "Practicar música",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_practicar_musica.png",
+    "aliases": [
+      "piano",
+      "instrumento musical"
+    ],
+    "sha256": "a64e823d02b5c817aaad50de078a91a6f2862478e2a64642523c1a029abb1de5"
+  },
+  {
+    "key": "dibujar",
+    "title": "Dibujar",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_dibujar.png",
+    "aliases": [
+      "practicar dibujo",
+      "bosquejar"
+    ],
+    "sha256": "dcaf0f6fa628c502cac2f123540509124c532bb67841fe5dd66c47cefd699518"
+  },
+  {
+    "key": "videojuegos",
+    "title": "Jugar videojuegos",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_videojuegos.png",
+    "aliases": [
+      "gaming",
+      "jugar consola"
+    ],
+    "sha256": "6252c84f57ece161f0576bc35ddd33d263a8d6c9b6607fc9ffeaf4bee13f7194"
+  },
+  {
+    "key": "desconexion_digital",
+    "title": "Desconectar del móvil",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_desconexion_digital.png",
+    "aliases": [
+      "sin celular",
+      "tiempo sin teléfono"
+    ],
+    "sha256": "fe4eef333df9966597596dbcd15a2135cd5d9852f99925fbd95b81e33a97ba96"
+  },
+  {
+    "key": "estudio_concentrado",
+    "title": "Estudiar sin distracciones",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_estudio_concentrado.png",
+    "aliases": [
+      "sesión de estudio",
+      "hacer tareas en pc"
+    ],
+    "sha256": "3f478119953ce7225f3a5a09d087ffa6dac1b9bacacb7da0443632e681a861f9"
+  },
+  {
+    "key": "escuchar_podcast",
+    "title": "Escuchar un podcast",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_escuchar_podcast.png",
+    "aliases": [
+      "audiolibro",
+      "escuchar podcast"
+    ],
+    "sha256": "ef2d23909e16885583266bdc088f2ca5c861888c7e452bb924b422c7836f8af2"
+  },
+  {
+    "key": "orar",
+    "title": "Orar",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_orar.png",
+    "aliases": [
+      "rezar",
+      "espiritualidad"
+    ],
+    "sha256": "653ab5beaf47ae44cf3f67901852ce35868545d765d3542894f0c1b016873c5d"
+  },
+  {
+    "key": "revisar_facturas",
+    "title": "Revisar pagos programados",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_revisar_facturas.png",
+    "aliases": [
+      "servicios",
+      "pagar facturas"
+    ],
+    "sha256": "389c05045f5416473d6402161eedf2fb0592e6072518b30f62e134b72f40b92e"
+  },
+  {
+    "key": "registrar_gastos",
+    "title": "Registrar gastos",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_registrar_gastos.png",
+    "aliases": [
+      "anotar gastos",
+      "control gastos"
+    ],
+    "sha256": "f92c9a0d64ec36405c5d8de0e6ad253b0dcc892fb546633875ee221f120b3ac9"
+  },
+  {
+    "key": "cerrar_casa",
+    "title": "Revisar puertas",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_cerrar_casa.png",
+    "aliases": [
+      "cerrar puerta",
+      "verificar llaves"
+    ],
+    "sha256": "fd57aa8ad0a5b124d1ffd6a13c03ffb431f2670d7e356a6fa2d7df4a41e61886"
+  },
+  {
+    "key": "pasear_perro",
+    "title": "Pasear al perro",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_pasear_perro.png",
+    "aliases": [
+      "pasear mascota",
+      "pasear perro"
+    ],
+    "sha256": "d8345b4bddf069eb7016b7cb1a6923db7154953a6d3513df803863bec6b9a13c"
+  },
+  {
+    "key": "limpiar_arenero",
+    "title": "Limpiar arenero",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_limpiar_arenero.png",
+    "aliases": [
+      "cambiar arena gato"
+    ],
+    "sha256": "82c34c705cb25d4e3ea5515ff832cf6adefa1958efafdb21536db9e507cc3a73"
+  },
+  {
+    "key": "sacar_basura",
+    "title": "Sacar la basura",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_sacar_basura.png",
+    "aliases": [
+      "botar basura",
+      "tirar basura"
+    ],
+    "sha256": "77027113d71b3d12719273ebc952861cddadb4e9f16aa6c41e0a64e80d86d220"
+  },
+  {
+    "key": "preparar_ropa",
+    "title": "Preparar ropa de mañana",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_preparar_ropa.png",
+    "aliases": [
+      "alistar ropa",
+      "organizar ropa de baño"
+    ],
+    "sha256": "67add7bec0bc37463a0ad41f7140925a9570120c2405e83cfa96d9cfad66ac46"
+  },
+  {
+    "key": "preparar_cafe",
+    "title": "Preparar bebida",
+    "category": "Vida diaria y bienestar",
+    "file": "ic_habit_preparar_cafe.png",
+    "aliases": [
+      "preparar café",
+      "llevar termo"
+    ],
+    "sha256": "504a4761c2c7b78b387b9747dcefe00df0bb49b74b0c1dd47351dd9b374c8904"
+  }
+]
