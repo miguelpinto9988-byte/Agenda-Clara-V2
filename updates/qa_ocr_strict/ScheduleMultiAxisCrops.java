@@ -109,6 +109,11 @@ final class ScheduleMultiAxisCrops {
                 for(int j=row.size()-1;j>0;j--)if(Math.abs(row.get(j).y-row.get(j-1).y)<=Math.max(4,h/130))row.remove(j);
             }
             if(rows.values().stream().filter(a->a.size()>=3).count()<2)continue;
+            // Require the regular table's independent axes to cover the
+            // same row centers. Otherwise use the other crop-only parser.
+            List<List<Slot>> timeAxes=new ArrayList<>(rows.values());
+            int expectedRows=timeAxes.stream().mapToInt(List::size).max().orElse(0);
+            if(timeAxes.stream().anyMatch(a->a.size()!=expectedRows))continue;
             PanelPlan panel=new PanelPlan("Tabla "+(k+1));
             boolean complete=true;
             for(int c=1;c<band.size();c++){

@@ -39,6 +39,14 @@ find("Confirmar horario",scroll=False)
 tap(find("No"))
 find("Confirmar horario",scroll=False)
 screenshot("02-revision.png")
+# After No the cards remain separate. Explicit manual linking remains
+# available even when an automatic pairing was rejected.
+tap(find("Vincular con otro curso: Historia de la educación",desc=True))
+tap(find("Elegir otro curso para Historia de la educación",desc=True,scroll=False))
+tap(find("Historia",scroll=False))
+tap(find("Vincular",scroll=False))
+find("Confirmar horario",scroll=False)
+screenshot("02b-vinculo-manual.png")
 tap(find("Confirmar horario",scroll=False))
 find("Escribe el nombre del horario",scroll=False)
 assert match(dump(),"Verificación final de los cursos") is None
@@ -59,4 +67,4 @@ if node is None:
 screenshot("03-dialog.png")
 tap(node)
 time.sleep(2)
-print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no decisions, saved directly")
+print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no and manual binding, saved directly")

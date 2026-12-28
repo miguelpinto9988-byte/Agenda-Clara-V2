@@ -28,12 +28,13 @@ public final class StrictReviewProbe extends Activity implements Application.Act
                 AcademicSchedules.Profile p=AcademicSchedules.find(this,AcademicSchedules.activeId(this));
                 if(p==null)throw new AssertionError("No saved schedule");
                 List<ScheduleEntry> all=ScheduleDatabase.get(this).all(p.id);
-                int tutor=0,tend=0;boolean monday=false,thursday=false;
+                int tutor=0,tend=0,hist=0;boolean monday=false,thursday=false;
                 for(ScheduleEntry e:all){
                     if(ScheduleCourseColors.same(e.course,"TUTORÍA EDUCATIVA")){tutor++;monday|=e.day==1;thursday|=e.day==4;}
                     if(ScheduleCourseColors.same(e.course,"Tendencias educativas"))tend++;
+                    if(ScheduleCourseColors.same(e.course,"Historia"))hist++;
                 }
-                if(tutor!=2||!monday||!thursday||tend!=2)throw new AssertionError("Saved sessions not preserved: "+tutor+"/"+tend);
+                if(tutor!=2||!monday||!thursday||tend!=2||hist!=2)throw new AssertionError("Saved sessions not preserved: "+tutor+"/"+tend);
                 Log.i(TAG,"SAVE_PASS "+all.size());
             }catch(Throwable t){Log.e(TAG,"FAIL save",t);}
             finish();return;

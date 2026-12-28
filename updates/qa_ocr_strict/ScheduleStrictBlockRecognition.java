@@ -116,6 +116,8 @@ final class ScheduleStrictBlockRecognition {
                     headers.add(new ScheduleGridInterpreter.Line(s,r.left,r.top,r.right,r.bottom));
             }
         headers=ScheduleAxisReread.recover(scanner,bitmap,coherentAxes(headers,w,h));
+        ScheduleClockAxisCrops.Recovered recoveredClock=ScheduleClockAxisCrops.recover(scanner,bitmap,headers);
+        headers=coherentAxes(recoveredClock.axes,w,h);
         List<Rect> regions=new ArrayList<>(),physical=new ArrayList<>();
         for(ScheduleGridInterpreter.Tile t:tiles)physical.add(new Rect(t.left,t.top,t.right,t.bottom));
         // Physical colored/white class shapes take precedence over row subdivisions.
@@ -130,6 +132,7 @@ final class ScheduleStrictBlockRecognition {
             List<Rect> cells=multi.rectangles();
             ScheduleBlockReread.Result mr=ScheduleBlockReread.runRegions(scanner,bitmap,Collections.emptyList(),cells);
             ScheduleParser.Result parsed=ScheduleMultiAxisCrops.parse(multi,mr.lines);
+            recoveredClock.appendCounts(mr);
             ScheduleBlockReread.record(parsed,mr);
             ScheduleSplitClock.markTextUnclear(parsed);ScheduleBlockReread.finishReview(parsed);
             return parsed;
@@ -154,6 +157,7 @@ final class ScheduleStrictBlockRecognition {
         List<ScheduleGridInterpreter.Tile> verified=new ArrayList<>();
         for(Rect r:regions)verified.add(new ScheduleGridInterpreter.Tile(r.left,r.top,r.right,r.bottom));
         ScheduleParser.Result result=ScheduleOcr.parseStrictGeometry(lines,verified,w,h,ScheduleHorizontalRules.find(bitmap));
+        recoveredClock.appendCounts(read);
         // A candidate name must be contained in a single successful rectangle,
         // not constructed by stitching text from neighboring crops or axes.
         retainIsolatedNames(result,read.lines,regions,w,h);

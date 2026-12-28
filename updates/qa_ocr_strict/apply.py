@@ -3,6 +3,7 @@ p=Path("AgendaClara/app/src/main/java/pe/agendaclara/app")
 src=Path(__file__).parent
 (p/"ScheduleStrictBlockRecognition.java").write_text((src/"ScheduleStrictBlockRecognition.java").read_text())
 (p/"ScheduleMultiAxisCrops.java").write_text((src/"ScheduleMultiAxisCrops.java").read_text())
+(p/"ScheduleClockAxisCrops.java").write_text((src/"ScheduleClockAxisCrops.java").read_text())
 # Production import entry point: remove all legacy extra-reading sources.
 f=p/"SchedulePhotoRecognition.java"
 s=f.read_text()
