@@ -69,21 +69,29 @@ screenshot("02b-vinculo-manual.png")
 tap(find("Confirmar horario",scroll=False))
 find("Escribe el nombre del horario",scroll=False)
 assert match(dump(),"Verificación final de los cursos") is None
-field=next(n for n in dump().iter("node") if n.get("class")=="android.widget.EditText")
-tap(field);adb("shell","input","text","QARevisionUnica")
-time.sleep(.6)
-# Hardware-keyboard emulator may not show a software keyboard. Back in
-# that case closes the dialog instead of hiding the keyboard.
-node=match(dump(),"Crear horario y guardar")
-if node is None:
- ime=adb("shell","dumpsys","input_method").decode(errors="replace")
- if "mInputShown=true" in ime or "mIsInputViewShown=true" in ime:
-  adb("shell","input","keyevent","4");time.sleep(.6)
- node=match(dump(),"Crear horario y guardar")
-if node is None:
- screenshot("03-dialog-failure.png")
- raise AssertionError("Save button not visible; dialog state captured")
+# Wait until the IME accepts the complete name. The prior emulator
+# screenshot showed only "Q", which correctly fails the 2-character rule.
+def edit_field():
+ return next(n for n in dump().iter("node") if n.get("class")=="android.widget.EditText")
+tap(edit_field())
+for attempt in range(5):
+ field=edit_field()
+ if len(field.get("text",""))>=2 and not field.get("text","").startswith("Ej."):
+  break
+ adb("shell","input","text","QA")
+ time.sleep(2)
+else:raise AssertionError("Could not enter a valid schedule name")
+name=edit_field().get("text","")
+assert 2<=len(name)<=90 and not name.startswith("Ej."),repr(name)
+node=find("Crear horario y guardar",scroll=False)
 screenshot("03-dialog.png")
 tap(node)
-time.sleep(2)
-print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no and manual binding, saved directly")
+# Do not force-stop before the actual save has completed.
+for attempt in range(15):
+ root=dump()
+ if match(root,"Escribe el nombre del horario") is None:
+  break
+ time.sleep(1)
+else:raise AssertionError("Save dialog remained open after valid name: "+name)
+screenshot("04-guardado.png")
+print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no and manual binding; save dialog closed")

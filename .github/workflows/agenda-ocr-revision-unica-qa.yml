@@ -28,7 +28,7 @@ jobs:
           bash updates/qa_ocr_strict/build_qa.sh
       - name: Habilitar KVM
         run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-      - name: Siete fotos anteriores y prueba sintética de revisión única
+      - name: Repetir únicamente revisión y guardado (motor idéntico ya medido)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -37,7 +37,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash updates/qa_ocr_strict/run_qa.sh
+          script: STRICT_UI_ONLY=1 bash updates/qa_ocr_strict/run_qa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

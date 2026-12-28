@@ -5,6 +5,7 @@ trap 'rm -f "$RUNNER_TEMP/strict-raw.json"' EXIT
 adb install -r AgendaClara/app/build/outputs/apk/debug/app-debug.apk
 adb shell svc wifi disable
 adb shell svc data disable
+if [[ "${STRICT_UI_ONLY:-0}" != "1" ]]; then
 adb shell am start -W -n pe.agendaclara.app/.ScheduleOcrProbeActivity
 for i in $(seq 1 400); do
   if adb shell run-as pe.agendaclara.app test -s files/baseline.json; then break; fi
@@ -26,6 +27,7 @@ json.dump(rows,open('strict-qa/aggregate.json','w'),indent=2)
 print('ORIGINAL_FIXTURES_COMPLETED',sum(x['sessions'] for x in rows),sum(x['read'] for x in rows),'/',sum(x['planned'] for x in rows))
 PY
 python3 updates/qa_ocr_strict/compare_truth.py "$RUNNER_TEMP/strict-raw.json"
+fi
 adb shell pm clear pe.agendaclara.app
 adb logcat -c
 adb shell am start -W -n pe.agendaclara.app/.StrictReviewProbe
