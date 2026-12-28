@@ -53,3 +53,6 @@ python3 updates/qa_habit_icons/apply.py
 python3 updates/qa_habits/apply.py
 
 python3 updates/qa_listados/apply.py
+
+python3 updates/qa_task_editor_compact/apply.py
+python3 updates/qa_note_editor_compact/apply.py
