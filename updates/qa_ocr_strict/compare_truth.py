@@ -25,6 +25,7 @@ for row in data:
  else:entries=raw+[e for panel in panels for e in panel]
  truth=Counter(map(tuple,expected[str(row['id'])]));actual=Counter(map(key,entries));matched=sum((truth&actual).values())
  actual_times=Counter(k[:3] for k in actual.elements());truth_times=Counter(k[:3] for k in truth.elements())
- result.append(dict(id=row['id'],expected=sum(truth.values()),recognized=sum(actual.values()),exact=matched,extra=sum((actual-truth).values()),missing=sum((truth-actual).values()),time_matches=sum((actual_times&truth_times).values()),raw=len(raw)+sum(map(len,panels))))
+ actual_titles=Counter(k[3] for k in actual.elements());truth_titles=Counter(k[3] for k in truth.elements())
+ result.append(dict(id=row['id'],expected=sum(truth.values()),recognized=sum(actual.values()),exact=matched,extra=sum((actual-truth).values()),missing=sum((truth-actual).values()),time_matches=sum((actual_times&truth_times).values()),title_matches=sum((actual_titles&truth_titles).values()),missing_time_slots=list((truth_times-actual_times).elements()),extra_time_slots=list((actual_times-truth_times).elements()),raw=len(raw)+sum(map(len,panels))))
 Path('strict-qa/truth-comparison.json').write_text(json.dumps(result,indent=2))
 print('MANUAL_RECTANGLE_TRUTH',json.dumps(result,separators=(',',':')))

@@ -144,7 +144,7 @@
         LinearLayout heading=row();heading.addView(academicArt(R.drawable.ic_agenda_revisar,38));
         LinearLayout caption=col();caption.setPadding(dp(7),0,dp(3),0);
         caption.addView(txt("Revisa tus cursos",17,INK,true));
-        caption.addView(txt(pairs.size()+" coincidencias · "+duplicates+" duplicados",12,MUTED,false));
+        caption.addView(txt(pairs.size()+(pairs.size()==1?" coincidencia · ":" coincidencias · ")+duplicates+(duplicates==1?" duplicado":" duplicados"),12,MUTED,false));
         heading.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
         Button photo=btn("Foto",this::showPhotoPreview,false);photo.setCompoundDrawablesRelative(null,null,null,null);
         heading.addView(photo,new LinearLayout.LayoutParams(dp(75),dp(46)));overview.addView(heading);

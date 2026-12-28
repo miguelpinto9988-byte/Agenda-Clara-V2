@@ -9,6 +9,7 @@ def dump():
 def match(root,s,desc=False,contains=False):
  for node in root.iter("node"):
   v=node.get("content-desc" if desc else "text","")
+  v=v.casefold();s=s.casefold()
   if (s in v if contains else s==v) and node.get("visible-to-user","true")!="false":return node
 def center(node):
  x1,y1,x2,y2=map(int,re.findall(r"\d+",node.get("bounds","")))
@@ -43,7 +44,19 @@ find("Escribe el nombre del horario",scroll=False)
 assert match(dump(),"Verificación final de los cursos") is None
 field=next(n for n in dump().iter("node") if n.get("class")=="android.widget.EditText")
 tap(field);adb("shell","input","text","QARevisionUnica")
-adb("shell","input","keyevent","4");time.sleep(.5)
-tap(find("Crear horario y guardar",scroll=False))
+time.sleep(.6)
+# Hardware-keyboard emulator may not show a software keyboard. Back in
+# that case closes the dialog instead of hiding the keyboard.
+node=match(dump(),"Crear horario y guardar")
+if node is None:
+ ime=adb("shell","dumpsys","input_method").decode(errors="replace")
+ if "mInputShown=true" in ime or "mIsInputViewShown=true" in ime:
+  adb("shell","input","keyevent","4");time.sleep(.6)
+ node=match(dump(),"Crear horario y guardar")
+if node is None:
+ screenshot("03-dialog-failure.png")
+ raise AssertionError("Save button not visible; dialog state captured")
+screenshot("03-dialog.png")
+tap(node)
 time.sleep(2)
 print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no decisions, saved directly")

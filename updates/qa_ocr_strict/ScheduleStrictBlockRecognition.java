@@ -122,11 +122,34 @@ final class ScheduleStrictBlockRecognition {
         physical.sort((a,b)->Long.compare((long)b.width()*b.height(),(long)a.width()*a.height()));
         addRegions(regions,physical,w,h);
         addRegions(regions,ScheduleBlockReread.ruledRects(bitmap),w,h);
-        addRegions(regions,ScheduleHybridRecognition.strictRegions(context,bitmap),w,h);
+        List<Rect> modelRegions=ScheduleHybridRecognition.strictRegions(context,bitmap);
+        ScheduleMultiAxisCrops.Plan multi=ScheduleMultiAxisCrops.plan(headers,w,h);
+        if(!multi.panels.isEmpty()){
+            // These regular tables have explicitly identified day and hour axes.
+            // Unlike arbitrary subdivisions, every rectangle is a teaching slot.
+            List<Rect> cells=multi.rectangles();
+            ScheduleBlockReread.Result mr=ScheduleBlockReread.runRegions(scanner,bitmap,Collections.emptyList(),cells);
+            ScheduleParser.Result parsed=ScheduleMultiAxisCrops.parse(multi,mr.lines);
+            ScheduleBlockReread.record(parsed,mr);
+            ScheduleSplitClock.markTextUnclear(parsed);ScheduleBlockReread.finishReview(parsed);
+            return parsed;
+        }
+        addRegions(regions,modelRegions,w,h);
         ScheduleBlockReread.Result read=ScheduleBlockReread.runRegions(scanner,bitmap,Collections.emptyList(),regions);
         List<ScheduleGridInterpreter.Line> lines=new ArrayList<>(headers);
         // Only isolated crop lines carry text that can become a course.
-        lines.addAll(read.lines);
+        final List<ScheduleGridInterpreter.Line> fixedHeaders=headers;
+        for(ScheduleGridInterpreter.Line local:read.lines){
+            // A whole-image scan is allowed for axes only. If a fully read
+            // clock reference already occupies this position, don't create
+            // a competing second period from a noisy crop.
+            if(axis(local.text)&&fixedHeaders.stream().anyMatch(g->
+                axis(g.text)&&Math.abs(g.x()-local.x())<=Math.max(7,w/70)&&
+                Math.abs(g.y()-local.y())<=Math.max(5,h/95)&&
+                (weekday(g.text)>0&&weekday(local.text)>0||
+                    ScheduleParser.TIME.matcher(g.text).find()&&ScheduleParser.TIME.matcher(local.text).find())))continue;
+            lines.add(local);
+        }
         lines=coherentAxes(lines,w,h);
         List<ScheduleGridInterpreter.Tile> verified=new ArrayList<>();
         for(Rect r:regions)verified.add(new ScheduleGridInterpreter.Tile(r.left,r.top,r.right,r.bottom));
