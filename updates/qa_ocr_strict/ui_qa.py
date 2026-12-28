@@ -1,0 +1,49 @@
+import subprocess,time,re,xml.etree.ElementTree as ET
+from pathlib import Path
+out=Path("strict-qa/synthetic");out.mkdir(parents=True,exist_ok=True)
+def adb(*args):return subprocess.check_output(["adb",*args],stderr=subprocess.STDOUT)
+def dump():
+ adb("shell","uiautomator","dump","/sdcard/strict-review.xml")
+ xml=adb("exec-out","cat","/sdcard/strict-review.xml")
+ return ET.fromstring(xml)
+def match(root,s,desc=False,contains=False):
+ for node in root.iter("node"):
+  v=node.get("content-desc" if desc else "text","")
+  if (s in v if contains else s==v) and node.get("visible-to-user","true")!="false":return node
+def center(node):
+ x1,y1,x2,y2=map(int,re.findall(r"\d+",node.get("bounds","")))
+ return (x1+x2)//2,(y1+y2)//2
+def tap(node):
+ x,y=center(node);adb("shell","input","tap",str(x),str(y));time.sleep(.9)
+def find(s,desc=False,contains=False,scroll=True):
+ for i in range(12 if scroll else 2):
+  root=dump();node=match(root,s,desc,contains)
+  if node is not None:return node
+  if scroll:adb("shell","input","swipe","450","1550","450","550","450");time.sleep(.7)
+ raise AssertionError("Missing "+s)
+def screenshot(name): (out/name).write_bytes(adb("exec-out","screencap","-p"))
+find("Horario detectado",scroll=False);find("Confirmar horario",scroll=False)
+find("Duplicado de día y hora",scroll=False)
+screenshot("01-duplicado.png")
+tap(find("Quitar",scroll=False))
+assert match(dump(),"Duplicado de día y hora") is None
+tap(find("Bloque quitado · Deshacer",scroll=False))
+find("Duplicado de día y hora",scroll=False)
+tap(find("Quitar",scroll=False))
+find("Confirmar horario",scroll=False)
+# Distinct dates remain; the first similarity is Tendencias.
+tap(find("Sí, vincular"))
+find("Confirmar horario",scroll=False)
+# Reject Historia vs Historia de la educación without merging.
+tap(find("No"))
+find("Confirmar horario",scroll=False)
+screenshot("02-revision.png")
+tap(find("Confirmar horario",scroll=False))
+find("Escribe el nombre del horario",scroll=False)
+assert match(dump(),"Verificación final de los cursos") is None
+field=next(n for n in dump().iter("node") if n.get("class")=="android.widget.EditText")
+tap(field);adb("shell","input","text","QARevisionUnica")
+adb("shell","input","keyevent","4");time.sleep(.5)
+tap(find("Crear horario y guardar",scroll=False))
+time.sleep(2)
+print("UI_PASS fixed confirmation, duplicate removal/undo, yes/no decisions, saved directly")
