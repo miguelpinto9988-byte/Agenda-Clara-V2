@@ -56,3 +56,6 @@ python3 updates/qa_listados/apply.py
 
 python3 updates/qa_task_editor_compact/apply.py
 python3 updates/qa_note_editor_compact/apply.py
+
+python3 updates/qa_ocr_strict/apply.py
+python3 updates/qa_ocr_strict/apply_review.py
