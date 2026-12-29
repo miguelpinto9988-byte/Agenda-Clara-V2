@@ -4,10 +4,9 @@ from pathlib import Path
 import re
 p = Path("AgendaClara/app/src/main/java/pe/agendaclara/app/MiDiaQuickActions.java")
 source = p.read_text()
-voice = re.compile(r'\n\s*option\(activity, parent, "Tarea rápida",.*?\);\n', re.S)
+voice = re.compile(r'\n\s*option\(activity, parent,.*?VoiceQuickTask\.show\(activity\)\);\n', re.S)
 match = voice.search(source)
-assert match and source.count('"Tarea rápida"') == 1, "Existing voice shortcut changed"
-assert "VoiceQuickTask.show(activity)" in match.group(0), "Voice shortcut no longer opens its existing workflow"
+assert match and source.count("VoiceQuickTask.show(activity)") == 1, "Existing voice shortcut changed"
 assert source.count("option(activity, parent,") == 3
 result = source[:match.start()] + "\n" + source[match.end():]
 assert result.count("option(activity, parent,") == 2
