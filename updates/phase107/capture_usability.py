@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the first full-screen review pass on a clean Android emulator."""
+"""Capture the first full-screen review pass on a connected Android phone."""
 from __future__ import annotations
 
 import json
@@ -10,14 +10,15 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-OUT = Path(os.environ["RUNNER_TEMP"]) / "agenda-usability-review"
+OUT = Path(os.environ.get("AGENDA_REVIEW_OUT", str(Path(os.environ["RUNNER_TEMP"]) / "agenda-usability-review")))
 OUT.mkdir(parents=True, exist_ok=True)
-PACKAGE = "pe.agendaclara.app"
+PACKAGE = os.environ.get("AGENDA_REVIEW_PACKAGE", "pe.agendaclara.app.review")
+ADB = os.environ.get("ADB", "adb")
 checks: list[dict[str, object]] = []
 
 
 def adb(*args: str) -> bytes:
-    return subprocess.check_output(("adb", *args), timeout=45)
+    return subprocess.check_output((ADB, *args), timeout=45)
 
 
 def snapshot() -> list[ET.Element]:

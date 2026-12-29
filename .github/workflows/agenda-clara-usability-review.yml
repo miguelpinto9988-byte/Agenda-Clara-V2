@@ -13,7 +13,7 @@ permissions:
   contents: read
 concurrency:
   group: agenda-clara-usability-review
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   visual-review:
     runs-on: ubuntu-24.04
@@ -53,22 +53,9 @@ jobs:
             -dname 'CN=Agenda Clara UI review' -keyalg RSA -validity 30 -storetype JKS
           chmod +x AgendaClara/gradlew
           (cd AgendaClara && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug)
-      - name: Permitir aceleración del emulador
-        run: if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-      - name: Instalar la propuesta y capturar cada apartado
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: default
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash updates/phase107/smoke.sh
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: Agenda-Clara-usabilidad-ronda-1
-          path: ${{ runner.temp }}/agenda-usability-review/
-          if-no-files-found: ignore
+          name: Agenda-Clara-3.15.15-review-phone
+          path: AgendaClara/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 14
