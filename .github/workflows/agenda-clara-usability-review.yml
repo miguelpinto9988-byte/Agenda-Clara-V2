@@ -47,6 +47,10 @@ jobs:
           (cd AgendaClara/whatsapp-native && GOTOOLCHAIN=local GOPROXY=off go test -mod=vendor -buildvcs=false ./...)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
           python3 AgendaClara/tools/build_whatsapp.py --go "$(command -v go)" --ndk "${ANDROID_HOME}/ndk/28.2.13676358"
+          mkdir -p AgendaClara/signing
+          keytool -genkeypair -keystore AgendaClara/signing/development.jks \
+            -storepass android -keypass android -alias agendaclara \
+            -dname 'CN=Agenda Clara UI review' -keyalg RSA -validity 30 -storetype JKS
           chmod +x AgendaClara/gradlew
           (cd AgendaClara && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug)
       - name: Permitir aceleración del emulador
