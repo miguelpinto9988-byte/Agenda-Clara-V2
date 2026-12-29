@@ -10,7 +10,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-OUT = Path(os.environ.get("AGENDA_REVIEW_OUT", str(Path(os.environ["RUNNER_TEMP"]) / "agenda-usability-review")))
+OUT = Path(os.environ.get("AGENDA_REVIEW_OUT") or (Path(os.environ.get("RUNNER_TEMP", ".")) / "agenda-usability-review"))
 OUT.mkdir(parents=True, exist_ok=True)
 PACKAGE = os.environ.get("AGENDA_REVIEW_PACKAGE", "pe.agendaclara.app.review")
 ADB = os.environ.get("ADB", "adb")
@@ -94,7 +94,9 @@ def open_home() -> None:
 
 def open_tab(name: str) -> None:
     nodes = snapshot()
-    node = find(nodes, name + ", abrir pestaña") or find(nodes, name)
+    node = find(nodes, name + ", abrir pestaña")
+    if node is None:
+        node = find(nodes, name)
     assert node is not None, f"No se encontró la pestaña {name}: {labels(nodes)}"
     tap(node)
     wait([name])
@@ -112,33 +114,56 @@ def main() -> None:
 
     open_tab("Más")
     capture("05-mas.png", ["Más opciones", "Organización"])
-    tap(scroll_find("Conexiones"))
-    capture("06-conexiones.png", ["Conexiones"])
+    tap(scroll_find("Propuestas y notificaciones"))
+    capture("06-propuestas.png", ["Propuestas"])
 
+    open_home()
+    open_tab("Más")
+    tap(scroll_find("Gestionar categorías"))
+    capture("07-categorias.png", ["categor"])
+
+    open_home()
+    open_tab("Más")
+    tap(scroll_find("Mi horario de clases"))
+    capture("08-horario.png", ["Horario"])
+
+    open_home()
+    open_tab("Más")
+    tap(scroll_find("Calendarios conectados"))
+    capture("09-calendarios-conectados.png", ["Calendario"])
+
+    open_home()
+    open_tab("Más")
+    tap(scroll_find("Ajustes y privacidad"))
+    capture("10-ajustes.png", ["Opciones"])
+
+    open_home()
     open_tab("Más")
     tap(scroll_find("Hábitos"))
-    capture("07-habitos.png", ["Hábitos", "Hoy"])
+    capture("11-habitos.png", ["Hábitos", "Hoy"])
+
+    open_home()
     open_tab("Más")
     tap(scroll_find("Listados"))
-    capture("08-listados.png", ["Listados", "Nuevo listado"])
+    capture("12-listados.png", ["Listados", "Nuevo listado"])
 
     open_home()
     tap(scroll_find("Nueva tarea"))
-    capture("09-nueva-tarea.png", ["Nombre de la tarea", "Dictar por voz"])
+    capture("13-nueva-tarea.png", ["Nombre de la tarea", "Dictar por voz"])
     tap(scroll_find("Más opciones"))
-    capture("10-opciones-tarea.png", ["Repetición del aviso", "Duración del evento"])
+    capture("14-opciones-tarea.png", ["Repetición del aviso", "Duración del evento"])
 
     open_home()
     tap(scroll_find("Nueva nota"))
-    capture("11-nueva-nota.png", ["Título de la nota", "Dictar por voz"])
+    capture("15-nueva-nota.png", ["Título de la nota", "Dictar por voz"])
     tap(scroll_find("Apariencia de la nota"))
-    capture("12-apariencia-nota.png", ["Personalizar nota", "Color de la nota", "Vista previa"])
+    capture("16-apariencia-nota.png", ["Personalizar nota", "Color de la nota", "Vista previa"])
 
     (OUT / "revision.json").write_text(
-        json.dumps({"version": "3.15.15-review", "checks": checks}, ensure_ascii=False, indent=2),
+        json.dumps({"version": os.environ.get("AGENDA_REVIEW_VERSION", "3.15.15-review"), "checks": checks}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"PASS_UI: {len(checks)} capturas de cinco pestañas y siete flujos")
+    print(f"PASS_UI: {len(checks)} capturas de pestañas, apartados y editores")
 
 
 if __name__ == "__main__":
