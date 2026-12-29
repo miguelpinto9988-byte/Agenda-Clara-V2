@@ -1,0 +1,11 @@
+from pathlib import Path
+
+gradle = Path("AgendaClara/app/build.gradle")
+source = gradle.read_text(encoding="utf-8")
+if "versionCode 82" in source and "versionName '3.15.15'" in source:
+    raise SystemExit(0)
+assert source.count("versionCode 81") == 1
+assert source.count("versionName '3.15.14'") == 1
+source = source.replace("versionCode 81", "versionCode 82", 1)
+source = source.replace("versionName '3.15.14'", "versionName '3.15.15'", 1)
+gradle.write_text(source, encoding="utf-8")
