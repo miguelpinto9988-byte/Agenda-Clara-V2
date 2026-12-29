@@ -5,7 +5,7 @@ de navegación y las funciones actuales. El primer pase compacta Inicio y los ed
 de tareas/notas usando los parches de QA ya guardados en el repositorio.
 
 La captura con ADB recorre Inicio, Tareas, Estudio, Calendario, Más, Propuestas,
-Categorías, Horario, WhatsApp, Calendarios conectados, Ajustes, Hábitos, Listados,
+Categorías, Horario, Calendarios conectados, Ajustes, Hábitos, Listados,
 creación de tarea, opciones avanzadas, creación de nota y apariencia de nota. Las
 capturas salen de la app Agenda Clara que ya está en el teléfono conectado.
 
