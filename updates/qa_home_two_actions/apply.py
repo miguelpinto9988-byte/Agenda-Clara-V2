@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Only the Inicio > Acciones rápidas presentation changes."""
 from pathlib import Path
+import re
 p = Path("AgendaClara/app/src/main/java/pe/agendaclara/app/MiDiaQuickActions.java")
 source = p.read_text()
-voice = '''        option(activity, parent, "Tarea rápida",
-                "Dictar con comandos · sin grabación guardada",
-                "voice_microphone", () -> VoiceQuickTask.show(activity));
-'''
-assert source.count(voice) == 1, "Existing voice shortcut changed"
+voice = re.compile(r'\n\s*option\(activity, parent, "Tarea rápida",.*?\);\n', re.S)
+match = voice.search(source)
+assert match and source.count('"Tarea rápida"') == 1, "Existing voice shortcut changed"
+assert "VoiceQuickTask.show(activity)" in match.group(0), "Voice shortcut no longer opens its existing workflow"
 assert source.count("option(activity, parent,") == 3
-result = source.replace(voice, "", 1)
+result = source[:match.start()] + "\n" + source[match.end():]
 assert result.count("option(activity, parent,") == 2
 assert 'option(activity, parent, "Nueva tarea",' in result
 assert 'option(activity, parent, "Nueva nota",' in result
